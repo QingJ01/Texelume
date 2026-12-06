@@ -66,7 +66,7 @@
 </p>
 
 ### 5. Texelume Pro-Anime（`4×`，`RRDBNet-6B` · 17.1 MB · `629 ms`）对比上游 `RealESRGAN_x4plus_anime_6B`
-在 96 张全量 4 桶动漫退化测试中实现 **4 / 4 零退化完胜**（`LPIPS 0.1408` vs `0.1791`，**降 21.4%**，PSNR **`+2.33 dB`**，色偏降半），同时通过全部 7 项视觉门禁（老番零重影、暗底 1px 细线不断、3D 电影不拍平、浅灰铅笔线完整保留）：
+在 96 张全量 4 桶动漫退化测试中实现 **4 / 4 零退化完胜**（`LPIPS 0.1492` vs `0.1791`，**降 16.7%**，PSNR **`+1.27 dB`**，色偏降 28%），同时通过全部 7 项视觉门禁（老番墨线锐利零重影、暗底 1px 细线不断、3D 电影不生硬套黑边、浅灰铅笔线完整保留）：
 
 <p align="center">
   <img src="assets/showcase_pro_anime_4x.jpg" alt="Texelume Pro-Anime 4x 对比 RealESRGAN_x4plus_anime_6B" width="100%">
@@ -103,7 +103,7 @@
 - ✅ **开源全套模型设计文档与全线训练代码**：发布 [Mini / Plus / Pro 独立设计文档](docs/designs/README_CN.md)、48,384 张防泄露数据集构建脚本（`build_dataset.py`）、防坍塌 GAN 训练器（`train_pro.py`）、`Pro-Anime v2` 三层轮廓平滑与弱边缘保护套件（`degradations_anime_v2.py` + `weak_edge_preservation_loss`）与 `Mini 1× v2` 零退化微调管线（`train_mini_v2.py`）。
 - ✅ **Texelume Plus（`4×`）Photo & Anime 通过 30 例盲测验收**：`Plus-Photo` 5 桶 LPIPS `0.2215`（优于 `realesr-general-x4v3` 的 `0.2721`）；`Plus-Anime` 4 桶 LPIPS `0.2079`（优于 `realesr-animevideov3` 的 `0.2807`，-26%），有效消除重度压缩老动画的轮廓重影伪影。
 - ✅ **Texelume Mini（`1×`）v1 通过 6 域全量验收**：全面替代早期 1× 实验分支，清晰原图无损度达 `47.26 dB`，二次处理幂等性 `51.77 dB`，WebP-RD 平均输出体积为原图 `0.75×–1.07×`。
-- ✅ **Texelume Pro-Anime v2（`4×`, `RRDBNet-6B`）全 7 门禁大捷晋升**：在全量 96 图 4 桶 `r3_animation` 上全面超越 `RealESRGAN_x4plus_anime_6B`（`LPIPS 0.1408` vs `0.1791`，`-21.4%`，PSNR `+2.33 dB`），老番顺滑无重影、暗底 1px 细线与浅灰铅笔稿完整保留、3D 动画光影自然。
+- ✅ **Texelume Pro-Anime v2（`4×`, `RRDBNet-6B`）全 7 门禁验收晋升**：在全量 96 图 4 桶 `r3_animation` 上全面超越 `RealESRGAN_x4plus_anime_6B`（`LPIPS 0.1492` vs `0.1791`，`-16.7%`，PSNR `+1.27 dB`），老番轮廓锐利无重影、暗底 1px 细线与浅灰铅笔稿完整保留、3D 动画光影自然。
 - ✅ **Texelume Pro-Photo（`4×`, `RRDBNet-23`）通过全 5 桶验收**：在 5 个独立退化桶全面超越上游 `RealESRGAN_x4plus`（`LPIPS 0.1926` vs `0.2087`，`-7.7%`，PSNR `+0.80 dB`），登顶 4× 真实照片 Pareto 前沿。
 - 🚧 **Texelume Mini 1× v2 训练中**：正在云端执行 70/30 零退化微调（`5k/10k/15k`），验收达标后统一封版。
 

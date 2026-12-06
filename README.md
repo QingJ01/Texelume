@@ -66,7 +66,7 @@ Wins **5 / 5** photo degradation buckets (`LPIPS 0.1926` vs `0.2087`, `+0.80 dB`
 </p>
 
 ### 5. Texelume Pro-Anime (`4×`, `RRDBNet-6B` · 17.1 MB · `629 ms`) vs Upstream `RealESRGAN_x4plus_anime_6B`
-Wins **4 / 4** anime degradation buckets (`LPIPS 0.1408` vs `0.1791`, **`-21.4%`**, `+2.33 dB` PSNR, 2× lower color drift) with smooth ghost-free vintage contours, intact 1px dark-UI wires, natural 3D film shading, and preserved faint pencil strokes:
+Wins **4 / 4** anime degradation buckets (`LPIPS 0.1492` vs `0.1791`, **`-16.7%`**, `+1.27 dB` PSNR, `-28%` color drift) with razor-sharp ghost-free vintage contours, intact 1px dark-UI wires, natural 3D film shading, and preserved faint pencil strokes:
 
 <p align="center">
   <img src="assets/showcase_pro_anime_4x.jpg" alt="Texelume Pro-Anime 4x vs RealESRGAN_x4plus_anime_6B" width="100%">
@@ -103,7 +103,7 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 - ✅ **Model Design Docs & Unified Training Code Released**: Full architecture specs ([docs/designs/](docs/designs/README.md)), anti-leakage 48,384-image dataset builder (`build_dataset.py`), GAN-stabilized trainer (`train_pro.py`), Pro-Anime v2 3-layer weak-edge kit (`degradations_anime_v2.py` + `weak_edge_preservation_loss`), and Mini 1× v2 zero-regression fine-tuning kit (`train_mini_v2.py`).
 - ✅ **Texelume Plus (`4×`) Photo & Anime Verified**: Passed 30-case 1:1 visual audit and multi-degradation LPIPS benchmarks (`Plus-Photo` `0.2215` vs `realesr-general-x4v3` `0.2721`; `Plus-Anime` `0.2079` vs `realesr-animevideov3` `0.2807`, free of double-edge ghosting artifacts).
 - ✅ **Texelume Mini (`1×`) v1 Verified**: Outperforms legacy 1× weights across all 6 domains with `47.26 dB` clean no-harm PSNR, `51.77 dB` 2-pass idempotency, and `0.75×–1.07×` WebP-RD output file size ratio.
-- ✅ **Texelume Pro-Anime v2 (`4×`, `RRDBNet-6B`) Verified**: Passed all 7 visual gates (zero double-edge ghosting on vintage animation, intact 1px dark-UI wires & faint pencil strokes, natural 3D film shading) and sweeps 4/4 `r3_animation` buckets (`LPIPS 0.1408` vs `RealESRGAN_x4plus_anime_6B` `0.1791`, `-21.4%`, `+2.33 dB` PSNR).
+- ✅ **Texelume Pro-Anime v2 (`4×`, `RRDBNet-6B`) Verified**: Passed all 7 visual gates (razor-sharp ghost-free vintage cartoon contours, intact 1px dark-UI wires & faint pencil strokes, natural 3D film shading) and sweeps 4/4 `r3_animation` buckets (`LPIPS 0.1492` vs `RealESRGAN_x4plus_anime_6B` `0.1791`, `-16.7%`, `+1.27 dB` PSNR).
 - ✅ **Texelume Pro-Photo (`4×`, `RRDBNet-23`) Verified**: Beats upstream `RealESRGAN_x4plus` on **5 / 5** degradation buckets (`LPIPS 0.1926` vs `0.2087`, `-7.7%`, `+0.80 dB` PSNR) and leads the 4× photo Pareto frontier.
 - 🚧 **Texelume Mini 1× v2 Training**: Running 70/30 zero-regression fine-tune (`5k/10k/15k`) before final `v1.0` weight seal.
 
