@@ -54,7 +54,52 @@ Evaluated across 4 independent anime degradation buckets (`r3_animation`, 48 pai
 
 ---
 
-## 3. Texelume Pro (`4×` Flagship SR) — Acceptance Gates
+## 3. Cross-Family Peer Benchmarks (vs Waifu2x & Real-ESRGAN)
+
+Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `512×512` for `1×`) and identical stratified held-out test sets (`photo=24` across `r3_regular + Canon/Nikon DSLR`; `anime=24` across `r3_animation` 4 degradations; `1x=16` across `JPEG Q28`, `SensorNoise σ=22+Blur+Q72`, and `Clean No-Harm`).
+
+<p align="center">
+  <img src="../assets/perf_pareto_4x.png" alt="4x Speed-Quality Pareto Curves" width="100%">
+</p>
+
+### 3.1 `4×` Real-World Photography
+| Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Plus-Photo`** | **Texelume** | **4.65 MB** | **`121.2 ms`** | 23.46 dB | 0.6881 | **`0.1948`** |
+| `realesr-general-wdn-x4v3` | Real-ESRGAN | 4.66 MB | `111.5 ms` | 23.23 dB | 0.6701 | `0.2074` |
+| `realesr-general-x4v3` | Real-ESRGAN | 4.66 MB | `118.6 ms` | 22.59 dB | 0.6796 | `0.2499` |
+| `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `579.6 ms` | 24.27 dB | 0.6917 | `0.3428` |
+| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,836.8 ms` | **24.38 dB** | **0.7103** | `0.1936` |
+| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,871.4 ms` | 22.73 dB | 0.6613 | **`0.1818`** |
+| `Bicubic 4×` | Baseline | — | `10.4 ms` | 23.63 dB | 0.6578 | `0.4277` |
+
+### 3.2 `4×` Anime & 3D Animation
+| Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Plus-Anime`** | **Texelume** | **2.39 MB** | **`65.3 ms`** | 27.80 dB | 0.8375 | **`0.1626`** |
+| `realesr-animevideov3` | Real-ESRGAN | 2.39 MB | `70.0 ms` | 27.29 dB | 0.8244 | `0.2159` |
+| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `558.4 ms` | 25.01 dB | 0.7940 | `0.1640` |
+| `Waifu2x UpConv7-Art` (`2×→4×`) | Waifu2x | 4.22 MB | `574.7 ms` | 28.86 dB | 0.8532 | `0.1681` |
+| `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,217.1 ms` | 28.77 dB | 0.8485 | `0.1934` |
+| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `2,113.4 ms` | **29.99 dB** | **0.8883** | **`0.1094`** |
+| `Bicubic 4×` | Baseline | — | `8.7 ms` | 27.59 dB | 0.8046 | `0.3202` |
+
+### 3.3 `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
+<p align="center">
+  <img src="../assets/perf_mini_and_dni.png" alt="1x Native Restoration vs Waifu2x 1x and DNI Curves" width="100%">
+</p>
+
+| Model | Family | M1 MPS (`512²`) | Degraded Mean LPIPS↓ | Degraded Mean PSNR↑ | **Clean No-Harm PSNR↑** |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`Texelume Mini 1×`** | **Texelume** | **`321.2 ms`** | **`0.1056`** | `31.07 dB` (`31.57 dB` at S1) | **`53.70 dB`** |
+| `Waifu2x Swin-UNet-Photo 1×` | Waifu2x | `5,895.4 ms` | `0.1328` | **`31.93 dB`** | `42.37 dB` |
+| `Legacy Texelume v0.0.1 1×` | Legacy | `483.5 ms` | `0.1542` | `29.42 dB` | `31.81 dB` |
+| `Waifu2x UpConv7-Photo 1×` | Waifu2x | `194.1 ms` | `0.2054` | `29.62 dB` | `50.92 dB` |
+| `Degraded Input` | Baseline | — | `0.2465` | `28.44 dB` | `∞` |
+
+---
+
+## 4. Texelume Pro (`4×` Flagship SR) — Acceptance Gates
 
 `Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B` v2) are evaluated against upstream `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
 1. All 5 photo degradation buckets + low-light architectural micro-textures, fine high-contrast foliage, wildlife fur, portraits, and ZH/EN documents (free of high-frequency dark-speck artifacts);

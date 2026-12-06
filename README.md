@@ -8,7 +8,7 @@
 
 <div align="center">
 
-👀 [**Showcase**](#-visual-showcase) **|** 🚩 [**Updates**](#-updates) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Quick Inference**](#-quick-inference) **|** 🔧 [**Install**](#-dependencies-and-installation) **|** 💻 [**Training**](#-training) **|** 📐 [**Design Docs**](docs/designs/README.md)
+👀 [**Showcase**](#-visual-showcase) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🚩 [**Updates**](#-updates) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Quick Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Design Docs**](docs/designs/README.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
@@ -59,6 +59,28 @@ Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise re
 </p>
 
 > *Visual comparisons for **Texelume Pro (`4×`)** (`RRDBNet-23` vs `RealESRGAN_x4plus` and `RRDBNet-6B` vs `RealESRGAN_x4plus_anime_6B`) will be added once verification completes.*
+
+---
+
+## 📈 Performance Curves vs Waifu2x & Real-ESRGAN
+
+All models are measured under identical hardware (**Apple M1 MPS**) and identical held-out multi-degradation test sets (`r3_regular + Canon/Nikon DSLR`, `r3_animation`, and `1×` JPEG/ISO/Clean suites). Full tables in [**docs/evaluation.md**](docs/evaluation.md).
+
+### 1. Speed–Quality Pareto Frontier (`4×` Photo & `4×` Anime, `256→1024`)
+- **`Texelume Plus-Photo`** (`121 ms`, `4.7 MB`, `LPIPS 0.195`): **-22.0% LPIPS** over `realesr-general-x4v3` at the same latency, **4.8× faster & -43.2% LPIPS** over `Waifu2x UpConv7-Photo`, and matches `Waifu2x Swin-UNet-Photo` (`1837 ms`, `0.194`) at **15.2× faster speed**.
+- **`Texelume Plus-Anime`** (`65 ms`, `2.4 MB`, `LPIPS 0.163`): **-24.7% LPIPS** over `realesr-animevideov3`, outperforms `RealESRGAN_x4plus_anime_6B` (`558 ms`, `0.164`) at **8.6× faster speed**, and beats `Waifu2x UpConv7-Art` (`575 ms`, `0.168`) and `Waifu2x CUnet-Art` (`1217 ms`, `0.193`) at **8.8×–18.6× faster speed**.
+
+<p align="center">
+  <img src="assets/perf_pareto_4x.png" alt="Texelume 4x Speed-Quality Pareto Curves vs Waifu2x and Real-ESRGAN" width="100%">
+</p>
+
+### 2. `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
+- **`Texelume Mini 1×`** (`321 ms @ 512²`): achieves **`LPIPS 0.106`** and **`53.7 dB`** clean-image no-harm PSNR — beating `Waifu2x Swin-UNet-Photo 1×` (`0.133`, `42.4 dB`, `5895 ms`, **18.4× faster**), `Waifu2x UpConv7-Photo 1×` (`0.205`, `50.9 dB`), and legacy `v0.0.1` (`0.154`, `31.8 dB`).
+- **Continuous `--dni 0.0→1.0` Control**: smoothly sweeps the Distortion–Perception frontier (`PSNR` vs `LPIPS`) at zero extra compute.
+
+<p align="center">
+  <img src="assets/perf_mini_and_dni.png" alt="Texelume Mini 1x vs Waifu2x 1x and Continuous DNI Curves" width="100%">
+</p>
 
 ---
 

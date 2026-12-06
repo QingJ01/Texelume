@@ -54,7 +54,52 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 
 ---
 
-## 3. Texelume Pro（`4×` 旗舰超分）验收红线
+## 3. 同品类开源模型横向实测（对比 Waifu2x 与 Real-ESRGAN）
+
+所有模型均在同一台 **Apple M1 MPS** 设备（`4×` 测 `256→1024`，`1×` 测 `512×512`）与同一批隔离分层测试集（`photo=24` 覆盖 `r3_regular + Canon/Nikon 单反`；`anime=24` 覆盖 `r3_animation` 4 类退化；`1×=16` 覆盖 `JPEG Q28`、`传感器噪声 σ=22+模糊+Q72` 及 `清晰原图无损`）上统一实测。
+
+<p align="center">
+  <img src="../assets/perf_pareto_4x.png" alt="4x 速度与画质 Pareto 曲线对比" width="100%">
+</p>
+
+### 3.1 `4×` 真实照片超分对比
+| 模型 | 所属家族 | 体积 | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Plus-Photo`** | **Texelume** | **4.65 MB** | **`121.2 ms`** | 23.46 dB | 0.6881 | **`0.1948`** |
+| `realesr-general-wdn-x4v3` | Real-ESRGAN | 4.66 MB | `111.5 ms` | 23.23 dB | 0.6701 | `0.2074` |
+| `realesr-general-x4v3` | Real-ESRGAN | 4.66 MB | `118.6 ms` | 22.59 dB | 0.6796 | `0.2499` |
+| `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `579.6 ms` | 24.27 dB | 0.6917 | `0.3428` |
+| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,836.8 ms` | **24.38 dB** | **0.7103** | `0.1936` |
+| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,871.4 ms` | 22.73 dB | 0.6613 | **`0.1818`** |
+| `Bicubic 4×` | 插值基线 | — | `10.4 ms` | 23.63 dB | 0.6578 | `0.4277` |
+
+### 3.2 `4×` 动漫与 3D 动画超分对比
+| 模型 | 所属家族 | 体积 | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Plus-Anime`** | **Texelume** | **2.39 MB** | **`65.3 ms`** | 27.80 dB | 0.8375 | **`0.1626`** |
+| `realesr-animevideov3` | Real-ESRGAN | 2.39 MB | `70.0 ms` | 27.29 dB | 0.8244 | `0.2159` |
+| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `558.4 ms` | 25.01 dB | 0.7940 | `0.1640` |
+| `Waifu2x UpConv7-Art` (`2×→4×`) | Waifu2x | 4.22 MB | `574.7 ms` | 28.86 dB | 0.8532 | `0.1681` |
+| `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,217.1 ms` | 28.77 dB | 0.8485 | `0.1934` |
+| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `2,113.4 ms` | **29.99 dB** | **0.8883** | **`0.1094`** |
+| `Bicubic 4×` | 插值基线 | — | `8.7 ms` | 27.59 dB | 0.8046 | `0.3202` |
+
+### 3.3 `1×` 原尺寸修复（对比 Waifu2x `1×` 去噪）与连续 `--dni` 曲线
+<p align="center">
+  <img src="../assets/perf_mini_and_dni.png" alt="1x 原尺寸修复对比 Waifu2x 1x 与连续 DNI 曲线" width="100%">
+</p>
+
+| 模型 | 所属家族 | M1 MPS (`512²`) | 退化均值 LPIPS↓ | 退化均值 PSNR↑ | **清晰原图无损 PSNR↑** |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`Texelume Mini 1×`** | **Texelume** | **`321.2 ms`** | **`0.1056`** | `31.07 dB`（S1 达 `31.57 dB`） | **`53.70 dB`** |
+| `Waifu2x Swin-UNet-Photo 1×` | Waifu2x | `5,895.4 ms` | `0.1328` | **`31.93 dB`** | `42.37 dB` |
+| `早期 Texelume v0.0.1 1×` | 旧版基线 | `483.5 ms` | `0.1542` | `29.42 dB` | `31.81 dB` |
+| `Waifu2x UpConv7-Photo 1×` | Waifu2x | `194.1 ms` | `0.2054` | `29.62 dB` | `50.92 dB` |
+| `退化输入` | 原图基线 | — | `0.2465` | `28.44 dB` | `∞` |
+
+---
+
+## 4. Texelume Pro（`4×` 旗舰超分）验收红线
 
 `Texelume-Pro-Photo`（`RRDBNet-23`）与 `Texelume-Pro-Anime`（`RRDBNet-6B` v2）直接对标上游 `RealESRGAN_x4plus` 与 `RealESRGAN_x4plus_anime_6B`：
 1. **Photo 门禁**：5 大退化分桶 + 暗光低反差建筑微纹理、高反差细枝、动物毛发 + 人像 + 中英文文档，要求零退化并抑制高频暗点伪影；

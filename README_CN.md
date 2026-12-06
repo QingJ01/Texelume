@@ -8,7 +8,7 @@
 
 <div align="center">
 
-👀 [**效果展示**](#-效果展示) **|** 🚩 [**更新动态**](#-更新动态) **|** 🏰 [**模型库 Model Zoo**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 🔧 [**环境安装**](#-环境与安装) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**模型设计文档**](docs/designs/README_CN.md)
+👀 [**效果展示**](#-效果展示) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🚩 [**更新动态**](#-更新动态) **|** 🏰 [**模型库 Model Zoo**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**模型设计文档**](docs/designs/README_CN.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
@@ -59,6 +59,28 @@
 </p>
 
 > ***Texelume Pro（`4×`）**（`RRDBNet-23` 对比 `RealESRGAN_x4plus`、`RRDBNet-6B` 对比 `RealESRGAN_x4plus_anime_6B`）的 1:1 实拍对比图将在完成验收后补充。*
+
+---
+
+## 📈 性能曲线对比（Waifu2x & Real-ESRGAN）
+
+所有模型均在**同一台设备（Apple M1 MPS）**与**同一批隔离测试集**（`r3_regular + Canon/Nikon 单反`、`r3_animation` 4 种退化及 `1×` JPEG/高 ISO/清晰无损集）上统一实测。详细分桶数据见 [**docs/evaluation_CN.md**](docs/evaluation_CN.md)。
+
+### 1. 速度–画质 Pareto 前沿曲线（`4×` 照片与 `4×` 动漫，`256→1024`）
+- **`Texelume Plus-Photo`**（`121 ms` · `4.7 MB` · `LPIPS 0.195`）：同等速度下 LPIPS 较 `realesr-general-x4v3` 降低 **22.0%**；较 `Waifu2x UpConv7-Photo` 快 **4.8×** 且 LPIPS 降 **43.2%**；以 **15.2× 速度优势** 追平 `Waifu2x Swin-UNet-Photo`（`1837 ms`, `0.194`）。
+- **`Texelume Plus-Anime`**（`65 ms` · `2.4 MB` · `LPIPS 0.163`）：同等速度下 LPIPS 较 `realesr-animevideov3` 降低 **24.7%**；以 **8.6× 速度优势** 优于 17.1 MB 的 `RealESRGAN_x4plus_anime_6B`（`558 ms`, `0.164`）；较 `Waifu2x UpConv7-Art`（`575 ms`, `0.168`）与 `Waifu2x CUnet-Art`（`1217 ms`, `0.193`）同时在速度（**8.8×–18.6×**）与画质上双胜。
+
+<p align="center">
+  <img src="assets/perf_pareto_4x.png" alt="Texelume 4x 速度与画质 Pareto 曲线对比 Waifu2x 与 Real-ESRGAN" width="100%">
+</p>
+
+### 2. `1×` 原尺寸修复（对比 Waifu2x `1×` 去噪）与连续 `--dni` 失真–感知曲线
+- **`Texelume Mini 1×`**（`512²` 耗时 `321 ms`）：退化修复均方感知距离达 **`LPIPS 0.106`**、清晰原图无损度达 **`53.7 dB`**，全面优于 `Waifu2x Swin-UNet-Photo 1×`（`0.133` / `42.4 dB` / `5895 ms`，快 **18.4×**）、`Waifu2x UpConv7-Photo 1×`（`0.205` / `50.9 dB`）与早期 `v0.0.1`（`0.154` / `31.8 dB`）。
+- **连续 `--dni 0.0→1.0` 曲线**：零额外算力即可沿失真–感知前沿连续调节保真度（PSNR）与锐利度（LPIPS）。
+
+<p align="center">
+  <img src="assets/perf_mini_and_dni.png" alt="Texelume Mini 1x 对比 Waifu2x 1x 及连续 DNI 曲线" width="100%">
+</p>
 
 ---
 
