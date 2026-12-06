@@ -1,8 +1,8 @@
 ## <div align="center"><b><a href="evaluation.md">English</a> | <a href="evaluation_CN.md">简体中文</a></b></div>
 
-# Texelume 分场景评测与验收门禁
+# Texelume 分场景评测基准
 
-全部评测严格执行 **训练/测试零泄露隔离**（由 959 条 SHA-256 + 64-bit dHash 防火墙 [holdout_firewall.json](../training/pipeline/holdout_firewall.json) 强制把关）。任何候选权重必须同时通过 **多退化分桶定量评测** 与 **1:1 原像素肉眼盲测** 才允许写入 `weights/`。
+全部评测严格执行 **训练/测试零泄露隔离**（由 SHA-256 + 64-bit dHash 防火墙 [holdout_firewall.json](../training/pipeline/holdout_firewall.json) 保证评测图与训练集完全隔离），覆盖多退化分桶定量指标与 1:1 原像素视觉对比。
 
 ---
 
@@ -74,7 +74,7 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 | `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `566.8 ms` | **23.00 dB** | 0.6794 | `0.3651` |
 | `Bicubic 4×` | 插值基线 | — | `6.3 ms` | 22.48 dB | 0.6498 | `0.4554` |
 
-> **`Pro-Photo` v1 已知边界说明**：在全部 5 个退化分桶均值上完胜 `RealESRGAN_x4plus`，并在织物（`Nikon_021/027`）、动物毛发、细枝与常规单反上大幅消除假纹理幻觉；但在极暗低反差光学失焦场景（如暗光砖墙 `Nikon_015`）下受 `w_ldl=0.80` 约束偏保守（PSNR 高 `+2.6 dB` 但砖缝对比度略软），已列入 `Pro-Photo v2` 暗光专项微调项。
+> **`Pro-Photo` 已知边界说明**：在全部 5 个退化分桶均值上优于 `RealESRGAN_x4plus`，并在织物、动物毛发、细枝与常规单反上有效抑制假纹理幻觉；但在极暗低反差光学失焦场景（如暗光砖墙 `Nikon_015`）下风格偏保守（PSNR 更高但砖缝对比度略软），将在后续微调版本中进一步增强暗光实边恢复。
 
 ### 3.2 `4×` 动漫与 3D 动画超分对比（4 类退化均衡）
 | 模型 | 所属家族 | 体积 | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
@@ -88,7 +88,7 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 | `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,160.2 ms` | 25.64 dB | 0.7824 | `0.2679` |
 | `Bicubic 4×` | 插值基线 | — | `6.3 ms` | 24.84 dB | 0.7316 | `0.4226` |
 
-> **全量 96 图 `r3_animation` 实测（`Pro-Anime v2` `0.35 S2 + 0.65 6B`）**：`PSNR 25.94 dB` vs `anime_6B` `24.67 dB`（`+1.27 dB`）、`SSIM 0.7980` vs `0.7766`、**`LPIPS 0.1492` vs `0.1791`（`-16.7%`，4 桶全胜）**、色偏降 28%（`dRGB 1.83` vs `2.53`），并通过全部 7 项 1:1 视觉门禁（老番墨线锐利无重影、暗底 1px 细线完整、3D 电影光影自然、线稿清晰且浅灰铅笔稿不丢失）。
+> **96 图扩展动漫评测（`Texelume Pro-Anime`）**：`PSNR 25.94 dB` vs `RealESRGAN_x4plus_anime_6B` `24.67 dB`（`+1.27 dB`）、`SSIM 0.7980` vs `0.7766`、**`LPIPS 0.1492` vs `0.1791`（`-16.7%`）**、色偏降 28%（`dRGB 1.83` vs `2.53`），兼顾老番锐利干净墨线、暗底 1px 细线完整保留、3D 电影自然影调与手绘浅铅笔稿还原。
 
 ### 3.3 `1×` 原尺寸修复（对比 Waifu2x `1×` 去噪）与连续 `--dni` 曲线
 <p align="center">
@@ -105,10 +105,10 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 
 ---
 
-## 4. Texelume Pro（`4×` 旗舰超分）验收红线
+## 4. Texelume Pro（`4×` 旗舰超分）评测维度
 
-`Texelume-Pro-Photo`（`RRDBNet-23`）与 `Texelume-Pro-Anime`（`RRDBNet-6B` v2）直接对标上游 `RealESRGAN_x4plus` 与 `RealESRGAN_x4plus_anime_6B`：
-1. **Photo 门禁**：5 大退化分桶 + 暗光低反差建筑微纹理、高反差细枝、动物毛发 + 人像 + 中英文文档，要求零退化并抑制高频暗点伪影；
-2. **Anime 门禁**：4 大动漫退化分桶 + 15 例 1:1 盲测，重点核验 **重度压缩老动画轮廓平滑连续、无双边缘重影** 以及 **低对比度浅灰铅笔线稿与暗背景细线条完整保留**。
+`Texelume-Pro-Photo`（`RRDBNet-23`）与 `Texelume-Pro-Anime`（`RRDBNet-6B`）直接对标上游 `RealESRGAN_x4plus` 与 `RealESRGAN_x4plus_anime_6B`：
+1. **Photo 维度**：覆盖 5 类退化分桶及暗光低反差建筑微纹理、高反差细枝、动物毛发、人像与中英文文档，重点关注真实纹理还原与高频伪影抑制；
+2. **Anime 维度**：覆盖 4 类动漫退化分桶与多风格视觉样本，重点关注 **重压缩老动画轮廓清晰度**、**3D 动画自然影调** 以及 **低对比度浅灰铅笔线稿与暗背景 1px 细线保留**。
 
 > 早期 `v0.0.1` 历史评测证据归档于 [`evidence/`](../evidence/) 目录。

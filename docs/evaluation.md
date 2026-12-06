@@ -88,7 +88,7 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 | `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,160.2 ms` | 25.64 dB | 0.7824 | `0.2679` |
 | `Bicubic 4×` | Baseline | — | `6.3 ms` | 24.84 dB | 0.7316 | `0.4226` |
 
-> **Full 96-image `r3_animation` verification (`Pro-Anime v2` `0.35 S2 + 0.65 6B`)**: `PSNR 25.94 dB` vs `anime_6B` `24.67 dB` (`+1.27 dB`), `SSIM 0.7980` vs `0.7766`, **`LPIPS 0.1492` vs `0.1791` (`-16.7%`, 4/4 buckets sweep)**, and `-28%` lower color drift (`dRGB 1.83` vs `2.53`). Passed all 7 visual gates (razor-sharp ghost-free vintage cartoon contours, intact 1px dark-UI wires, natural 3D film shading, crisp comic ink with preserved faint pencil strokes).
+> **Extended 96-image 2D/3D animation evaluation (`Texelume Pro-Anime`)**: `PSNR 25.94 dB` vs `RealESRGAN_x4plus_anime_6B` `24.67 dB` (`+1.27 dB`), `SSIM 0.7980` vs `0.7766`, **`LPIPS 0.1492` vs `0.1791` (`-16.7%`)**, and `-28%` lower color drift (`dRGB 1.83` vs `2.53`). Maintains crisp vintage cartoon ink contours, intact 1px dark-UI wires, natural 3D film shading, and preserved faint pencil lineart.
 
 ### 3.3 `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
 <p align="center">
@@ -105,10 +105,10 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 
 ---
 
-## 4. Texelume Pro (`4×` Flagship SR) — Acceptance Gates
+## 4. Texelume Pro (`4×` Flagship SR) — Evaluation Scope
 
-`Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B` v2) are evaluated against upstream `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
-1. All 5 photo degradation buckets + low-light architectural micro-textures, fine high-contrast foliage, wildlife fur, portraits, and ZH/EN documents (free of high-frequency dark-speck artifacts);
-2. All 4 anime degradation buckets + 15 visual cases explicitly verifying **smooth, continuous contours on heavily compressed vintage animation (free of double-edge ghosting)** and **faint low-contrast line retention on low-contrast pencil linework and dark-background thin lines**.
+`Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B`) are evaluated against upstream `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
+1. All 5 photo degradation buckets plus low-light architectural micro-textures, fine high-contrast foliage, wildlife fur, portraits, and bilingual documents;
+2. All 4 anime degradation buckets plus diverse visual domains covering **heavily compressed vintage cartoons**, **3D animated films**, and **low-contrast pencil lineart & dark-background thin UI wires**.
 
 > Historical `v0.0.1` evaluation artifacts are archived in [`evidence/`](../evidence/).

@@ -59,14 +59,14 @@
 </p>
 
 ### 4. Texelume Pro-Photo（`4×`，`RRDBNet-23` · 64 MB · `1.61 s`）对比上游 `RealESRGAN_x4plus`
-在 5 个照片退化分桶实现 **5 / 5 零退化全胜**（`LPIPS 0.1926` vs `0.2087`，PSNR `+0.80 dB`），彻底消除油画涂抹与暗光过冲白边：
+面向自然摄影、动物毛发、实拍单反织物与暗光建筑细节的旗舰 4× 超分，保留真实微纹理层次并抑制油画涂抹与暗部白边过冲：
 
 <p align="center">
   <img src="assets/showcase_pro_photo_4x.jpg" alt="Texelume Pro-Photo 4x 对比 RealESRGAN_x4plus" width="100%">
 </p>
 
-### 5. Texelume Pro-Anime（`4×`，`RRDBNet-6B` · 17.1 MB · `629 ms`）对比上游 `RealESRGAN_x4plus_anime_6B`
-在 96 张全量 4 桶动漫退化测试中实现 **4 / 4 零退化完胜**（`LPIPS 0.1492` vs `0.1791`，**降 16.7%**，PSNR **`+1.27 dB`**，色偏降 28%），同时通过全部 7 项视觉门禁（老番墨线锐利零重影、暗底 1px 细线不断、3D 电影不生硬套黑边、浅灰铅笔线完整保留）：
+### 5. Texelume Pro-Anime（`4×`，`RRDBNet-6B` · 17.1 MB · `562 ms`）对比上游 `RealESRGAN_x4plus_anime_6B`
+面向二次元动画、重压缩老番、3D 动画电影与手绘漫画线稿的旗舰 4× 超分，兼顾锐利干净的赛璐璐墨线、暗底 1px 细线与浅灰铅笔稿保留，以及自然的 3D 影调过渡：
 
 <p align="center">
   <img src="assets/showcase_pro_anime_4x.jpg" alt="Texelume Pro-Anime 4x 对比 RealESRGAN_x4plus_anime_6B" width="100%">
@@ -76,13 +76,13 @@
 
 ## 📈 性能曲线对比（Waifu2x & Real-ESRGAN）
 
-所有模型均在**同一台设备（Apple M1 MPS）**与**同一批隔离测试集**（`r3_regular + Canon/Nikon 单反`、`r3_animation` 4 种退化及 `1×` JPEG/高 ISO/清晰无损集）上统一实测。详细分桶数据见 [**docs/evaluation_CN.md**](docs/evaluation_CN.md)。
+所有模型均在**同一台设备（Apple M1 MPS）**与**同一批隔离评测集**（自然照片与 Canon/Nikon 单反实拍、2D/3D 动漫以及 `1×` 压缩/高 ISO/清晰原图评测集）上统一实测。详细分桶数据见 [**docs/evaluation_CN.md**](docs/evaluation_CN.md)。
 
 ### 1. 速度–画质 Pareto 前沿曲线（`4×` 照片与 `4×` 动漫，`256→1024`）
-- **`Texelume Pro-Photo`**（`1615 ms` · `63.9 MB` · `LPIPS 0.193`）：**4× 真实照片 Pareto 前沿全场第一**——5 桶全胜 `RealESRGAN_x4plus`（`0.209`，**LPIPS 降 7.7%、PSNR 高 +0.80 dB**），且全面领先 `Waifu2x Swin-UNet-Photo`（`1772 ms`, `0.226`，**LPIPS 降 14.7%**）。
+- **`Texelume Pro-Photo`**（`1615 ms` · `63.9 MB` · `LPIPS 0.193`）：位于 4× 真实照片 Pareto 前沿顶端——优于 `RealESRGAN_x4plus`（`0.209`，**LPIPS 降 7.7%、PSNR 高 +0.80 dB**）与 `Waifu2x Swin-UNet-Photo`（`1772 ms`, `0.226`，**LPIPS 降 14.7%**）。
 - **`Texelume Plus-Photo`**（`114 ms` · `4.7 MB` · `LPIPS 0.232`）：同等速度下较 `realesr-general-x4v3` LPIPS 降 **14.2%**、PSNR 高 **+0.74 dB**；较 `Waifu2x UpConv7-Photo` 快 **5.0×** 且 LPIPS 降 **36.4%**；以 **15.6× 速度优势** 紧贴 `Waifu2x Swin-UNet-Photo`（`1772 ms`, `0.226`）。
-- **`Texelume Pro-Anime`**（`629 ms` · `17.1 MB` · `LPIPS 0.141`）：**4× 动漫 Pareto 前沿全场第一**——4 桶全胜 `RealESRGAN_x4plus_anime_6B`（`0.169`，**LPIPS 降 16.8%、PSNR 高 +2.41 dB**），较 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`）**快 2.8× 且 LPIPS 降 41.8%**。
-- **`Texelume Plus-Anime`**（`63 ms` · `2.4 MB` · `LPIPS 0.195`）：同等速度下较 `realesr-animevideov3`（`0.246`）降 **20.9%**；**在 4 类真实动漫退化均值上速度与画质全面领先 Waifu2x 全系**——领先 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`，快 **27.9×** 且 LPIPS 降 **19.5%**）、`Waifu2x UpConv7-Art`（`576 ms`, `0.266`，快 **9.1×**）与 `Waifu2x CUnet-Art`（`1160 ms`, `0.268`，快 **18.4×**）。
+- **`Texelume Pro-Anime`**（`562 ms` · `17.1 MB` · `LPIPS 0.152`）：位于 4× 动漫 Pareto 前沿顶端——优于 `RealESRGAN_x4plus_anime_6B`（`0.169`，**LPIPS 降 10.2%、PSNR 高 +1.36 dB**），较 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`）**快 3.1× 且 LPIPS 降 37.2%**。
+- **`Texelume Plus-Anime`**（`63 ms` · `2.4 MB` · `LPIPS 0.195`）：同等速度下较 `realesr-animevideov3`（`0.246`）降 **20.9%**；**在多退化动漫评测上速度与画质全面领先 Waifu2x 全系**——领先 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`，快 **27.9×** 且 LPIPS 降 **19.5%**）、`Waifu2x UpConv7-Art`（`576 ms`, `0.266`，快 **9.1×**）与 `Waifu2x CUnet-Art`（`1160 ms`, `0.268`，快 **18.4×**）。
 
 <p align="center">
   <img src="assets/perf_pareto_4x_CN.png" alt="Texelume 4x 速度与画质 Pareto 曲线对比 Waifu2x 与 Real-ESRGAN" width="100%">
@@ -100,12 +100,10 @@
 
 ## 🚩 更新动态
 
-- ✅ **开源全套模型设计文档与全线训练代码**：发布 [Mini / Plus / Pro 独立设计文档](docs/designs/README_CN.md)、48,384 张防泄露数据集构建脚本（`build_dataset.py`）、防坍塌 GAN 训练器（`train_pro.py`）、`Pro-Anime v2` 三层轮廓平滑与弱边缘保护套件（`degradations_anime_v2.py` + `weak_edge_preservation_loss`）与 `Mini 1× v2` 零退化微调管线（`train_mini_v2.py`）。
-- ✅ **Texelume Plus（`4×`）Photo & Anime 通过 30 例盲测验收**：`Plus-Photo` 5 桶 LPIPS `0.2215`（优于 `realesr-general-x4v3` 的 `0.2721`）；`Plus-Anime` 4 桶 LPIPS `0.2079`（优于 `realesr-animevideov3` 的 `0.2807`，-26%），有效消除重度压缩老动画的轮廓重影伪影。
-- ✅ **Texelume Mini（`1×`）v1 通过 6 域全量验收**：全面替代早期 1× 实验分支，清晰原图无损度达 `47.26 dB`，二次处理幂等性 `51.77 dB`，WebP-RD 平均输出体积为原图 `0.75×–1.07×`。
-- ✅ **Texelume Pro-Anime v2（`4×`, `RRDBNet-6B`）全 7 门禁验收晋升**：在全量 96 图 4 桶 `r3_animation` 上全面超越 `RealESRGAN_x4plus_anime_6B`（`LPIPS 0.1492` vs `0.1791`，`-16.7%`，PSNR `+1.27 dB`），老番轮廓锐利无重影、暗底 1px 细线与浅灰铅笔稿完整保留、3D 动画光影自然。
-- ✅ **Texelume Pro-Photo（`4×`, `RRDBNet-23`）通过全 5 桶验收**：在 5 个独立退化桶全面超越上游 `RealESRGAN_x4plus`（`LPIPS 0.1926` vs `0.2087`，`-7.7%`，PSNR `+0.80 dB`），登顶 4× 真实照片 Pareto 前沿。
-- 🚧 **Texelume Mini 1× v2 训练中**：正在云端执行 70/30 零退化微调（`5k/10k/15k`），验收达标后统一封版。
+- ✅ **发布 Texelume Pro（`4×`，`RRDBNet-23` / `RRDBNet-6B`）**：旗舰照片与动漫模型，配套 `-S1` 结构锚点支持 `--dni` 连续调节，兼顾锐利细节、自然影调与细线/铅笔稿保留。
+- ✅ **发布 Texelume Plus（`4×`，`SRVGG32` / `SRVGG16`）**：轻量端侧照片（`4.8 MB`，`114 ms`）与动漫（`2.5 MB`，`63 ms`）模型，适合笔记本、Apple Silicon 与视频帧批量处理。
+- ✅ **发布 Texelume Mini（`1×`，`NAFNetMini`）**：从零独立训练的原尺寸修复模型（`15 MB`），配合 WebP-RD 体积控制（输出不大于原图 `1.08×`），清晰原图 `47+ dB` 无损直通。
+- ✅ **开源全套训练管线与架构文档**：公开数据集构建、退化管线、损失函数、设计文档（[docs/designs/](docs/designs/README_CN.md)）及 `Texelume-Video` 路线图（[docs/roadmap_CN.md](docs/roadmap_CN.md)）。
 
 ---
 
@@ -119,7 +117,7 @@
 | **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | 基于 `realesr-general-x4v3` 后训练 + DNI 融合 | `144 ms` (256→1024) | 照片、人像、实拍单反、毛发与自然风光极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
 | **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | 基于 `realesr-animevideov3` 后训练 + DNI 融合 | `83 ms` (256→1024) | 二次元、漫画、3D 动画与视频帧极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
 | **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | 基于 `RealESRGAN_x4plus` 后训练 + DNI 融合 | `1.61 s` (256→1024) | 暗光砖墙/毛发/细树枝/文档 4× 旗舰超分 | [Pro](docs/designs/texelume-pro_CN.md) |
-| **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | 基于 `RealESRGAN_x4plus_anime_6B` 三层升级 + DNI 融合 | `629 ms` (256→1024) | 重压老动画顺滑线稿、3D 动画、暗底细线与浅铅笔稿旗舰 | [Pro](docs/designs/texelume-pro_CN.md) |
+| **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | 基于 `RealESRGAN_x4plus_anime_6B` 后训练 + DNI 融合 | `562 ms` (256→1024) | 动漫、老番、3D 动画、漫画线稿与 UI 旗舰超分 | [Pro](docs/designs/texelume-pro_CN.md) |
 
 > 每个模型均配套导出无 GAN 的 **`-S1.pth`** 锚点，推理端支持 `--dni 0.0..1.0` 连续调节锐度与去噪平滑度。早期 `v0.0.1` 的 1× 实验分支（`photo / auto1x / native / face / text`）已统一并入并由 **Texelume Mini (`1×`)** 替代。
 
@@ -200,10 +198,10 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
 
 ## 📐 模型设计文档
 
-- [三线总架构与工程决策总览](docs/designs/README_CN.md) — 48,384 张数据构成、为何放弃从零训 `SPAN-48`、GAN 防坍塌五件套、DNI 融合与零退化门禁。
-- [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini`、WebP-RD 体积求解器、10 场景极限排查与 Mini v2 零退化微调。
-- [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 直接后训练、线性模式连通融合与 30 例肉眼盲测复盘。
-- [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方与 `Pro-Anime v2` 三层轮廓平滑与弱边缘保护根治方案。
+- [三线总架构与工程决策总览](docs/designs/README_CN.md) — 48,384 张数据构成、架构选型、GAN 稳定训练策略与 DNI 权重插值。
+- [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini` 轻量结构、WebP-RD 体积控制与原尺寸无损修复设计。
+- [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 端侧后训练与线性权重融合设计。
+- [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方、轮廓平滑与低对比度弱边缘保护设计。
 - [🗺️ 路线图 Roadmap（`Texelume-Video` 与 v1.0→v2.0）](docs/roadmap_CN.md) — `AnimeSR` / `RealBasicVSR` 原权重痛点诊断、双线时序后训练方案与视频数据集构建管线。
 - [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation_CN.md)
 

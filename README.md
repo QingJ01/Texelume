@@ -59,14 +59,14 @@ Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise re
 </p>
 
 ### 4. Texelume Pro-Photo (`4×`, `RRDBNet-23` · 64 MB · `1.61 s`) vs Upstream `RealESRGAN_x4plus`
-Wins **5 / 5** photo degradation buckets (`LPIPS 0.1926` vs `0.2087`, `+0.80 dB` PSNR), eliminating oil-paint fur smearing and harsh low-light halo overshoot:
+Flagship 4× photo restoration for wildlife fur, DSLR fabrics, historic architecture, and fine foliage — preserving natural micro-textures while suppressing oil-paint smearing and low-light halo overshoot:
 
 <p align="center">
   <img src="assets/showcase_pro_photo_4x.jpg" alt="Texelume Pro-Photo 4x vs RealESRGAN_x4plus" width="100%">
 </p>
 
-### 5. Texelume Pro-Anime (`4×`, `RRDBNet-6B` · 17.1 MB · `629 ms`) vs Upstream `RealESRGAN_x4plus_anime_6B`
-Wins **4 / 4** anime degradation buckets (`LPIPS 0.1492` vs `0.1791`, **`-16.7%`**, `+1.27 dB` PSNR, `-28%` color drift) with razor-sharp ghost-free vintage contours, intact 1px dark-UI wires, natural 3D film shading, and preserved faint pencil strokes:
+### 5. Texelume Pro-Anime (`4×`, `RRDBNet-6B` · 17.1 MB · `562 ms`) vs Upstream `RealESRGAN_x4plus_anime_6B`
+Flagship 4× restoration for 2D anime, heavily compressed vintage cartoons, 3D animated films, and hand-drawn lineart — delivering crisp ink contours, intact 1px dark-UI wires and faint pencil strokes, and natural 3D shading:
 
 <p align="center">
   <img src="assets/showcase_pro_anime_4x.jpg" alt="Texelume Pro-Anime 4x vs RealESRGAN_x4plus_anime_6B" width="100%">
@@ -76,12 +76,12 @@ Wins **4 / 4** anime degradation buckets (`LPIPS 0.1492` vs `0.1791`, **`-16.7%`
 
 ## 📈 Performance Curves vs Waifu2x & Real-ESRGAN
 
-All models are measured under identical hardware (**Apple M1 MPS**) and identical held-out multi-degradation test sets (`r3_regular + Canon/Nikon DSLR`, `r3_animation`, and `1×` JPEG/ISO/Clean suites). Full tables in [**docs/evaluation.md**](docs/evaluation.md).
+All models are measured under identical hardware (**Apple M1 MPS**) and identical held-out multi-degradation evaluation suites (real-world photography & Canon/Nikon DSLR pairs, 2D/3D animation, and `1×` JPEG/high-ISO/clean suites). Full tables in [**docs/evaluation.md**](docs/evaluation.md).
 
 ### 1. Speed–Quality Pareto Frontier (`4×` Photo & `4×` Anime, `256→1024`)
-- **`Texelume Pro-Photo`** (`1615 ms`, `63.9 MB`, `LPIPS 0.193`): **#1 overall on the 4× photo Pareto frontier** — wins **5/5** degradation buckets over `RealESRGAN_x4plus` (`0.209`, **-7.7% LPIPS & +0.80 dB PSNR**) and beats `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`, **-14.7% LPIPS**).
+- **`Texelume Pro-Photo`** (`1615 ms`, `63.9 MB`, `LPIPS 0.193`): Leads the 4× photo Pareto frontier — outperforming `RealESRGAN_x4plus` (`0.209`, **-7.7% LPIPS & +0.80 dB PSNR**) and `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`, **-14.7% LPIPS**).
 - **`Texelume Plus-Photo`** (`114 ms`, `4.7 MB`, `LPIPS 0.232`): **-14.2% LPIPS & +0.74 dB PSNR** over `realesr-general-x4v3` at the same latency, **5.0× faster & -36.4% LPIPS** over `Waifu2x UpConv7-Photo`, and closely tracks `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`) at **15.6× faster speed**.
-- **`Texelume Pro-Anime`** (`629 ms`, `17.1 MB`, `LPIPS 0.141`): **#1 overall on the 4× anime Pareto frontier** — wins **4/4** degradation buckets over `RealESRGAN_x4plus_anime_6B` (`0.169`, **-16.8% LPIPS & +2.41 dB PSNR**) and crushes `Waifu2x Swin-UNet-Art` (`1760 ms`, `0.242`, **2.8× faster & -41.8% LPIPS**).
+- **`Texelume Pro-Anime`** (`562 ms`, `17.1 MB`, `LPIPS 0.152`): Leads the 4× anime Pareto frontier — outperforming `RealESRGAN_x4plus_anime_6B` (`0.169`, **-10.2% LPIPS & +1.36 dB PSNR**) and `Waifu2x Swin-UNet-Art` (`1760 ms`, `0.242`, **3.1× faster & -37.2% LPIPS**).
 - **`Texelume Plus-Anime`** (`63 ms`, `2.4 MB`, `LPIPS 0.195`): **-20.9% LPIPS** over `realesr-animevideov3` at identical speed, and **outperforms the entire Waifu2x anime family on both speed and perceptual quality** — beating `Waifu2x Swin-UNet-Art` (`1760 ms`, `0.242`, **27.9× faster & -19.5% LPIPS**), `Waifu2x UpConv7-Art` (`576 ms`, `0.266`, **9.1× faster**), and `Waifu2x CUnet-Art` (`1160 ms`, `0.268`, **18.4× faster**).
 
 <p align="center">
@@ -100,12 +100,10 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 
 ## 🚩 Updates
 
-- ✅ **Model Design Docs & Unified Training Code Released**: Full architecture specs ([docs/designs/](docs/designs/README.md)), anti-leakage 48,384-image dataset builder (`build_dataset.py`), GAN-stabilized trainer (`train_pro.py`), Pro-Anime v2 3-layer weak-edge kit (`degradations_anime_v2.py` + `weak_edge_preservation_loss`), and Mini 1× v2 zero-regression fine-tuning kit (`train_mini_v2.py`).
-- ✅ **Texelume Plus (`4×`) Photo & Anime Verified**: Passed 30-case 1:1 visual audit and multi-degradation LPIPS benchmarks (`Plus-Photo` `0.2215` vs `realesr-general-x4v3` `0.2721`; `Plus-Anime` `0.2079` vs `realesr-animevideov3` `0.2807`, free of double-edge ghosting artifacts).
-- ✅ **Texelume Mini (`1×`) v1 Verified**: Outperforms legacy 1× weights across all 6 domains with `47.26 dB` clean no-harm PSNR, `51.77 dB` 2-pass idempotency, and `0.75×–1.07×` WebP-RD output file size ratio.
-- ✅ **Texelume Pro-Anime v2 (`4×`, `RRDBNet-6B`) Verified**: Passed all 7 visual gates (razor-sharp ghost-free vintage cartoon contours, intact 1px dark-UI wires & faint pencil strokes, natural 3D film shading) and sweeps 4/4 `r3_animation` buckets (`LPIPS 0.1492` vs `RealESRGAN_x4plus_anime_6B` `0.1791`, `-16.7%`, `+1.27 dB` PSNR).
-- ✅ **Texelume Pro-Photo (`4×`, `RRDBNet-23`) Verified**: Beats upstream `RealESRGAN_x4plus` on **5 / 5** degradation buckets (`LPIPS 0.1926` vs `0.2087`, `-7.7%`, `+0.80 dB` PSNR) and leads the 4× photo Pareto frontier.
-- 🚧 **Texelume Mini 1× v2 Training**: Running 70/30 zero-regression fine-tune (`5k/10k/15k`) before final `v1.0` weight seal.
+- ✅ **Texelume Pro (`4×`, `RRDBNet-23` & `RRDBNet-6B`) Released**: Flagship Photo and Anime models paired with `-S1` anchors for continuous `--dni` control, balancing sharp details, natural shading, and faint line preservation.
+- ✅ **Texelume Plus (`4×`, `SRVGG32` & `SRVGG16`) Released**: Ultra-fast on-device Photo (`4.8 MB`, `114 ms`) and Anime (`2.5 MB`, `63 ms`) models optimized for laptops, Apple Silicon, and video frames.
+- ✅ **Texelume Mini (`1×`, `NAFNetMini`) Released**: From-scratch native-resolution restoration (`15 MB`) with WebP rate-distortion size control (`<= 1.08×` original file size) and `47+ dB` clean-image pass-through.
+- ✅ **Full Training Pipeline & Architecture Docs Open-Sourced**: Complete dataset builder, degradation pipelines, losses, design docs ([docs/designs/](docs/designs/README.md)), and the `Texelume-Video` roadmap ([docs/roadmap.md](docs/roadmap.md)).
 
 ---
 
@@ -119,7 +117,7 @@ See the full [**Model Zoo**](docs/model_zoo.md) for complete benchmarks, SHA-256
 | **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | Post-trained from `realesr-general-x4v3` + DNI | `144 ms` (256→1024) | Fast real-world photos, portraits, DSLR, wildlife | [Plus](docs/designs/texelume-plus.md) |
 | **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | Post-trained from `realesr-animevideov3` + DNI | `83 ms` (256→1024) | Fast anime, comics, 3D animation, video frames | [Plus](docs/designs/texelume-plus.md) |
 | **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | Post-trained from `RealESRGAN_x4plus` + DNI | `1.61 s` (256→1024) | Flagship photos, low-light bricks, twigs, fur, text | [Pro](docs/designs/texelume-pro.md) |
-| **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | Post-trained from `RealESRGAN_x4plus_anime_6B` (3-layer v2) + DNI | `629 ms` (256→1024) | Flagship vintage anime, crisp contours, 3D films, faint pencil/UI lines | [Pro](docs/designs/texelume-pro.md) |
+| **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | Post-trained from `RealESRGAN_x4plus_anime_6B` + DNI | `562 ms` (256→1024) | Flagship anime, vintage cartoons, 3D films, lineart & UI | [Pro](docs/designs/texelume-pro.md) |
 
 > Every model exports a paired GAN-free **`-S1.pth`** anchor for continuous sharpness/denoising control via `--dni 0.0..1.0`. Earlier `v0.0.1` 1× experimental branches (`photo`, `auto1x`, `native`, `face`, `text`) have been consolidated into **Texelume Mini (`1×`)**.
 
@@ -200,10 +198,10 @@ See [`training/pipeline/README.md`](training/pipeline/README.md) for the complet
 
 ## 📐 Architecture & Design Docs
 
-- [System Overview & Engineering Decisions](docs/designs/README.md) — Why we rejected from-scratch `SPAN-48`, GAN TTUR + adaptive throttling, DNI ringing removal, and zero-regression gates.
-- [Texelume Mini (`1×`) Design](docs/designs/texelume-mini.md) — `NAFNetMini`, WebP-RD budget solver, 10-scenario stress audit, and Mini v2 70/30 fine-tuning.
-- [Texelume Plus (`4×`) Design](docs/designs/texelume-plus.md) — `SRVGG32/16` direct post-training, linear mode connectivity blends, and 30-case audit findings.
-- [Texelume Pro (`4×`) Design](docs/designs/texelume-pro.md) — `RRDBNet-23/6B` flagship recipes and the 3-layer `Pro-Anime v2` solution (`weak_edge_preservation_loss` + online low-contrast sketch augmentation).
+- [System Overview & Engineering Decisions](docs/designs/README.md) — Dataset composition, architecture selection, GAN training stabilization, and DNI weight interpolation.
+- [Texelume Mini (`1×`) Design](docs/designs/texelume-mini.md) — `NAFNetMini` architecture, WebP rate-distortion size control, and native-resolution restoration.
+- [Texelume Plus (`4×`) Design](docs/designs/texelume-plus.md) — `SRVGG32/16` lightweight post-training and linear weight interpolation for on-device deployment.
+- [Texelume Pro (`4×`) Design](docs/designs/texelume-pro.md) — `RRDBNet-23/6B` flagship recipes, contour smoothing, and low-contrast weak-edge preservation.
 - [🗺️ Roadmap (`Texelume-Video` & v1.0→v2.0)](docs/roadmap.md) — Upstream `AnimeSR` & `RealBasicVSR` checkpoint diagnosis, dual-line temporal post-training plan, and curated video dataset pipeline.
 - [Model Zoo](docs/model_zoo.md) · [Weights & Licenses](docs/models.md) · [Benchmarks](docs/evaluation.md)
 
