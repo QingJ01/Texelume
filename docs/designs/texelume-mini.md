@@ -56,7 +56,7 @@ Implementation: [nafnet_mini.py](../../training/pipeline/nafnet_mini.py) / [texe
 
 An adversarial 10-scenario stress audit confirmed strong wins on heavy defocus (`r=2.0`), dark ISO (`σ=34`), `0.5×→2×` web blur, and 2-pass idempotency (`51.77 dB`), while isolating **5 edge weaknesses**:
 1. Low-bitrate WebP (`Q20`) block blur;
-2. Downscaled double-recompressed cartoons/social images (e.g., `0014.jpg` `Q22→Q78`);
+2. Downscaled double-recompressed downscaled, double-recompressed (`Q22→Q78`) animation and social-media images;
 3. `12px` dark-mode UI micro-text;
 4. Mild color drift (`Δ5.59`) and flat-sky GAN grain (`0.738`) on 5-bit sky banding;
 5. `9px` directional linear motion blur.

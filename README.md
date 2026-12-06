@@ -35,7 +35,7 @@ It provides three decoupled model families tailored to distinct compute and qual
 ## 🚩 Updates
 
 - ✅ **Model Design Docs & Unified Training Code Released**: Full architecture specs ([docs/designs/](docs/designs/README.md)), anti-leakage 48,384-image dataset builder (`build_dataset.py`), GAN-stabilized trainer (`train_pro.py`), Pro-Anime v2 3-layer weak-edge kit (`degradations_anime_v2.py` + `weak_edge_preservation_loss`), and Mini 1× v2 zero-regression fine-tuning kit (`train_mini_v2.py`).
-- ✅ **Texelume Plus (`4×`) Photo & Anime Verified**: Passed 30-case 1:1 visual audit and multi-degradation LPIPS benchmarks (`Plus-Photo` `0.2215` vs `realesr-general-x4v3` `0.2721`; `Plus-Anime` `0.2079` vs `realesr-animevideov3` `0.2807`, zero double-line artifacts).
+- ✅ **Texelume Plus (`4×`) Photo & Anime Verified**: Passed 30-case 1:1 visual audit and multi-degradation LPIPS benchmarks (`Plus-Photo` `0.2215` vs `realesr-general-x4v3` `0.2721`; `Plus-Anime` `0.2079` vs `realesr-animevideov3` `0.2807`, free of double-edge ghosting artifacts).
 - ✅ **Texelume Mini (`1×`) v1 Verified**: Outperforms legacy 1× weights across all 6 domains with `47.26 dB` clean no-harm PSNR, `51.77 dB` 2-pass idempotency, and `0.75×–1.07×` WebP-RD output file size ratio.
 - 🚧 **Texelume Pro (`4×`) & Mini 1× v2 Training**: Currently completing full cloud post-training and strict zero-regression verification before final weight release.
 
@@ -145,7 +145,7 @@ See [`training/pipeline/README.md`](training/pipeline/README.md) for the complet
 Texelume builds on or draws inspiration from the following open-source projects and research papers:
 
 - **[NAFNet](https://github.com/megvii-research/NAFNet)** (Chen et al., ECCV 2022) — SimpleGate & Simplified Channel Attention design inspiring our from-scratch **Texelume Mini (`NAFNetMini`)**.
-- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) / [BasicSR](https://github.com/XPixelGroup/BasicSR)** (Wang et al., ICCV 2021) — `SRVGGNetCompact` & `RRDBNet` architectures, 2nd-order degradation paradigm, UNet-SN discriminator design, and the four official 4× base checkpoints post-trained by **Texelume Plus / Pro** (`realesr-general-x4v3`, `realesr-animevideov3`, `RealESRGAN_x4plus`, `RealESRGAN_x4plus_anime_6B`).
+- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) / [BasicSR](https://github.com/XPixelGroup/BasicSR)** (Wang et al., ICCV 2021) — `SRVGGNetCompact` & `RRDBNet` architectures, 2nd-order degradation paradigm, UNet-SN discriminator design, and the four upstream 4× pretrained checkpoints post-trained by **Texelume Plus / Pro** (`realesr-general-x4v3`, `realesr-animevideov3`, `RealESRGAN_x4plus`, `RealESRGAN_x4plus_anime_6B`).
 - **[LDL](https://github.com/csjliang/LDL)** (Liang et al., CVPR 2022) — Local discriminative artifact suppression.
 - **[DISTS](https://github.com/dingkeyan93/DISTS)** (Ding et al., TPAMI 2020) — Structure and texture perceptual similarity.
 - **[DNI](https://github.com/xinntao/DNI)** (Wang et al., CVPR 2019) — Deep network interpolation for continuous sharpness/smoothness control.

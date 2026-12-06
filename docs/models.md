@@ -17,7 +17,7 @@ Texelume strictly distinguishes between **models trained from scratch** and **mo
 
 ## 2. Post-Trained Models (Initialized from Upstream Checkpoints)
 
-All `4×` models start from official 1M-step Real-ESRGAN checkpoints and undergo domain-specific direct post-training on our 48K multi-domain HQ dataset with stabilized GAN + DISTS + LDL + thin-line / weak-edge losses (see [Design Docs](designs/README.md)):
+All `4×` models start from upstream Real-ESRGAN pretrained checkpoints and undergo domain-specific direct post-training on our 48K multi-domain HQ dataset with stabilized GAN + DISTS + LDL + thin-line / weak-edge losses (see [Design Docs](designs/README.md)):
 
 - **Texelume Plus (`4×` fast lightweight, `SRVGGNetCompact`)**:
   - `Texelume-Plus-Photo.pth` (`SRVGG32`, 1.21M, 4.88 MB): Post-trained 25k steps from **`realesr-general-x4v3.pth`** and linearly blended (`0.55 S2 + 0.45 v3`), paired with GAN-free `Texelume-Plus-Photo-S1.pth`.

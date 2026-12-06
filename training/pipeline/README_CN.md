@@ -4,8 +4,8 @@
 
 本目录包含 Texelume **防泄露开源多域数据集（48,384 张高清真值）** 的完整构建脚本、退化管线、损失函数、网络定义以及云端全自动训练入口，覆盖全部三条产品线：
 - **Texelume Mini（`1×`）**：`NAFNetMini`（3.9M）从零独立训练原尺寸修复 + 零退化 v2 精修（见 [设计文档](../../docs/designs/texelume-mini_CN.md)）；
-- **Texelume Plus（`4×`）**：`SRVGG32 Photo` / `SRVGG16 Anime` 官方底座直接后训练（见 [设计文档](../../docs/designs/texelume-plus_CN.md)）；
-- **Texelume Pro（`4×`）**：`RRDBNet-23 Photo` / `RRDBNet-6B Anime` 旗舰直接后训练 + 动漫三层防怪线/保浅线升级（见 [设计文档](../../docs/designs/texelume-pro_CN.md)）。
+- **Texelume Plus（`4×`）**：`SRVGG32 Photo` / `SRVGG16 Anime` 基于上游预训练权重直接后训练（见 [设计文档](../../docs/designs/texelume-plus_CN.md)）；
+- **Texelume Pro（`4×`）**：`RRDBNet-23 Photo` / `RRDBNet-6B Anime` 旗舰直接后训练 + 动漫三层轮廓平滑与弱边缘保护升级（见 [设计文档](../../docs/designs/texelume-pro_CN.md)）。
 
 ---
 
@@ -46,8 +46,8 @@ flowchart TD
 | [degradations_mini_v2.py](degradations_mini_v2.py) | **Mini 1× v2 严格 70/30 零退化微调退化管线**（56% v1 退化 + 14% 清晰直通 + 10% WebP + 8% 动漫/文字二次重压 + 5% 色带 + 4% 方向运动模糊 + 3% 微型 UI 文字） |
 | [train_pro.py](train_pro.py) | 统一训练器（支持 TTUR、G/D 同步退火、软标签 0.95、自适应 D 节流 `d>=0.30`、低频色彩锚点、bf16 AMP、EMA、自动 `--resume`、`--anime-v2` 与 `--w-weak-edge`） |
 | [train_mini_v2.py](train_mini_v2.py) | Mini 1× v2 专用零退化精修训练器（热启 v1、`w_flat` 纯平区正则、`w_color` 色彩锚点，独立导出 `5k / 10k / 15k` 候选权重） |
-| [run_bw_posttrain_all3.sh](run_bw_posttrain_all3.sh) | 全线官方底座直接后训练云端一键脚本（Plus → Pro → Mini v2） |
-| [run_bw_pro_anime_and_miniv2.sh](run_bw_pro_anime_and_miniv2.sh) | `Pro-Anime v2`（三层防怪线/保浅线）+ `Mini 1× v2` 独立云端接力脚本 |
+| [run_bw_posttrain_all3.sh](run_bw_posttrain_all3.sh) | 全线基于上游预训练权重直接后训练云端一键脚本（Plus → Pro → Mini v2） |
+| [run_bw_pro_anime_and_miniv2.sh](run_bw_pro_anime_and_miniv2.sh) | `Pro-Anime v2`（三层轮廓平滑与弱边缘保护）+ `Mini 1× v2` 独立云端接力脚本 |
 
 ---
 
@@ -78,7 +78,7 @@ python training/pipeline/train_pro.py \
   --w-pix 0.8 --w-thin 0.35 --w-perc 1.0 --w-dists 0.60 --w-gan 0.05 --w-ldl 0.65 \
   --workers 10 --amp --amp-dtype bf16 --resume
 
-# 3. Pro-Anime v2（关闭 w_thin 杜绝双边怪线 + 启用 --anime-v2 + 带通弱边缘损失）
+# 3. Pro-Anime v2（关闭 w_thin 消除轮廓重影伪影 + 启用 --anime-v2 + 带通弱边缘损失）
 python training/pipeline/train_pro.py \
   --task sr4x --arch rrdb6 --stage 2 --anime-v2 \
   --init-weights baselines/RealESRGAN_x4plus_anime_6B.pth \

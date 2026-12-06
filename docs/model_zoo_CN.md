@@ -43,9 +43,9 @@
 ### Texelume Plus（`4×`，后训练 + 线性权重融合）
 - **`Plus-Photo`（`4.88 MB`, `144 ms`）**：
   - 5 类退化综合 LPIPS↓：**`0.2215`** vs `realesr-general-x4v3` **`0.2721`**（降幅 -18.6%）
-  - 15 例真实照片与单反对比：10/11 照片/相机胜 `realesr-general-x4v3`（含 2 例反杀慢 16× 的 64 MB `RealESRGAN_x4plus`）
+  - 15 例真实照片与单反对比：10/11 照片/相机胜 `realesr-general-x4v3`（其中 2 例指标优于 64 MB `RealESRGAN_x4plus`）
 - **`Plus-Anime`（`2.50 MB`, `83 ms`）**：
-  - 4 类动漫退化综合 PSNR / SSIM / LPIPS↓：**`27.67 dB` / `0.8095` / `0.2079`** vs `realesr-animevideov3` **`27.48 dB` / `0.8003` / `0.2807`**（LPIPS 降幅 -26.0%，老动画零双边怪线）
+  - 4 类动漫退化综合 PSNR / SSIM / LPIPS↓：**`27.67 dB` / `0.8095` / `0.2079`** vs `realesr-animevideov3` **`27.48 dB` / `0.8003` / `0.2807`**（LPIPS 降幅 -26.0%，老动画无轮廓重影）
 - 完整设计与 30 例复盘：[docs/designs/texelume-plus_CN.md](designs/texelume-plus_CN.md)
 
 ### Texelume Pro（`4×`，旗舰直接后训练）

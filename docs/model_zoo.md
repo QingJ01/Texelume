@@ -2,7 +2,7 @@
 
 # 🏰 Texelume Model Zoo
 
-This page lists all official Texelume models across the three product lines (**Mini `1×`**, **Plus `4×`**, and **Pro `4×`**), including their exact training origin (**from-scratch** vs **post-trained from upstream checkpoints**), latency, CLI usage, and verification status.
+This page lists all Texelume models across the three product lines (**Mini `1×`**, **Plus `4×`**, and **Pro `4×`**), including their exact training origin (**from-scratch** vs **post-trained from upstream checkpoints**), latency, CLI usage, and verification status.
 
 ---
 
@@ -45,7 +45,7 @@ This page lists all official Texelume models across the three product lines (**M
   - 5-bucket mean LPIPS↓: **`0.2215`** vs `realesr-general-x4v3` **`0.2721`** (-18.6%)
   - 15-case real photo & DSLR visual audit: **10/11** photo/camera wins over `realesr-general-x4v3` (including 2 wins over 16× slower 64 MB `RealESRGAN_x4plus`)
 - **`Plus-Anime` (`2.50 MB`, `83 ms`)**:
-  - 4-bucket mean PSNR / SSIM / LPIPS↓: **`27.67 dB` / `0.8095` / `0.2079`** vs `realesr-animevideov3` **`27.48 dB` / `0.8003` / `0.2807`** (-26.0% LPIPS, zero double-line ringing on vintage cartoons)
+  - 4-bucket mean PSNR / SSIM / LPIPS↓: **`27.67 dB` / `0.8095` / `0.2079`** vs `realesr-animevideov3` **`27.48 dB` / `0.8003` / `0.2807`** (-26.0% LPIPS, free of double-edge ghosting on heavily compressed vintage animation)
 - Full design & 30-case audit: [docs/designs/texelume-plus.md](designs/texelume-plus.md)
 
 ### Texelume Pro (`4×`, flagship post-trained)

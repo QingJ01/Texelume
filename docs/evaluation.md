@@ -22,7 +22,7 @@ Tested on Apple M1 MPS (`512×512` latency: **`327.3 ms`** vs legacy 1× `477.1 
 
 ### 1.2 10-Scenario Adversarial Stress Audit (Driving Mini v2)
 - **Verified Strengths**: Heavy defocus (`r=2.0`), dark ISO (`σ=34`), `0.5×→2×` web blur, clean no-harm (`47.26 dB`), 2-pass idempotency (`51.77 dB`).
-- **5 Edge Cases Targeted by Mini v2 (70/30 Zero-Regression Fine-Tune)**: Low-bitrate WebP `Q20`, downscaled double-JPEG vintage cartoons (`0014.jpg`), `12px` dark-mode UI text, 5-bit sky banding color drift/grain, and `9px` directional motion blur.
+- **5 Edge Cases Targeted by Mini v2 (70/30 Zero-Regression Fine-Tune)**: Low-bitrate WebP `Q20`, downscaled double-JPEG heavily compressed vintage animation, `12px` dark-mode UI text, 5-bit sky banding color drift/grain, and `9px` directional motion blur.
 
 ---
 
@@ -34,30 +34,30 @@ Evaluated across 5 independent degradation buckets (`r3_regular` 48 pairs + `r3_
 
 | Model | Clean LPIPS↓ | Comp LPIPS↓ | Blur LPIPS↓ | Noise LPIPS↓ | Real Camera LPIPS↓ | **5-Bucket Mean LPIPS↓** | **Lap/GT** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Official `realesr-general-x4v3` (4.8 MB) | 0.2314 | 0.3023 | 0.3638 | 0.2439 | 0.2192 | `0.2721` | `0.384` (soft) |
+| Upstream `realesr-general-x4v3` (4.8 MB) | 0.2314 | 0.3023 | 0.3638 | 0.2439 | 0.2192 | `0.2721` | `0.384` (soft) |
 | Legacy `Plus-Photo` (small-data) | 0.1740 | 0.2683 | 0.3083 | **0.2045** | **0.1782** | `0.2267` | `0.542` |
 | **Texelume Plus-Photo (`0.55 S2 + 0.45 v3`)** | **0.1741** | **0.2632** | **0.2743** | 0.2076 | 0.1880 | **`0.2215`** | **`0.565` (balanced)** |
 
-- **15-Case Real Photo & DSLR Visual Audit**: Wins **10 / 11** real photo & Canon/Nikon DSLR cases over `realesr-general-x4v3` (and beats 16× slower 64 MB `RealESRGAN_x4plus` on 2 cases including `Nikon_021`), with natural eyebrows/eyes on FFHQ faces and crisp fur/twigs/stone textures.
+- **15-Case Real Photo & DSLR Visual Audit**: Wins **10 / 11** real photo & Canon/Nikon DSLR cases over `realesr-general-x4v3` (and beats 16× slower 64 MB `RealESRGAN_x4plus` on 2 cases on challenging real-camera scenes), with natural eyebrows/eyes on FFHQ faces and crisp fur/twigs/stone textures.
 - **Why From-Scratch `SPAN-48` Was Rejected**: Benchmarked at `283.9 ms` (`2×` slower) and `0.3370` LPIPS on `r3_regular_photo` (under-converged).
 
 ### 2.2 `Texelume-Plus-Anime` (`SRVGG16`, 2.50 MB, `83.1 ms` on M1 MPS — `9.1×` faster than `Anime-6B`)
 
 Evaluated across 4 independent anime degradation buckets (`r3_animation`, 48 pairs):
 
-| Model | M1 Latency | 4-Bucket PSNR↑ | 4-Bucket SSIM↑ | **4-Bucket LPIPS↓** | Vintage Cartoon Contours (`0014.jpg`) |
+| Model | M1 Latency | 4-Bucket PSNR↑ | 4-Bucket SSIM↑ | **4-Bucket LPIPS↓** | Heavily Compressed Vintage Animation Contours |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Official `realesr-animevideov3` (2.5 MB) | `82.3 ms` | 27.48 dB | 0.8003 | `0.2807` | Smooth, slightly hazy |
+| Upstream `realesr-animevideov3` (2.5 MB) | `82.3 ms` | 27.48 dB | 0.8003 | `0.2807` | Smooth, slightly hazy |
 | Legacy `Plus-Anime` | `80.6 ms` | **28.08 dB** | **0.8105** | `0.2223` | Soft |
-| **Texelume Plus-Anime (`0.50 S2 + 0.50 av3`)** | **`83.1 ms`** | **27.67 dB** | **0.8095** | **`0.2079` (-26.0% vs av3)** | **Smooth, zero double-line artifacts** |
-| Official `RealESRGAN_x4plus_anime_6B` (18 MB) | `758.7 ms` | 25.91 dB | 0.7892 | `0.1812` | Vector-sharp (9× slower, Pro tier) |
+| **Texelume Plus-Anime (`0.50 S2 + 0.50 av3`)** | **`83.1 ms`** | **27.67 dB** | **0.8095** | **`0.2079` (-26.0% vs av3)** | **Smooth, free of double-edge ghosting artifacts** |
+| Upstream `RealESRGAN_x4plus_anime_6B` (18 MB) | `758.7 ms` | 25.91 dB | 0.7892 | `0.1812` | Vector-sharp (9× slower, Pro tier) |
 
 ---
 
 ## 3. Texelume Pro (`4×` Flagship SR) — Acceptance Gates
 
-`Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B` v2) are evaluated against official `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
-1. All 5 photo degradation buckets + low-light DSLR bricks (`Nikon_015`), fine twigs (`00003`), wildlife fur (`100039`), portraits, and ZH/EN documents (zero black-dot artifacts);
-2. All 4 anime degradation buckets + 15 visual cases explicitly verifying **smooth contour curves on `0014.jpg` (zero double lines)** and **faint low-contrast line retention on `hero-1077` & `caminandes-2434`**.
+`Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B` v2) are evaluated against upstream `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
+1. All 5 photo degradation buckets + low-light architectural micro-textures, fine high-contrast foliage, wildlife fur, portraits, and ZH/EN documents (free of high-frequency dark-speck artifacts);
+2. All 4 anime degradation buckets + 15 visual cases explicitly verifying **smooth, continuous contours on heavily compressed vintage animation (free of double-edge ghosting)** and **faint low-contrast line retention on low-contrast pencil linework and dark-background thin lines**.
 
 > Historical `v0.0.1` evaluation artifacts are archived in [`evidence/`](../evidence/).

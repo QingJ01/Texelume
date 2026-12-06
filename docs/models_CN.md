@@ -17,14 +17,14 @@ Texelume 严格区分 **从零独立训练的自研模型** 与 **基于上游�
 
 ## 2. 基于上游预训练权重的后训练模型（Post-Training）
 
-4× 超分系列均从 Real-ESRGAN 官方百万步预训练底座出发，在 48K 多域高清数据集上使用自研防坍塌 GAN + DISTS + LDL + 细线/弱边缘保护损失进行后训练精修（详见 [设计文档总览](designs/README_CN.md)）：
+4× 超分系列均基于 Real-ESRGAN 上游预训练权重初始化，在 48K 多域高清数据集上使用自研防坍塌 GAN + DISTS + LDL + 细线/弱边缘保护损失进行后训练精修（详见 [设计文档总览](designs/README_CN.md)）：
 
 - **Texelume Plus 系列（4× 极速轻量，`SRVGGNetCompact`）**：
   - `Texelume-Plus-Photo.pth`（`SRVGG32`，1.21M 参数，4.88 MB）：基于上游 **`realesr-general-x4v3.pth`** 直接后训练 25k 步并与底座线性模式连通融合（`0.55 S2 + 0.45 v3`），配套无 GAN 锚点 `Texelume-Plus-Photo-S1.pth`。
-  - `Texelume-Plus-Anime.pth`（`SRVGG16`，0.62M 参数，2.50 MB）：基于上游 **`realesr-animevideov3.pth`** 在 12,391 张动漫池直接后训练 18k 步并与底座平滑融合（`0.50 S2 + 0.50 av3`），消除老动画双边怪线，配套 `Texelume-Plus-Anime-S1.pth`。
+  - `Texelume-Plus-Anime.pth`（`SRVGG16`，0.62M 参数，2.50 MB）：基于上游 **`realesr-animevideov3.pth`** 在 12,391 张动漫池直接后训练 18k 步并与底座平滑融合（`0.50 S2 + 0.50 av3`），消除重度压缩老动画的轮廓重影伪影，配套 `Texelume-Plus-Anime-S1.pth`。
 - **Texelume Pro 系列（4× 旗舰画质，`RRDBNet`）**：
   - `Texelume-Pro-Photo.pth`（`RRDBNet-23`，16.7M 参数，64 MB）：基于上游 **`RealESRGAN_x4plus.pth`** 直接后训练，配套 `Texelume-Pro-Photo-S1.pth`。
-  - `Texelume-Pro-Anime.pth`（`RRDBNet-6B`，4.5M 参数，18 MB）：基于上游 **`RealESRGAN_x4plus_anime_6B.pth`** 采用三层防怪线/保浅线方案直接后训练，配套 `Texelume-Pro-Anime-S1.pth`。
+  - `Texelume-Pro-Anime.pth`（`RRDBNet-6B`，4.5M 参数，18 MB）：基于上游 **`RealESRGAN_x4plus_anime_6B.pth`** 采用三层轮廓平滑与弱边缘保护方案直接后训练，配套 `Texelume-Pro-Anime-S1.pth`。
 
 > 说明：早期 `v0.0.1` 的 1× 实验权重（`Texelume.pth` 及挂载末层）已全部并入 **Texelume Mini (`1×`)** 单一模型替代，仅保留于历史归档与 CLI 兼容入口。
 

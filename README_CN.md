@@ -21,7 +21,7 @@
 仓库按「算力预算 × 画质目标」清晰拆分为三条解耦的模型产品线：
 
 - 🔥 **Texelume Mini（`1×`，从零独立训练）**：精简 `NAFNetMini`（3.9M, 15 MB）配合 WebP 码率-失真最小体积编码，专攻原尺寸去噪、去块、去模糊与文字清晰化，**清晰原图 47+ dB 无损且输出体积不膨胀**。
-- 🔥 **Texelume Plus（`4×`，端侧极速轻量）**：`SRVGG32` 通用照片版（4.8 MB，Apple M1 MPS 仅 **`144 ms`**）与 `SRVGG16` 动漫版（2.5 MB，M1 仅 **`83 ms`**），在 48,384 张自建 防泄露多域高清数据集上开展直接后训练与线性权重融合，消除振铃与双边怪线。
+- 🔥 **Texelume Plus（`4×`，端侧极速轻量）**：`SRVGG32` 通用照片版（4.8 MB，Apple M1 MPS 仅 **`144 ms`**）与 `SRVGG16` 动漫版（2.5 MB，M1 仅 **`83 ms`**），在自建 48,384 张防泄露多域高清数据集上开展直接后训练与线性权重融合，抑制边缘振铃与轮廓重影。
 - 🔥 **Texelume Pro（`4×`，旗舰画质）**：`RRDBNet-23` 照片旗舰（64 MB）与 `RRDBNet-6B` 动漫旗舰（18 MB），针对暗光微纹理（砖墙/金属/毛发）、细树枝、重压老动画线条及**低对比度浅铅笔/暗灰细线防丢失**开展专项后训练。
 
 ## 👀 效果展示
@@ -34,8 +34,8 @@
 
 ## 🚩 更新动态
 
-- ✅ **开源全套模型设计文档与全线训练代码**：发布 [Mini / Plus / Pro 独立设计文档](docs/designs/README_CN.md)、48,384 张防泄露数据集构建脚本（`build_dataset.py`）、防坍塌 GAN 训练器（`train_pro.py`）、`Pro-Anime v2` 三层防怪线/保浅线套件（`degradations_anime_v2.py` + `weak_edge_preservation_loss`）与 `Mini 1× v2` 零退化微调管线（`train_mini_v2.py`）。
-- ✅ **Texelume Plus（`4×`）Photo & Anime 通过 30 例盲测验收**：`Plus-Photo` 5 桶 LPIPS `0.2215`（优于 `realesr-general-x4v3` 的 `0.2721`）；`Plus-Anime` 4 桶 LPIPS `0.2079`（优于 `realesr-animevideov3` 的 `0.2807`，-26%），彻底消除老动画双边怪线。
+- ✅ **开源全套模型设计文档与全线训练代码**：发布 [Mini / Plus / Pro 独立设计文档](docs/designs/README_CN.md)、48,384 张防泄露数据集构建脚本（`build_dataset.py`）、防坍塌 GAN 训练器（`train_pro.py`）、`Pro-Anime v2` 三层轮廓平滑与弱边缘保护套件（`degradations_anime_v2.py` + `weak_edge_preservation_loss`）与 `Mini 1× v2` 零退化微调管线（`train_mini_v2.py`）。
+- ✅ **Texelume Plus（`4×`）Photo & Anime 通过 30 例盲测验收**：`Plus-Photo` 5 桶 LPIPS `0.2215`（优于 `realesr-general-x4v3` 的 `0.2721`）；`Plus-Anime` 4 桶 LPIPS `0.2079`（优于 `realesr-animevideov3` 的 `0.2807`，-26%），有效消除重度压缩老动画的轮廓重影伪影。
 - ✅ **Texelume Mini（`1×`）v1 通过 6 域全量验收**：全面替代早期 1× 实验分支，清晰原图无损度达 `47.26 dB`，二次处理幂等性 `51.77 dB`，WebP-RD 平均输出体积为原图 `0.75×–1.07×`。
 - 🚧 **Texelume Pro（`4×`）与 Mini 1× v2 训练中**：正在云端全速推进直接后训练与严格零退化验收，验收全部达标后统一发布最终权重与 `WEIGHTS.sha256`。
 
@@ -109,7 +109,7 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
    ```
 2. **训练 Plus / Pro 4× 模型（支持 `srvgg32` / `srvgg16` / `rrdb23` / `rrdb6`）**：
    ```bash
-   # 示例：Texelume Pro-Anime v2（关闭 w_thin 杜绝双边怪线 + 启用三层保浅线升级）
+   # 示例：Texelume Pro-Anime v2（关闭 w_thin 消除轮廓重影伪影 + 启用三层保浅线升级）
    python training/pipeline/train_pro.py \
      --task sr4x --arch rrdb6 --stage 2 --anime-v2 \
      --init-weights baselines/RealESRGAN_x4plus_anime_6B.pth \
@@ -135,7 +135,7 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
 - [三线总架构与工程决策总览](docs/designs/README_CN.md) — 48,384 张数据构成、为何放弃从零训 `SPAN-48`、GAN 防坍塌五件套、DNI 融合与零退化门禁。
 - [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini`、WebP-RD 体积求解器、10 场景极限排查与 Mini v2 零退化微调。
 - [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 直接后训练、线性模式连通融合与 30 例肉眼盲测复盘。
-- [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方与 `Pro-Anime v2` 三层防怪线/保浅线根治方案。
+- [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方与 `Pro-Anime v2` 三层轮廓平滑与弱边缘保护根治方案。
 - [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation_CN.md)
 
 ---
