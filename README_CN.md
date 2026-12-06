@@ -30,9 +30,28 @@
 
 ## 👀 效果展示
 
+### 1. Texelume Mini（`1×`，从零训练 `NAFNetMini` · 15 MB · `327 ms`）对比早期 `v0.0.1`
+原尺寸重度 JPEG 去块、高 ISO 传感器去噪与中英文文档去振铃，同时通过 WebP-RD 控制输出体积不膨胀：
+
 <p align="center">
-  <img src="assets/teaser_plus_4x.jpg" alt="Texelume Plus 4x 效果展示" width="100%">
+  <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x 对比展示" width="100%">
 </p>
+
+### 2. Texelume Plus-Photo（`4×`，`SRVGG32` · 4.8 MB · `144 ms`）对比上游 `realesr-general-x4v3`
+在同等轻量耗时下完整保留高反差细树枝与自然毛发质感，避免油画涂抹与人像眉眼过度风格化：
+
+<p align="center">
+  <img src="assets/showcase_plus_photo_4x.jpg" alt="Texelume Plus-Photo 4x 对比 realesr-general-x4v3" width="100%">
+</p>
+
+### 3. Texelume Plus-Anime（`4×`，`SRVGG16` · 2.5 MB · `83 ms`）对比上游 `realesr-animevideov3`
+同等 `83 ms` 端侧轻量预算下，角色发丝轮廓、手绘漫画墨线与重噪动漫清理能力全面领先：
+
+<p align="center">
+  <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x 对比 realesr-animevideov3" width="100%">
+</p>
+
+> ***Texelume Pro（`4×`）**（`RRDBNet-23` 对比 `RealESRGAN_x4plus`、`RRDBNet-6B` 对比 `RealESRGAN_x4plus_anime_6B`）的 1:1 实拍对比图将在完成验收后补充。*
 
 ---
 

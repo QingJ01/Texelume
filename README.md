@@ -30,9 +30,28 @@ It provides three decoupled model families tailored to distinct compute and qual
 
 ## 👀 Visual Showcase
 
+### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `327 ms`) vs Legacy `v0.0.1`
+Native-resolution JPEG deblocking, high-ISO sensor denoising, and bilingual document ringing removal without file-size bloat:
+
 <p align="center">
-  <img src="assets/teaser_plus_4x.jpg" alt="Texelume Plus 4x Showcase" width="100%">
+  <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x Comparison Showcase" width="100%">
 </p>
+
+### 2. Texelume Plus-Photo (`4×`, `SRVGG32` · 4.8 MB · `144 ms`) vs Upstream `realesr-general-x4v3`
+Preserves fine high-contrast foliage and natural wildlife textures while avoiding oil-paint smearing and over-stylized portrait features:
+
+<p align="center">
+  <img src="assets/showcase_plus_photo_4x.jpg" alt="Texelume Plus-Photo 4x vs realesr-general-x4v3" width="100%">
+</p>
+
+### 3. Texelume Plus-Anime (`4×`, `SRVGG16` · 2.5 MB · `83 ms`) vs Upstream `realesr-animevideov3`
+Cleaner cel-shaded lineart, sharper hand-drawn comic ink, and stronger anime noise removal at the same `83 ms` on-device budget:
+
+<p align="center">
+  <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x vs realesr-animevideov3" width="100%">
+</p>
+
+> *Visual comparisons for **Texelume Pro (`4×`)** (`RRDBNet-23` vs `RealESRGAN_x4plus` and `RRDBNet-6B` vs `RealESRGAN_x4plus_anime_6B`) will be added once verification completes.*
 
 ---
 
