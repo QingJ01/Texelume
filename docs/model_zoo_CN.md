@@ -16,8 +16,9 @@
 | **Texelume Plus-Photo S1** | `Texelume-Plus-Photo-S1.pth` | `4×` | `SRVGG32` (1.21M) | 4.88 MB | 基于 `realesr-general-x4v3.pth`（Stage-1 锚点） | `144 ms` (256→1024) | `--mode plus --dni 0.0` | ✅ 已验收 |
 | **Texelume Plus-Anime** | `Texelume-Plus-Anime.pth` | `4×` | `SRVGG16` (0.62M) | 2.50 MB | 基于 `realesr-animevideov3.pth` 后训练融合（`0.50 S2 + 0.50 av3`） | `83 ms` (256→1024) | `--mode plus-anime` | ✅ 已验收 |
 | **Texelume Plus-Anime S1** | `Texelume-Plus-Anime-S1.pth` | `4×` | `SRVGG16` (0.62M) | 2.50 MB | 基于 `realesr-animevideov3.pth`（Stage-1 锚点） | `83 ms` (256→1024) | `--mode plus-anime --dni 0.0` | ✅ 已验收 |
-| **Texelume Pro-Photo** | `Texelume-Pro-Photo.pth` | `4×` | `RRDBNet-23` (16.7M) | 64 MB | 基于 `RealESRGAN_x4plus.pth` 直接后训练 | `~2.3 s` (256→1024) | `--mode pro` | 🚧 训练与验收中 |
-| **Texelume Pro-Anime** | `Texelume-Pro-Anime.pth` | `4×` | `RRDBNet-6B` (4.5M) | 18 MB | 基于 `RealESRGAN_x4plus_anime_6B.pth` 三层升级后训练 | `~0.76 s` (256→1024) | `--mode pro-anime` | 🚧 训练与验收中 |
+| **Texelume Pro-Photo** | `Texelume-Pro-Photo.pth` | `4×` | `RRDBNet-23` (16.7M) | 63.91 MB | 基于 `RealESRGAN_x4plus.pth` 后训练（`0.55 S2 + 0.45 x4plus`） | `1.61 s` (256→1024) | `--mode pro` | ✅ 已验收 |
+| **Texelume Pro-Photo S1** | `Texelume-Pro-Photo-S1.pth` | `4×` | `RRDBNet-23` (16.7M) | 63.91 MB | 基于 `RealESRGAN_x4plus.pth` 后训练（Stage-1 锚点） | `1.61 s` (256→1024) | `--mode pro --dni 0.0` | ✅ 已验收 |
+| **Texelume Pro-Anime** | `Texelume-Pro-Anime.pth` | `4×` | `RRDBNet-6B` (4.5M) | 18 MB | 基于 `RealESRGAN_x4plus_anime_6B.pth` 三层升级后训练 | `~0.54 s` (256→1024) | `--mode pro-anime` | 🚧 训练中 (v2) |
 
 ---
 

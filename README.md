@@ -58,7 +58,14 @@ Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise re
   <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x vs realesr-animevideov3" width="100%">
 </p>
 
-> *Visual comparisons for **Texelume Pro (`4×`)** (`RRDBNet-23` vs `RealESRGAN_x4plus` and `RRDBNet-6B` vs `RealESRGAN_x4plus_anime_6B`) will be added once verification completes.*
+### 4. Texelume Pro-Photo (`4×`, `RRDBNet-23` · 64 MB · `1.61 s`) vs Upstream `RealESRGAN_x4plus`
+Wins **5 / 5** photo degradation buckets (`LPIPS 0.1926` vs `0.2087`, `+0.80 dB` PSNR), eliminating oil-paint fur smearing and harsh low-light halo overshoot:
+
+<p align="center">
+  <img src="assets/showcase_pro_photo_4x.jpg" alt="Texelume Pro-Photo 4x vs RealESRGAN_x4plus" width="100%">
+</p>
+
+> *Visual comparison for **Texelume Pro-Anime (`4×`)** (`RRDBNet-6B` v2 vs `RealESRGAN_x4plus_anime_6B`) will be added once verification completes.*
 
 ---
 
@@ -67,7 +74,8 @@ Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise re
 All models are measured under identical hardware (**Apple M1 MPS**) and identical held-out multi-degradation test sets (`r3_regular + Canon/Nikon DSLR`, `r3_animation`, and `1×` JPEG/ISO/Clean suites). Full tables in [**docs/evaluation.md**](docs/evaluation.md).
 
 ### 1. Speed–Quality Pareto Frontier (`4×` Photo & `4×` Anime, `256→1024`)
-- **`Texelume Plus-Photo`** (`114 ms`, `4.7 MB`, `LPIPS 0.232`): **-14.2% LPIPS & +0.74 dB PSNR** over `realesr-general-x4v3` at the same latency, **5.0× faster & -36.4% LPIPS** over `Waifu2x UpConv7-Photo`, and closely tracks `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`) at **15.6× faster speed** (while beating both `Swin-UNet-Photo` and `RealESRGAN_x4plus` on real Canon/Nikon DSLR pairs!).
+- **`Texelume Pro-Photo`** (`1615 ms`, `63.9 MB`, `LPIPS 0.193`): **#1 overall on the 4× photo Pareto frontier** — wins **5/5** degradation buckets over `RealESRGAN_x4plus` (`0.209`, **-7.7% LPIPS & +0.80 dB PSNR**) and beats `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`, **-14.7% LPIPS**).
+- **`Texelume Plus-Photo`** (`114 ms`, `4.7 MB`, `LPIPS 0.232`): **-14.2% LPIPS & +0.74 dB PSNR** over `realesr-general-x4v3` at the same latency, **5.0× faster & -36.4% LPIPS** over `Waifu2x UpConv7-Photo`, and closely tracks `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`) at **15.6× faster speed**.
 - **`Texelume Plus-Anime`** (`63 ms`, `2.4 MB`, `LPIPS 0.195`): **-20.9% LPIPS** over `realesr-animevideov3` at identical speed, and **outperforms the entire Waifu2x anime family on both speed and perceptual quality** — beating `Waifu2x Swin-UNet-Art` (`1760 ms`, `0.242`, **27.9× faster & -19.5% LPIPS**), `Waifu2x UpConv7-Art` (`576 ms`, `0.266`, **9.1× faster**), and `Waifu2x CUnet-Art` (`1160 ms`, `0.268`, **18.4× faster**).
 
 <p align="center">
@@ -89,7 +97,8 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 - ✅ **Model Design Docs & Unified Training Code Released**: Full architecture specs ([docs/designs/](docs/designs/README.md)), anti-leakage 48,384-image dataset builder (`build_dataset.py`), GAN-stabilized trainer (`train_pro.py`), Pro-Anime v2 3-layer weak-edge kit (`degradations_anime_v2.py` + `weak_edge_preservation_loss`), and Mini 1× v2 zero-regression fine-tuning kit (`train_mini_v2.py`).
 - ✅ **Texelume Plus (`4×`) Photo & Anime Verified**: Passed 30-case 1:1 visual audit and multi-degradation LPIPS benchmarks (`Plus-Photo` `0.2215` vs `realesr-general-x4v3` `0.2721`; `Plus-Anime` `0.2079` vs `realesr-animevideov3` `0.2807`, free of double-edge ghosting artifacts).
 - ✅ **Texelume Mini (`1×`) v1 Verified**: Outperforms legacy 1× weights across all 6 domains with `47.26 dB` clean no-harm PSNR, `51.77 dB` 2-pass idempotency, and `0.75×–1.07×` WebP-RD output file size ratio.
-- 🚧 **Texelume Pro (`4×`) & Mini 1× v2 Training**: Currently completing full cloud post-training and strict zero-regression verification before final weight release.
+- ✅ **Texelume Pro-Photo (`4×`, `RRDBNet-23`) Verified**: Beats upstream `RealESRGAN_x4plus` on **5 / 5** degradation buckets (`LPIPS 0.1926` vs `0.2087`, `-7.7%`, `+0.80 dB` PSNR) and leads the 4× photo Pareto frontier.
+- 🚧 **Texelume Pro-Anime v2 (`4×`) & Mini 1× v2 Training**: Currently running on cloud GPU with our 3-layer weak-edge kit and 70/30 zero-regression fine-tune.
 
 ---
 
@@ -102,7 +111,7 @@ See the full [**Model Zoo**](docs/model_zoo.md) for complete benchmarks, SHA-256
 | **`Texelume-Mini-1x`** | `1×` | `NAFNetMini` (3.9M · 15 MB) | **Trained from scratch** (48K multi-domain dataset) | `327 ms` (512²) | Native denoising, deblocking, deblurring, zero size bloat | [Mini](docs/designs/texelume-mini.md) |
 | **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | Post-trained from `realesr-general-x4v3` + DNI | `144 ms` (256→1024) | Fast real-world photos, portraits, DSLR, wildlife | [Plus](docs/designs/texelume-plus.md) |
 | **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | Post-trained from `realesr-animevideov3` + DNI | `83 ms` (256→1024) | Fast anime, comics, 3D animation, video frames | [Plus](docs/designs/texelume-plus.md) |
-| **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | Post-trained from `RealESRGAN_x4plus` | `~2.3 s` (256→1024) | Flagship photos, low-light bricks, twigs, text | [Pro](docs/designs/texelume-pro.md) |
+| **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | Post-trained from `RealESRGAN_x4plus` + DNI | `1.61 s` (256→1024) | Flagship photos, low-light bricks, twigs, fur, text | [Pro](docs/designs/texelume-pro.md) |
 | **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 18 MB) | Post-trained from `RealESRGAN_x4plus_anime_6B` | `~0.76 s` (256→1024) | Flagship vintage anime, crisp contours, faint pencil lines | [Pro](docs/designs/texelume-pro.md) |
 
 > Every model exports a paired GAN-free **`-S1.pth`** anchor for continuous sharpness/denoising control via `--dni 0.0..1.0`. Earlier `v0.0.1` 1× experimental branches (`photo`, `auto1x`, `native`, `face`, `text`) have been consolidated into **Texelume Mini (`1×`)**.

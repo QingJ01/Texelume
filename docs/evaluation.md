@@ -65,12 +65,13 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 ### 3.1 `4×` Real-World Photography (5 Balanced Buckets)
 | Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Pro-Photo`** | **Texelume** | **63.91 MB** | **`1,614.9 ms`** | 22.13 dB | 0.6622 | **`0.1926`** |
+| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,631.7 ms` | 21.33 dB | 0.6445 | `0.2087` |
+| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,772.2 ms` | 22.71 dB | **0.6812** | `0.2258` |
 | **`Texelume Plus-Photo`** | **Texelume** | **4.65 MB** | **`113.6 ms`** | 22.01 dB | 0.6683 | **`0.2323`** |
 | `realesr-general-wdn-x4v3` | Real-ESRGAN | 4.66 MB | `112.1 ms` | 21.73 dB | 0.6418 | `0.2508` |
 | `realesr-general-x4v3` | Real-ESRGAN | 4.66 MB | `110.4 ms` | 21.27 dB | 0.6670 | `0.2707` |
 | `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `566.8 ms` | **23.00 dB** | 0.6794 | `0.3651` |
-| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,772.2 ms` | 22.71 dB | **0.6812** | `0.2258` |
-| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,631.7 ms` | 21.33 dB | 0.6445 | **`0.2087`** |
 | `Bicubic 4×` | Baseline | — | `6.3 ms` | 22.48 dB | 0.6498 | `0.4554` |
 
 ### 3.2 `4×` Anime & 3D Animation (4 Balanced Degradation Buckets)
