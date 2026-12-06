@@ -15,7 +15,23 @@ Both models export paired GAN-free **`-S1.pth`** anchors (`3k–4k` steps) for c
 
 ---
 
-## 2. `Texelume-Pro-Photo` (`RRDBNet-23`) Training Recipe
+## 2. Network Topology & `Pro-Anime v2` 3-Layer Pipeline
+
+```mermaid
+flowchart LR
+  subgraph RRDB["RRDBNet Backbone (Flagship Capacity)"]
+    X["LR Input"] --> CF["Conv 3x3<br/>(3 -> 64)"] --> BODY["N x RRDB Blocks (3 RDB each)<br/>Photo: N=23 (64 MB)<br/>Anime: N=6 (18 MB)"]
+    BODY --> CB["Conv 3x3 + Skip"] --> U1["Nearest 2x + Conv"] --> U2["Nearest 2x + Conv"] --> CL["HR Conv + Last"]
+    CF --> CB
+  end
+  subgraph AnimeV2["Pro-Anime v2 3-Layer Anti-Artifact Pipeline"]
+    GT["Anime HQ GT"] --> D["Layer 1 & 2 Degradation<br/>8% Sync Low-Contrast Sketch<br/>17% Clean/Light | 15% Q14-34 Vintage | 60% 2nd-Order"]
+    D --> NET["RRDBNet-6B"]
+    NET --> L["Layer 3 Losses<br/>w_thin = 0.0 (No Double Lines)<br/>+ Band-Pass Weak-Edge Loss (0.015 < g < 0.15)<br/>+ L1 + VGG19 + DISTS + TTUR GAN + LDL"]
+  end
+```
+
+## 3. `Texelume-Pro-Photo` (`RRDBNet-23`) Training Recipe
 
 Scripts: [run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
 
@@ -27,7 +43,7 @@ Scripts: [run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all
 
 ---
 
-## 3. `Texelume-Pro-Anime v2` (`RRDBNet-6B`) 3-Layer Root-Cause Solution
+## 4. `Texelume-Pro-Anime v2` (`RRDBNet-6B`) 3-Layer Root-Cause Solution
 
 Visual inspection of our 30-case audit uncovered two structural failure modes across anime SR models (including official `Anime-6B` itself):
 1. `3×3` `w_thin` sharpens JPEG ringing halos next to bold contours into double/jagged lines (`0014.jpg`);
@@ -58,6 +74,6 @@ Because 95% of open-source anime datasets feature bold black ink on bright backg
 
 ---
 
-## 4. Promotion Acceptance Gates
+## 5. Promotion Acceptance Gates
 - **`Pro-Photo`**: Must beat/match official `RealESRGAN_x4plus` across 5 degradation buckets + `Nikon_015` dark bricks, `00003` twigs, `100039` fur, portraits, and ZH/EN documents with zero black-dot artifacts.
 - **`Pro-Anime`**: Must beat/match official `RealESRGAN_x4plus_anime_6B` across 4 `r3_animation` buckets + 15 visual cases, explicitly verifying **silky smooth `0014.jpg` contours (zero double lines)** and **preserved faint lines on `hero-1077` & `caminandes-2434`**.

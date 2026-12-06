@@ -12,7 +12,43 @@ Texelume 面向真实世界图像修复与 4× 超分辨率，按「算力预算
 
 ---
 
-## 一、防泄露多域高清数据集（48,384 张）
+## 一、端到端训练与推理总架构图
+
+```mermaid
+flowchart LR
+  subgraph Data["1. 48K 防泄露多域数据集"]
+    D1["多源高清公开库<br/>LSDIR / DIV2K / FFHQ / OCR / SIDD / Danbooru"] --> D2["959 条防泄露防火墙<br/>SHA-256 + 64-bit dHash"]
+    D2 --> D3["48,384 张高清 WebP-98<br/>(manifest.jsonl)"]
+  end
+  subgraph Train["2. 分域统一训练引擎"]
+    D3 --> T1["Mini 1×（从零训练）<br/>NAFNetMini + 70/30 v2 精修"]
+    D3 --> T2["Plus 4×（后训练）<br/>SRVGG32/16 + 防坍塌 GAN"]
+    D3 --> T3["Pro 4×（直接后训练）<br/>RRDB23/6B + 动漫三层升级"]
+  end
+  subgraph Gate["3. 校准与零退化晋级"]
+    T1 --> G1["EMA + 无 GAN S1 锚点"]
+    T2 --> G1
+    T3 --> G1
+    G1 --> G2["线性模式连通 DNI 融合<br/>（单权重、零推理开销）"]
+    G2 --> G3["零退化双门禁<br/>多退化分桶 LPIPS + 1:1 肉眼盲测"]
+    G3 -->|"全部通过"| P["晋级至 weights/ 发布"]
+  end
+```
+
+```mermaid
+flowchart TD
+  IN["输入图片 / 视频帧"] --> Q{"是否需要 4× 放大?"}
+  Q -->|"否（保持 1× 原尺寸）"| M["Texelume Mini 1×<br/>NAFNetMini 3.9M + WebP-RD<br/>（327 ms，体积 <= 1.08×）"]
+  Q -->|"是（4× 超分辨率）"| S{"端侧极速 vs 旗舰画质?"}
+  S -->|"端侧极速轻量"| PL{"照片 还是 动漫?"}
+  PL -->|"照片 / 单反 / 人像"| PP["Texelume Plus-Photo<br/>SRVGG32 4.8 MB（144 ms）"]
+  PL -->|"动漫 / 漫画 / 3D"| PA["Texelume Plus-Anime<br/>SRVGG16 2.5 MB（83 ms）"]
+  S -->|"旗舰画质优先"| PR{"照片 还是 动漫?"}
+  PR -->|"暗光砖墙 / 细树枝 / 文档"| RP["Texelume Pro-Photo<br/>RRDBNet-23 64 MB"]
+  PR -->|"老动画线条 / 浅铅笔细线"| RA["Texelume Pro-Anime<br/>RRDBNet-6B 18 MB"]
+```
+
+## 二、防泄露多域高清数据集（48,384 张）
 
 全部训练数据由 [build_dataset.py](../../training/pipeline/build_dataset.py) 自动化构建，存储为高质量 WebP-98（总计约 8.1 GB），每一张入库前均经过 **959 条本地评测集 SHA-256 + 64-bit dHash 防泄露防火墙**（[holdout_firewall.json](../../training/pipeline/holdout_firewall.json)）与分辨率/块效应/清晰度门禁过滤：
 
@@ -27,7 +63,7 @@ Texelume 面向真实世界图像修复与 4× 超分辨率，按「算力预算
 
 ---
 
-## 二、五大核心工程决策（全部来自实测证伪与复盘）
+## 三、五大核心工程决策（全部来自实测证伪与复盘）
 
 1. **4× 盲超分坚持「100% 官方百万步底座直接后训练」，果断弃用从零训练 `SPAN-48`**
    - 实测从零训了 60,000 步的 `SPAN-48` 在 M1 MPS 上比 `SRVGG32` **慢 2×（`283.9 ms` vs `144.7 ms`）** 且欠收敛发糊（`r3_regular` LPIPS `0.3370` vs `0.2299`）；

@@ -9,7 +9,29 @@
 
 ---
 
-## 一、文件清单
+## 一、训练管线架构与脚本依赖图
+
+```mermaid
+flowchart TD
+  FW["holdout_firewall.json<br/>（959 条 SHA-256 + dHash）"] --> BD["build_dataset.py"]
+  BD --> DS["manifest.jsonl<br/>（48,384 张高清 WebP-98）"]
+  DS --> DG1["degradations_gpu.py<br/>（通用 1× 与 4× 二阶退化）"]
+  DS --> DG2["degradations_anime_v2.py<br/>（8% 浅线增强 + 17% 轻噪 + 15% 老片重压 + 60% 二阶）"]
+  DS --> DG3["degradations_mini_v2.py<br/>（70% v1/清晰 + 30% WebP/双压/色带/运动/UI）"]
+  ARCH["archs.py + nafnet_mini.py<br/>（NAFNetMini / SRVGG32 / SRVGG16 / RRDB23 / RRDB6）"] --> TP["train_pro.py<br/>（TTUR + 软标签 0.95 + 自适应 D 节流）"]
+  LOSS["losses_pro.py<br/>（VGG19 + DISTS + LDL + ThinLine + WeakEdge + UNet-SN64）"] --> TP
+  DG1 --> TP
+  DG2 --> TP
+  ARCH --> TM["train_mini_v2.py<br/>（热启 v1 + 纯平区/色彩防偏正则）"]
+  LOSS --> TM
+  DG3 --> TM
+  TP --> SH1["run_bw_posttrain_all3.sh<br/>（Plus -> Pro -> Mini v2）"]
+  TP --> SH2["run_bw_pro_anime_and_miniv2.sh<br/>（Pro-Anime v2 -> Mini v2）"]
+  TM --> SH1
+  TM --> SH2
+```
+
+## 二、文件清单
 
 | 文件 | 作用 |
 | :--- | :--- |
@@ -29,7 +51,7 @@
 
 ---
 
-## 二、数据集构成（48,384 张）
+## 三、数据集构成（48,384 张）
 
 | 数据域 | 入库张数 | 来源 |
 | :--- | ---: | :--- |
@@ -41,7 +63,7 @@
 
 ---
 
-## 三、快速复现命令
+## 四、快速复现命令
 
 ```bash
 # 1. 构建 48K 防泄露多域高清数据集（推荐 SSD，约 8.1 GB）

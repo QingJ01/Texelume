@@ -12,7 +12,43 @@ Texelume is structured into three cleanly decoupled model lines organized by **c
 
 ---
 
-## 1. Anti-Leakage Multi-Domain HQ Dataset (48,384 Images)
+## 1. End-to-End System & Inference Architecture
+
+```mermaid
+flowchart LR
+  subgraph Data["1. Anti-Leakage 48K Dataset"]
+    D1["Open-Source Corpora<br/>LSDIR / DIV2K / FFHQ / OCR / SIDD / Danbooru"] --> D2["959-Hash Firewall<br/>SHA-256 + 64-bit dHash"]
+    D2 --> D3["48,384 HQ WebP-98<br/>(manifest.jsonl)"]
+  end
+  subgraph Train["2. Domain-Specific Training"]
+    D3 --> T1["Mini 1x (From Scratch)<br/>NAFNetMini + 70/30 Mini-v2"]
+    D3 --> T2["Plus 4x (Post-Trained)<br/>SRVGG32/16 + Stabilized GAN"]
+    D3 --> T3["Pro 4x (Post-Trained)<br/>RRDB23/6B + Anime-v2 3-Layer"]
+  end
+  subgraph Gate["3. Calibration & Promotion"]
+    T1 --> G1["EMA + S1 Anchor"]
+    T2 --> G1
+    T3 --> G1
+    G1 --> G2["Linear DNI Calibration<br/>(Single Weight, Zero Cost)"]
+    G2 --> G3["Zero-Regression Gate<br/>Multi-Bucket LPIPS + 1:1 Visual"]
+    G3 -->|"PASS"| P["weights/ Release"]
+  end
+```
+
+```mermaid
+flowchart TD
+  IN["Input Image / Video Frame"] --> Q{"Need 4x Upscaling?"}
+  Q -->|"No (Native 1x)"| M["Texelume Mini 1x<br/>NAFNetMini 3.9M + WebP-RD<br/>(327 ms, size <= 1.08x)"]
+  Q -->|"Yes (4x)"| S{"Latency vs Flagship?"}
+  S -->|"Fast On-Device"| PL{"Photo or Anime?"}
+  PL -->|"Photo / DSLR / Face"| PP["Texelume Plus-Photo<br/>SRVGG32 4.8 MB (144 ms)"]
+  PL -->|"Anime / Comic / 3D"| PA["Texelume Plus-Anime<br/>SRVGG16 2.5 MB (83 ms)"]
+  S -->|"Flagship Quality"| PR{"Photo or Anime?"}
+  PR -->|"Photo / Dark Bricks / Twigs"| RP["Texelume Pro-Photo<br/>RRDBNet-23 64 MB"]
+  PR -->|"Vintage Anime / Faint Lines"| RA["Texelume Pro-Anime<br/>RRDBNet-6B 18 MB"]
+```
+
+## 2. Anti-Leakage Multi-Domain HQ Dataset (48,384 Images)
 
 Built automatically via [build_dataset.py](../../training/pipeline/build_dataset.py) in high-quality WebP-98 (~8.1 GB total). Every candidate image passes a **959-fingerprint SHA-256 + 64-bit dHash holdout firewall** ([holdout_firewall.json](../../training/pipeline/holdout_firewall.json)) plus resolution, blockiness, and sharpness gates:
 
@@ -27,7 +63,7 @@ Built automatically via [build_dataset.py](../../training/pipeline/build_dataset
 
 ---
 
-## 2. Five Key Engineering Decisions (Empirically Driven)
+## 3. Five Key Engineering Decisions (Empirically Driven)
 
 1. **Direct Post-Training on 1M-Step Official Bases Beats From-Scratch `SPAN-48` for 4× Blind SR**
    - Empirical testing of a 60k-step from-scratch `SPAN-48` triggered our non-regression redline: **2× slower on Apple M1 MPS** (`283.9 ms` vs `SRVGG32 144.7 ms`) and visibly blurry/under-converged (`r3_regular` LPIPS `0.3370` vs `0.2299`).

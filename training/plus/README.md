@@ -1,3 +1,5 @@
+> **Archived / 历史归档**：本目录为早期本机小数据集 Plus 训练脚本，现行 48K 多域统一训练管线请见 [`training/pipeline/`](../pipeline/README_CN.md)（[English](../pipeline/README.md)）。
+
 # Texelume Plus 训练与复现说明
 
 Texelume Plus 是原 4× 轻量超分辨率线的全面重构版本，解决早期 4× 后训练中“主干冻结特征塌缩、参数微扰 (<0.05%)、回归模糊损失与强官方锚定”导致的低画质与油画涂抹问题。

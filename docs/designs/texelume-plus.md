@@ -20,18 +20,37 @@ Therefore Texelume Plus uses **direct post-training on official 1M-step `SRVGGNe
 
 ---
 
-## 2. Post-Training Recipes & Visual-Audit-Driven Refinements
+## 2. Architecture & Linear DNI Weight Blending
+
+```mermaid
+flowchart LR
+  subgraph Net["SRVGGNetCompact (Zero Multi-Scale Overhead)"]
+    X["LR Input<br/>(H x W)"] --> C0["Conv 3x3 + PReLU<br/>(3 -> 64)"]
+    C0 --> B["N x (Conv 3x3 + PReLU)<br/>Photo: N=32 (144 ms)<br/>Anime: N=16 (83 ms)"]
+    B --> PS["Conv 3x3 (64 -> 48)<br/>+ PixelShuffle(4x)"]
+    PS --> ADD(("+ Residual"))
+    X --> NN["Nearest Upsample 4x"] --> ADD
+    ADD --> Y["HR Output (4H x 4W)"]
+  end
+  subgraph Blend["Linear Mode-Connected Release Blend"]
+    W1["Post-Trained Stage-2<br/>(Crisp Textures & De-Blur)"] --> M["Weighted Avg<br/>Photo: 0.55 S2 + 0.45 v3<br/>Anime: 0.50 S2 + 0.50 av3"]
+    W2["Official Base Anchor<br/>(Zero Ringing / Smooth Lines)"] --> M
+    M --> WOUT["Single Compact .pth<br/>(Zero Runtime Overhead)"]
+  end
+```
+
+## 3. Post-Training Recipes & Visual-Audit-Driven Refinements
 
 Scripts: [run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
 
-### 2.1 `Texelume-Plus-Photo` (`SRVGG32`)
+### 3.1 `Texelume-Plus-Photo` (`SRVGG32`)
 - **Direct Post-Training**: Initialized from `realesr-general-x4v3.pth`, trained 25k Stage-2 steps (`lr=5e-5, bsz=24, bf16`) + 4k GAN-free Stage-1 anchor on 35,993 `photo + camera_pair + face + text` HQ images.
 - **12-Case Audit Finding**: Pure Stage-2 achieved exceptional natural textures (`clean` LPIPS `0.1525`, beating 64 MB `x4plus`), but overshot high-frequency Laplacian energy (`Lap/GT = 0.64–1.37`), introducing hollow ringing on small text and micro-grain on compressed clothes.
 - **Linear Mode-Connected Resolution**: Single-weight blend **`0.55 × Plus-Photo-S2(25k) + 0.45 × realesr-general-x4v3`** (zero runtime overhead):
   - Completely removes text ringing and flat-cloth grain while keeping full twig, fur, and deblur gains.
   - 5-bucket mean LPIPS **`0.2215`** (beating `realesr-general-x4v3` `0.2721` and legacy Plus `0.2267`); wins **10/11** photo/DSLR cases in our 15-case photo audit (including 2 wins over 16× slower `RealESRGAN_x4plus`).
 
-### 2.2 `Texelume-Plus-Anime` (`SRVGG16`)
+### 3.2 `Texelume-Plus-Anime` (`SRVGG16`)
 - **Direct Post-Training**: Initialized from `realesr-animevideov3.pth`, trained 18k Stage-2 steps (`lr=5e-5, bsz=24`) + 3k Stage-1 anchor on 12,391 anime HQ images.
 - **30-Case 2× Zoom Visual Audit Finding**:
   - Pure Stage-2 reached `0.1572` LPIPS (13/13 over `animevideov3`), yet 2× inspection of `0014.jpg` (heavily compressed vintage cartoon) exposed **double-edge ghost lines** caused by `3×3` morphological `w_thin=0.35` sharpening JPEG ringing halos beside thick contours.
@@ -41,7 +60,7 @@ Scripts: [run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all
 
 ---
 
-## 3. Clear Capacity Boundary (Handed Off to Texelume Pro)
+## 4. Clear Capacity Boundary (Handed Off to Texelume Pro)
 
 GT-anchored diagnostics identified two physical capacity limits of 2.5–4.8 MB flat CNNs:
 - Very low-contrast dark-scene micro-structures (e.g., `Nikon_015` dark brick mortar vs 64 MB `RRDBNet-23`);

@@ -15,6 +15,19 @@ Texelume Mini 面向**「不放大尺寸、但想把图修干净修清楚，且�
 
 ## 2. 网络架构：`NAFNetMini`（3.9M 参数，15 MB）
 
+```mermaid
+flowchart LR
+  X["输入 RGB<br/>(H × W)"] --> I["Conv 3×3<br/>(3 -> 24)"]
+  I --> E1["Enc 1 (1× NAFBlock)<br/>24 ch, H×W"] --> E2["Enc 2 (1× NAFBlock)<br/>48 ch, H/2"] --> E3["Enc 3 (2× NAFBlock)<br/>96 ch, H/4"] --> E4["Enc 4 (2× NAFBlock)<br/>192 ch, H/8"]
+  E4 --> MID["Middle (2× NAFBlock)<br/>384 ch, H/16"]
+  MID --> D4["Dec 4 + Skip"] --> D3["Dec 3 + Skip"] --> D2["Dec 2 + Skip"] --> D1["Dec 1 + Skip"]
+  D1 --> O["Conv 3×3 (24 -> 3)"] --> ADD(("+ 全局残差"))
+  X --> ADD
+  ADD --> RD["WebP-RD 码率二分求解器<br/>(max_ratio <= 1.08×)"]
+```
+
+> 单个 **NAFBlock** 内部结构：`LayerNorm2d -> Conv 1×1 -> DWConv 3×3 -> SimpleGate -> SCA 全局通道门控 -> Conv 1×1 + 残差`。
+
 实现文件：[nafnet_mini.py](../../training/pipeline/nafnet_mini.py) / [texelume_archs.py](../../code/texelume_archs.py)
 
 - **骨干结构**：4 级多尺度编码器-解码器 UNet（`width=24`, `enc_blk_nums=(1, 1, 2, 2)`, `middle_blk_num=2`, `dec_blk_nums=(1, 1, 1, 1)`），全局残差连接 `output = x + body(x)`；

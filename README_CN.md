@@ -136,7 +136,7 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
 - [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini`、WebP-RD 体积求解器、10 场景极限排查与 Mini v2 零退化微调。
 - [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 直接后训练、线性模式连通融合与 30 例肉眼盲测复盘。
 - [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方与 `Pro-Anime v2` 三层防怪线/保浅线根治方案。
-- [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation.md)
+- [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation_CN.md)
 
 ---
 

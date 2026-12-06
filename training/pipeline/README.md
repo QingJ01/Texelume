@@ -9,7 +9,29 @@ This directory contains the complete dataset builder (**48,384 HQ anti-leakage i
 
 ---
 
-## 1. File Inventory
+## 1. Pipeline Architecture & Module Dependencies
+
+```mermaid
+flowchart TD
+  FW["holdout_firewall.json<br/>(959 SHA-256 + dHash)"] --> BD["build_dataset.py"]
+  BD --> DS["manifest.jsonl<br/>(48,384 HQ WebP-98)"]
+  DS --> DG1["degradations_gpu.py<br/>(1x & 4x 2nd-Order)"]
+  DS --> DG2["degradations_anime_v2.py<br/>(8% Low-Contrast + 17% Clean + 15% Q14-34 + 60% 2nd)"]
+  DS --> DG3["degradations_mini_v2.py<br/>(70% v1/Clean + 30% WebP/Anime/Band/Motion/UI)"]
+  ARCH["archs.py + nafnet_mini.py<br/>(NAFNetMini / SRVGG32 / SRVGG16 / RRDB23 / RRDB6)"] --> TP["train_pro.py<br/>(TTUR + Soft Label 0.95 + D-Throttle)"]
+  LOSS["losses_pro.py<br/>(VGG19 + DISTS + LDL + ThinLine + WeakEdge + UNet-SN64)"] --> TP
+  DG1 --> TP
+  DG2 --> TP
+  ARCH --> TM["train_mini_v2.py<br/>(Warm-Start v1 + Flat/Color Regularizer)"]
+  LOSS --> TM
+  DG3 --> TM
+  TP --> SH1["run_bw_posttrain_all3.sh<br/>(Plus -> Pro -> Mini v2)"]
+  TP --> SH2["run_bw_pro_anime_and_miniv2.sh<br/>(Pro-Anime v2 -> Mini v2)"]
+  TM --> SH1
+  TM --> SH2
+```
+
+## 2. File Inventory
 
 | File | Purpose |
 | :--- | :--- |
@@ -29,7 +51,7 @@ This directory contains the complete dataset builder (**48,384 HQ anti-leakage i
 
 ---
 
-## 2. Dataset Composition (48,384 HQ Images)
+## 3. Dataset Composition (48,384 HQ Images)
 
 | Domain | Count | Sources |
 | :--- | ---: | :--- |
@@ -41,7 +63,7 @@ This directory contains the complete dataset builder (**48,384 HQ anti-leakage i
 
 ---
 
-## 3. Reproduction Commands
+## 4. Reproduction Commands
 
 ```bash
 # 1. Build the 48K anti-leakage dataset (~8.1 GB WebP-98)

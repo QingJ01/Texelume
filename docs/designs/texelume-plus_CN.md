@@ -20,11 +20,30 @@ Texelume Plus 定位为**「消费级端侧实时/准实时 4× 超分主力」*
 
 ---
 
-## 2. 训练配方与两次肉眼盲测驱动的深度调优
+## 2. 网络结构与线性 DNI 权重融合机制
+
+```mermaid
+flowchart LR
+  subgraph Net["SRVGGNetCompact（极简端侧高速推理）"]
+    X["低清输入<br/>(H × W)"] --> C0["Conv 3×3 + PReLU<br/>(3 -> 64)"]
+    C0 --> B["N × (Conv 3×3 + PReLU)<br/>Photo: N=32 (144 ms)<br/>Anime: N=16 (83 ms)"]
+    B --> PS["Conv 3×3 (64 -> 48)<br/>+ PixelShuffle(4×)"]
+    PS --> ADD(("+ 全局残差"))
+    X --> NN["最近邻 4× 上采样"] --> ADD
+    ADD --> Y["高清输出 (4H × 4W)"]
+  end
+  subgraph Blend["线性模式连通单权重融合"]
+    W1["48K 后训练 Stage-2<br/>（强纹理 / 去失焦 / 保细枝）"] --> M["线性权重插值<br/>Photo: 0.55 S2 + 0.45 v3<br/>Anime: 0.50 S2 + 0.50 av3"]
+    W2["官方同底座锚点<br/>（零振铃 / 线条顺滑）"] --> M
+    M --> WOUT["单个轻量 .pth 权重<br/>（零额外推理开销）"]
+  end
+```
+
+## 3. 训练配方与两次肉眼盲测驱动的深度调优
 
 训练脚本：[run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
 
-### 2.1 `Texelume-Plus-Photo`（`SRVGG32`）
+### 3.1 `Texelume-Plus-Photo`（`SRVGG32`）
 - **直接后训练**：从 `realesr-general-x4v3.pth` 出发，在 `photo + camera_pair + face + text` 共 35,993 张高清图上以 `lr=5e-5, bsz=24, bf16` 跑 25,000 步 Stage-2 + 4,000 步无 GAN Stage-1 锚点；
 - **12 场景盲测揪出的问题**：纯 Stage-2 权重在自然毛发/树枝/失焦上表现惊艳（`clean` LPIPS `0.1525` 甚至反超 64 MB 官方 `x4plus`），但 `Lap/GT` 高频能量冲高到 `0.64–1.37`，导致中英文印刷小字边缘出现空心碎点振铃、重压衣服出现细颗粒；
 - **线性模式连通融合根治**：利用同底座线性模式连通性，进行权重插值扫描，最终选定单权重融合配方 **`0.55 × Plus-Photo-S2(25k) + 0.45 × realesr-general-x4v3`**（无任何推理开销）：
@@ -32,7 +51,7 @@ Texelume Plus 定位为**「消费级端侧实时/准实时 4× 超分主力」*
   - 完整保留 多域后训练带来的细树枝防断枝、熊毛/豹纹/石墙真实纹理与去失焦优势；
   - 5 桶综合 LPIPS `0.2215`（全面胜出官方 `v3` `0.2721` 与旧版 Plus `0.2267`），15 例 Photo 实测中 **10/11** 照片与单反场景胜官方 `v3`（含 2 例反杀 64 MB `x4plus`），人像眉眼自然度显著优于官方 `v3`。
 
-### 2.2 `Texelume-Plus-Anime`（`SRVGG16`）
+### 3.2 `Texelume-Plus-Anime`（`SRVGG16`）
 - **直接后训练**：从 `realesr-animevideov3.pth` 出发，在 12,391 张动漫高清图上以 `lr=5e-5, bsz=24` 跑 18,000 步 Stage-2 + 3,000 步 Stage-1 锚点；
 - **30 场景 2× 放大肉眼复盘揪出的关键问题**：
   - 纯 Stage-2 在标准二次元/漫画/3D 动画上 LPIPS 低至 `0.1572`（13/13 全胜 `animevideov3` 甚至反杀 18 MB `Anime-6B`），但在 `0014.jpg`（黑猫警长重压老动画）2× 放大细看时，嘴部弧线与白手套边缘出现了**双边怪线与分叉毛刺**，且 `hero-1077` 的浅灰铅笔线被轻度抹淡；
@@ -44,7 +63,7 @@ Texelume Plus 定位为**「消费级端侧实时/准实时 4× 超分主力」*
 
 ---
 
-## 3. Plus 线的清晰能力边界（交给 Pro 线补齐）
+## 4. Plus 线的清晰能力边界（交给 Pro 线补齐）
 
 经过 30 场景带真实 GT 的对照诊断，我们明确划出了 2.5–4.8 MB 轻量卷积架构的物理容量边界：
 - **暗光极弱对比微结构**（如 `Nikon_015` 暗红砖拱砖缝）—— 4.8 MB `SRVGG32` 难以媲美 64 MB `RRDB-23`；

@@ -15,7 +15,23 @@ Texelume Pro 面向**「画质优先、无妥协细节还原」**的旗舰场景
 
 ---
 
-## 2. `Texelume-Pro-Photo`（`RRDBNet-23`）训练设计
+## 2. 骨干拓扑与 `Pro-Anime v2` 三层防怪线/保浅线管线
+
+```mermaid
+flowchart LR
+  subgraph RRDB["RRDBNet 旗舰骨干（大感受野高容量）"]
+    X["低清输入"] --> CF["Conv 3×3<br/>(3 -> 64)"] --> BODY["N × RRDB 密集残差块（每块 3 RDB）<br/>Photo: N=23 (64 MB)<br/>Anime: N=6 (18 MB)"]
+    BODY --> CB["Conv 3×3 + 跳跃连接"] --> U1["2× 上采样 + Conv"] --> U2["2× 上采样 + Conv"] --> CL["HR Conv + 输出"]
+    CF --> CB
+  end
+  subgraph AnimeV2["Pro-Anime v2 三层根治管线"]
+    GT["动漫高清真值"] --> D["第 1 & 2 层退化与增强<br/>8% 同步低对比度浅线增强<br/>17% 干净轻噪 | 15% Q14-34 老片 | 60% 标准二阶"]
+    D --> NET["RRDBNet-6B"]
+    NET --> L["第 3 层损失约束<br/>w_thin = 0.0（根除双边怪线）<br/>+ 带通弱边缘损失（0.015 < g < 0.15）<br/>+ L1 + VGG19 + DISTS + TTUR GAN + LDL"]
+  end
+```
+
+## 3. `Texelume-Pro-Photo`（`RRDBNet-23`）训练设计
 
 训练脚本：[run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
 
@@ -27,7 +43,7 @@ Texelume Pro 面向**「画质优先、无妥协细节还原」**的旗舰场景
 
 ---
 
-## 3. `Texelume-Pro-Anime v2`（`RRDBNet-6B`）三层根治设计
+## 4. `Texelume-Pro-Anime v2`（`RRDBNet-6B`）三层根治设计
 
 在 `Plus-Anime` 30 例肉眼复盘中，我们不仅发现了 3×3 `w_thin` 导致的“黑猫双边怪线”，更精准定位了整个动漫超分领域（包括官方 `Anime-6B` 自身！）的通病——**把低对比度浅灰细线（`hero-1077` 浅铅笔草稿、`caminandes-2434` 暗灰节点连线）误判为压缩噪点一刀抹丢**。
 
@@ -56,6 +72,6 @@ Texelume Pro 面向**「画质优先、无妥协细节还原」**的旗舰场景
 
 ---
 
-## 4. 验收门禁标准
+## 5. 验收门禁标准
 - **`Pro-Photo`**：对比官方 `RealESRGAN_x4plus` 与 `Plus-Photo`，覆盖 5 大退化分桶 + 暗光单反（含 `Nikon_015` 砖拱）+ 细树枝 + 人像 + 中英文文档，要求零退化、消除黑点伪影且肉眼清晰度达标；
 - **`Pro-Anime`**：对比官方 `RealESRGAN_x4plus_anime_6B` 与 `Plus-Anime`，覆盖 4 桶 `r3_animation` + 15 例 1:1 肉眼盲测，重点核验 **黑猫警长 `0014.jpg` 线条极致流畅无怪线**、**`hero-1077` 浅铅笔线不丢失**、**`caminandes-2434` 暗灰细线不丢失**。

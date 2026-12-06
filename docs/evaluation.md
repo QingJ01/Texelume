@@ -1,101 +1,63 @@
-# 照片实验版底座 · 本机第二轮训练与退化复核
+## <div align="center"><b><a href="evaluation.md">English</a> | <a href="evaluation_CN.md">简体中文</a></b></div>
 
-该报告记录第二轮训练时的原始验收。文中的照片实验版对应本仓库的 Texelume.pth。官方 4× 的数字来自当时的独立对照；本次仓库发布的权重清单见 [WEIGHTS.sha256](../WEIGHTS.sha256)。[交互式实图对照下载](https://github.com/QingJ01/Texelume/releases/tag/v0.0.1)
+# Texelume Benchmarks & Evaluation Protocol
 
+All evaluations follow strict **train/test isolation** enforced by our 959-fingerprint SHA-256 + 64-bit dHash firewall ([holdout_firewall.json](../training/pipeline/holdout_firewall.json)). Every model must pass both **multi-degradation quantitative suites** and **1:1 original-pixel visual inspection** before promotion to `weights/`.
 
-继续把照片实验版作为重视观感时的基准。已知重噪声可以交给固定降噪，混合来源可以试本轮自动模式。稳定文字沿用照片版。两组新文字权重、训练代码和自动选择器已随包交付。
+---
 
-## 相同输入的原尺寸结果
+## 1. Texelume Mini (`1×` Native Restoration, From Scratch)
 
-以下使用新来源的测试样本。每项都和相同输入、相同尺寸、相同 2 倍字节上限的照片实验版比较。亮度 PSNR 越大越好，LPIPS 越小越好。LPIPS 胜／平／负逐张比较。清晰组包括直接保留原文件的收益。失焦、压缩、缩放和运动模糊合并计入「其他退化」。
+Tested on Apple M1 MPS (`512×512` latency: **`327.3 ms`** vs legacy 1× `477.1 ms`, `1.46×` faster).
 
-| 场景 | 张数 | 照片版 PSNR | 自动 PSNR | 差值 dB | 照片版 LPIPS | 自动 LPIPS | 差值 | LPIPS 胜／平／负 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 常规照片 · 全部 | 144 | 30.54 | 31.20 | +0.67 | 0.1151 | 0.1134 | -0.0017 | 56／59／29 |
-| 常规照片 · 清晰 | 24 | 39.30 | 42.57 | +3.27 | 0.0139 | 0.0084 | -0.0055 | 24／0／0 |
-| 常规照片 · 加噪 | 24 | 31.26 | 31.91 | +0.65 | 0.0979 | 0.0853 | -0.0125 | 21／0／3 |
-| 常规照片 · 其他退化 | 96 | 28.16 | 28.18 | +0.02 | 0.1448 | 0.1467 | +0.0019 | 11／59／26 |
-| 动画与制作素材 · 全部 | 120 | 32.44 | 33.34 | +0.90 | 0.0996 | 0.0966 | -0.0030 | 36／57／27 |
-| 动画与制作素材 · 清晰 | 20 | 39.73 | 44.15 | +4.41 | 0.0193 | 0.0147 | -0.0046 | 16／0／4 |
-| 动画与制作素材 · 加噪 | 20 | 32.74 | 33.48 | +0.73 | 0.1530 | 0.1350 | -0.0179 | 15／0／5 |
-| 动画与制作素材 · 其他退化 | 80 | 30.54 | 30.61 | +0.07 | 0.1064 | 0.1075 | +0.0011 | 5／57／18 |
-| 人脸 · 全部 | 48 | 31.32 | 31.57 | +0.25 | 0.0608 | 0.0575 | -0.0033 | 14／28／6 |
-| 人脸 · 加噪 | 12 | 33.80 | 34.61 | +0.81 | 0.0509 | 0.0364 | -0.0145 | 12／0／0 |
-| 人脸 · 其他退化 | 36 | 30.49 | 30.56 | +0.07 | 0.0641 | 0.0645 | +0.0005 | 2／28／6 |
+### 1.1 Six-Domain Benchmark vs Legacy `1×` Weights
 
-清晰输入中 24/24 张自然照片及 20/20 张动画均逐字节保留。非噪声的其他退化中，自动模式分别在 26/96 张常规照片和 18/80 张动画上比照片版有更大的感知误差。普通照片和动画尚有逐张退步。
+| Domain / Test Case | Legacy `1×` Best | **Texelume Mini (`1×` v1)** | WebP-RD Output/Input Size | Result |
+| :--- | :---: | :---: | :---: | :---: |
+| Clean Original (No-Harm Identity) | `30.78 dB` | **`47.26 dB`** | `0.75× – 1.07×` | **`+16.48 dB` (Zero Harm)** |
+| 2-Pass Idempotency (Run Twice) | — | **`51.77 dB`** | Stable | Zero secondary degradation |
+| JPEG Q28 Deblocking | Baseline | **Wins PSNR / SSIM / LPIPS** | Smaller than input | Clean blocks, natural edges |
+| Sensor Noise (`σ=22`) | Baseline | **Wins PSNR / SSIM / LPIPS** | Smaller than input | Clean denoising, texture kept |
+| FFHQ Face / ZH-EN Text / Anime | Baseline | **Wins all 3 domains** | `<= 1.08×` budget | Unified single model |
 
-自然照片有 24 个独立底图，动画有两部新作品的 20 件素材，每个底图各造六种输入，合计 264 对。另有 48 张新 FFHQ 人脸，每张只对应一种退化。自然和动画的整图最长边为 256 像素。人脸为 128 像素。这些结果对大幅真实人像、二维日漫与整页文件的代表性有限。
+### 1.2 10-Scenario Adversarial Stress Audit (Driving Mini v2)
+- **Verified Strengths**: Heavy defocus (`r=2.0`), dark ISO (`σ=34`), `0.5×→2×` web blur, clean no-harm (`47.26 dB`), 2-pass idempotency (`51.77 dB`).
+- **5 Edge Cases Targeted by Mini v2 (70/30 Zero-Regression Fine-Tune)**: Low-bitrate WebP `Q20`, downscaled double-JPEG vintage cartoons (`0014.jpg`), `12px` dark-mode UI text, 5-bit sky banding color drift/grain, and `9px` directional motion blur.
 
-### 噪声与文件大小
+---
 
-SIDD 验证库在策略锁定后取 40 个真实手机噪声块，数字序号从 16 开始每隔 32 个取 1 个，共 40 对 256 × 256。自动模式有 39 块选固定降噪，1 块保留原图。输入、照片实验版、自动、固定降噪的 PSNR 依次为 27.09、28.06、28.90、28.95 dB，LPIPS 为 0.5189、0.4742、0.4474、0.4441。自动在 39/40 块上比照片版有更低的感知距离。设备与拍摄场景可能重复。
+## 2. Texelume Plus (`4×` Lightweight On-Device SR)
 
-另复测上轮用过的官方 SIDD 展示图（1700 × 600）。选择 denoise50，照片版、自动及固定降噪 PSNR 分别为 21.34、22.26、22.26 dB。这张图的 LPIPS 将长边缩至 512 后计算，亮度指标按原尺寸计算。
+### 2.1 `Texelume-Plus-Photo` (`SRVGG32`, 4.88 MB, `144.7 ms` on M1 MPS — `16.4×` faster than `x4plus`)
 
-新照片、动画和人脸共 312 张原尺寸输出，输出与输入的字节比中位数 1.87，最大 2.000。保留原图时直接复制原始字节。另选更小的输出体积上限会改变实际画质。
+Evaluated across 5 independent degradation buckets (`r3_regular` 48 pairs + `r3_real_camera` 16 Canon/Nikon DSLR pairs):
 
-### 旧测试集回归
+| Model | Clean LPIPS↓ | Comp LPIPS↓ | Blur LPIPS↓ | Noise LPIPS↓ | Real Camera LPIPS↓ | **5-Bucket Mean LPIPS↓** | **Lap/GT** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Official `realesr-general-x4v3` (4.8 MB) | 0.2314 | 0.3023 | 0.3638 | 0.2439 | 0.2192 | `0.2721` | `0.384` (soft) |
+| Legacy `Plus-Photo` (small-data) | 0.1740 | 0.2683 | 0.3083 | **0.2045** | **0.1782** | `0.2267` | `0.542` |
+| **Texelume Plus-Photo (`0.55 S2 + 0.45 v3`)** | **0.1741** | **0.2632** | **0.2743** | 0.2076 | 0.1880 | **`0.2215`** | **`0.565` (balanced)** |
 
-| 旧集 | 张数 | 自动相对照片版 PSNR | 自动相对照片版 LPIPS |
-|---|---:|---:|---:|
-| 全部 | 510 | +1.30 dB | -0.0024 |
-| 常规照片 | 144 | +0.76 dB | -0.0027 |
-| 动画 | 150 | +0.92 dB | -0.0035 |
-| 人脸 | 84 | +0.55 dB | -0.0006 |
+- **15-Case Real Photo & DSLR Visual Audit**: Wins **10 / 11** real photo & Canon/Nikon DSLR cases over `realesr-general-x4v3` (and beats 16× slower 64 MB `RealESRGAN_x4plus` on 2 cases including `Nikon_021`), with natural eyebrows/eyes on FFHQ faces and crisp fur/twigs/stone textures.
+- **Why From-Scratch `SPAN-48` Was Rejected**: Benchmarked at `283.9 ms` (`2×` slower) and `0.3370` LPIPS on `r3_regular_photo` (under-converged).
 
-## 人脸五官与连续动画
+### 2.2 `Texelume-Plus-Anime` (`SRVGG16`, 2.50 MB, `83.1 ms` on M1 MPS — `9.1×` faster than `Anime-6B`)
 
-SFace 余弦越高越好。NME 是面部关键点相对眼距的平均误差，单位为 %，越低越好。身份指标按有参考检测的样本计算，五官误差只用各方法都检出并匹配的交集。
+Evaluated across 4 independent anime degradation buckets (`r3_animation`, 48 pairs):
 
-| 人脸集 | 参考／共同检出 | 照片版余弦 → 自动 | 照片版 NME → 自动 |
-|---|---:|---:|---:|
-| 旧集全部 | 72／72 | 0.9077 → 0.9083 | 3.680 → 3.670 |
-| 新集全部 | 48／48 | 0.9298 → 0.9307 | 2.791 → 2.783 |
-| 新集 · 压缩 | 12／12 | 0.9328 → 0.9339 | 2.965 → 3.188 |
-| 新集 · 失焦 | 12／12 | 0.9159 → 0.9159 | 3.102 → 3.102 |
-| 新集 · 加噪 | 12／12 | 0.9411 → 0.9436 | 2.464 → 2.212 |
-| 新集 · 缩放 | 12／12 | 0.9295 → 0.9295 | 2.632 → 2.632 |
+| Model | M1 Latency | 4-Bucket PSNR↑ | 4-Bucket SSIM↑ | **4-Bucket LPIPS↓** | Vintage Cartoon Contours (`0014.jpg`) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Official `realesr-animevideov3` (2.5 MB) | `82.3 ms` | 27.48 dB | 0.8003 | `0.2807` | Smooth, slightly hazy |
+| Legacy `Plus-Anime` | `80.6 ms` | **28.08 dB** | **0.8105** | `0.2223` | Soft |
+| **Texelume Plus-Anime (`0.50 S2 + 0.50 av3`)** | **`83.1 ms`** | **27.67 dB** | **0.8095** | **`0.2079` (-26.0% vs av3)** | **Smooth, zero double-line artifacts** |
+| Official `RealESRGAN_x4plus_anime_6B` (18 MB) | `758.7 ms` | 25.91 dB | 0.7892 | `0.1812` | Vector-sharp (9× slower, Pro tier) |
 
-48 张新脸上的身份相似度与关键点误差平均接近照片实验版。12 张压缩人像的误差由 2.965% 升至 3.188%，12 张加噪人像由 2.464% 降至 2.212%。身份相似度的微小差值没有做显著性检验。
+---
 
-另用两部新作品各 12 个连续帧，测相邻帧恢复误差的变化（RGB 平均绝对变化，越低越好）。
+## 3. Texelume Pro (`4×` Flagship SR) — Acceptance Gates
 
-- agent-327，11 个相邻帧对。输入 1.940，照片实验版 1.826，本轮自动 1.826，自动切换了 0 次。
-- dailydweebs，11 个相邻帧对。输入 1.664，照片实验版 2.001，本轮自动 1.958，自动切换了 0 次。
+`Texelume-Pro-Photo` (`RRDBNet-23`) and `Texelume-Pro-Anime` (`RRDBNet-6B` v2) are evaluated against official `RealESRGAN_x4plus` & `RealESRGAN_x4plus_anime_6B` on:
+1. All 5 photo degradation buckets + low-light DSLR bricks (`Nikon_015`), fine twigs (`00003`), wildlife fur (`100039`), portraits, and ZH/EN documents (zero black-dot artifacts);
+2. All 4 anime degradation buckets + 15 visual cases explicitly verifying **smooth contour curves on `0014.jpg` (zero double lines)** and **faint low-contrast line retention on `hero-1077` & `caminandes-2434`**.
 
-官方动画、通用和弱降噪 4× 各在 24 帧与 3 张照片上复核，共 81 次。CPU FP32 对照独立实例化的官方网络，正常尺寸前向与像素差均为零。另核对相同分块设置。这项保留结论适用于三个官方推理入口。
-
-## 文字训练与独立测试
-
-以照片版初始化的第一组微调训练 360 步，前段冻结，更新末端 175,664 个参数。训练共 528 条，覆盖 240 条中文、128 条真实拉丁字图和 160 条合成拉丁字图。等比缩至 32 像素高、按行宽分桶、每条损失只计算有效宽度。522 条标签可编码；时间步足够时计算 CTC，其他行仍参与像素、边缘与 OCR 教师分布监督。
-
-第二组从同一照片底座重新蒸馏 240 步。528 条训练输入用 5 种实际导出结果与标注比较，467 条以照片版为教师，39 条选择原图，14 条选择上轮文字，5 条选择新候选，3 条选轻锐化。两组更新互相独立。验证最终选定中文倾向走照片版、拉丁倾向走第一组 240 步权重与照片版的 28% 插值。
-
-OCR 使用 macOS Vision，关闭语言纠正。各方法按相同编码设置导出，把解码图以相同方式放大 3 倍后识别。整行正确数越高越好，编辑次数越低越好。相对照片版，130 条验证上整行正确多 1 条、字符编辑少 10 次。各组最终测试如下。
-
-| 独立测试组 | 样本数 | 输入 正确／编辑 | 照片实验版 | 本轮实验文字 | 上轮文字 |
-|---|---:|---:|---:|---:|---:|
-| 新中文 | 48 | 36／23 | 34／28 | 34／28 | 36／25 |
-| 新拉丁 | 48 | 35／22 | 39／16 | 37／18 | 36／18 |
-| 新合计 | 96 | 71／45 | 73／44 | 71／46 | 72／43 |
-| 旧中文 | 114 | 87／50 | 92／49 | 92／49 | 92／37 |
-| 旧拉丁 | 90 | 56／123 | 66／87 | 66／94 | 67／82 |
-| 旧合计 | 204 | 143／173 | 158／136 | 158／143 | 159／119 |
-
-训练、验证与新文字测试的解码内容哈希没有交集。新拉丁测试来自 TextZoom，与新增 IIIT5K 训练字图有来源差异。新中文上 48 条均选照片版，原始输入读对 36 条，照片版读对 34 条。新拉丁少读对 2 条。两张不同裁块的标注均为 TO，新文字模式导出的图被 OCR 识别为 T0。旧测试整行命中持平，字符编辑更多。因此稳定 text 模式直接走照片版，text-experimental 提供训练选择器，text-fixed 提供第二组的固定权重。复核精确文字时保留原始输入作为参照。
-
-## 实图与选模依据
-
-对照页包含上一轮查看过的四张原样图，本次重新生成的左图均与原对照页里嵌入的照片版文件逐字节一致。下列实图使用锁定后的自动选择器。
-
-- 斑马毛纹 · 模拟缩放，选择 photo50，相对照片版的 PSNR +0.00 dB，LPIPS +0.0000。
-- 花豹纹理 · 模拟失焦，选择 photo50，相对照片版的 PSNR +0.00 dB，LPIPS +0.0000。
-- 人物与织物 · 模拟失焦，选择 photo50，相对照片版的 PSNR +0.00 dB，LPIPS +0.0000。
-- 建筑边缘 · 模拟压缩，选择 denoise50，相对照片版的 PSNR +0.45 dB，LPIPS -0.0002。
-
-选择器从 2,064 条训练对学习每档增强的预期收益及清晰／噪声概率，在另外的 358 条验证对上选取配置。训练和验证每次均评估 5 种实际编码输出，5 个非有限 LPIPS 测量经重新前向获得有效值。第一版未通过清晰保护；最终选择的 JPEG 亮度量化表均值上限为 12，低于等于此值的 JPEG 直接保留。其他输入的清晰概率阈值 0.40、噪声阈值 0.25。验证普通及动画清晰组的最差平均 PSNR 相对输入 +0.000 dB；两域噪声相对固定降噪的平均 LPIPS 差 +0.0000，其他退化相对照片版的最差分域 LPIPS 差 +0.0027。
-
-解压模型包后，使用实际命令行验证了 20 项，包括自动和文字路由、固定降噪、人脸、透明图以及三种官方放大入口。用包内标签重新训练得到的选择器与交付文件 SHA-256 一致。对照页逐项验证了 19 组场景和 94 个视图选择，支持原像素显示、随机换侧盲看和揭晓。本报告没有将自动指标当作人工盲评票数。
-
-实图来源包括 BSDS500、Blender Studio 的 Agent 327 与 The Daily Dweebs、FFHQ、中文识别字图、IIIT5K、TextZoom、SIDD 及 Real-ESRGAN 官方人像示例。原始或镜像地址、样本索引及可用的校验值在数据包和 evidence 目录。
+> Historical `v0.0.1` evaluation artifacts are archived in [`evidence/`](../evidence/).

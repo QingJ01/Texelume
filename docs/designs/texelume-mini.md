@@ -15,6 +15,19 @@ Texelume Mini targets everyday native-resolution (`1×`) restoration where users
 
 ## 2. Architecture: `NAFNetMini` (3.9M Params, 15 MB)
 
+```mermaid
+flowchart LR
+  X["Input RGB<br/>(H x W)"] --> I["Conv 3x3<br/>(3 -> 24)"]
+  I --> E1["Enc 1 (1x NAFBlock)<br/>24 ch, H x W"] --> E2["Enc 2 (1x NAFBlock)<br/>48 ch, H/2"] --> E3["Enc 3 (2x NAFBlock)<br/>96 ch, H/4"] --> E4["Enc 4 (2x NAFBlock)<br/>192 ch, H/8"]
+  E4 --> MID["Middle (2x NAFBlock)<br/>384 ch, H/16"]
+  MID --> D4["Dec 4 + Skip"] --> D3["Dec 3 + Skip"] --> D2["Dec 2 + Skip"] --> D1["Dec 1 + Skip"]
+  D1 --> O["Conv 3x3 (24 -> 3)"] --> ADD(("+ Residual"))
+  X --> ADD
+  ADD --> RD["WebP-RD Binary Budget Solver<br/>(max_ratio <= 1.08x)"]
+```
+
+> Inside each **NAFBlock**: `LayerNorm2d -> Conv 1x1 -> DWConv 3x3 -> SimpleGate -> SCA (Global AvgPool Channel Gate) -> Conv 1x1 + Skip`.
+
 Implementation: [nafnet_mini.py](../../training/pipeline/nafnet_mini.py) / [texelume_archs.py](../../code/texelume_archs.py)
 
 - **Backbone**: 4-stage multi-scale UNet (`width=24`, `enc_blk_nums=(1, 1, 2, 2)`, `middle_blk_num=2`, `dec_blk_nums=(1, 1, 1, 1)`) with global residual `output = x + body(x)`.
