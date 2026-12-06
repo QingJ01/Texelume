@@ -30,22 +30,29 @@ It provides three decoupled model families tailored to distinct compute and qual
 
 ## 👀 Visual Showcase
 
+### Split-View Overview (Left: Degraded Input · Right: Texelume)
+Half-and-half before/after comparison across wildlife photography (`4×`), 2D anime illustration (`4×`), 3D animated character (`4×`), and high-ISO native restoration (`1×`):
+
+<p align="center">
+  <img src="assets/showcase_split_hero.jpg" alt="Texelume Split-View Before and After Showcase" width="100%">
+</p>
+
 ### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `327 ms`) vs Legacy `v0.0.1`
-Native-resolution JPEG deblocking, high-ISO sensor denoising, and bilingual document ringing removal without file-size bloat:
+Native-resolution high-ISO sensor denoising, heavy JPEG deblocking on wildlife fur & bark, and bilingual document halo removal without file-size bloat:
 
 <p align="center">
   <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x Comparison Showcase" width="100%">
 </p>
 
 ### 2. Texelume Plus-Photo (`4×`, `SRVGG32` · 4.8 MB · `144 ms`) vs Upstream `realesr-general-x4v3`
-Preserves fine high-contrast foliage and natural wildlife textures while avoiding oil-paint smearing and over-stylized portrait features:
+Preserves fine winter twigs, natural clouded-leopard fur, historic stone masonry, and action sports turf without oil-paint smearing:
 
 <p align="center">
   <img src="assets/showcase_plus_photo_4x.jpg" alt="Texelume Plus-Photo 4x vs realesr-general-x4v3" width="100%">
 </p>
 
 ### 3. Texelume Plus-Anime (`4×`, `SRVGG16` · 2.5 MB · `83 ms`) vs Upstream `realesr-animevideov3`
-Cleaner cel-shaded lineart, sharper hand-drawn comic ink, and stronger anime noise removal at the same `83 ms` on-device budget:
+Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise removal on character feathers at the same `83 ms` on-device budget:
 
 <p align="center">
   <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x vs realesr-animevideov3" width="100%">
