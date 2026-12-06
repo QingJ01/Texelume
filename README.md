@@ -89,7 +89,7 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 </p>
 
 ### 2. `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
-- **`Texelume Mini 1×`** (`321 ms @ 512²`): achieves **`LPIPS 0.106`** and **`53.7 dB`** clean-image no-harm PSNR — beating `Waifu2x Swin-UNet-Photo 1×` (`0.133`, `42.4 dB`, `5895 ms`, **18.4× faster**), `Waifu2x UpConv7-Photo 1×` (`0.205`, `50.9 dB`), and legacy `v0.0.1` (`0.154`, `31.8 dB`).
+- **`Texelume Mini 1×`** (`329 ms @ 512²`): achieves **`LPIPS 0.101`** and **`53.9 dB`** clean-image no-harm PSNR — beating `Waifu2x Swin-UNet-Photo 1×` (`0.133`, `42.4 dB`, `5895 ms`, **17.9× faster**), `Waifu2x UpConv7-Photo 1×` (`0.205`, `50.9 dB`), and legacy `v0.0.1` (`0.154`, `31.8 dB`).
 - **Continuous `--dni 0.0→1.0` Control**: smoothly sweeps the Distortion–Perception frontier (`PSNR` vs `LPIPS`) at zero extra compute.
 
 <p align="center">

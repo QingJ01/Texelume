@@ -97,7 +97,7 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 
 | Model | Family | M1 MPS (`512²`) | Degraded Mean LPIPS↓ | Degraded Mean PSNR↑ | **Clean No-Harm PSNR↑** |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **`Texelume Mini 1×`** | **Texelume** | **`321.2 ms`** | **`0.1056`** | `31.07 dB` (`31.57 dB` at S1) | **`53.70 dB`** |
+| **`Texelume Mini 1×`** | **Texelume** | **`328.6 ms`** | **`0.1008`** | `31.17 dB` (`31.57 dB` at S1) | **`53.93 dB`** |
 | `Waifu2x Swin-UNet-Photo 1×` | Waifu2x | `5,895.4 ms` | `0.1328` | **`31.93 dB`** | `42.37 dB` |
 | `Legacy Texelume v0.0.1 1×` | Legacy | `483.5 ms` | `0.1542` | `29.42 dB` | `31.81 dB` |
 | `Waifu2x UpConv7-Photo 1×` | Waifu2x | `194.1 ms` | `0.2054` | `29.62 dB` | `50.92 dB` |

@@ -40,11 +40,12 @@ def _worker_init_fn(worker_id: int):
 
 class TexelumeManifestDataset(Dataset):
     """Domain-weighted random-crop dataset with on-worker CPU degradation for max GPU throughput."""
-    def __init__(self, data_root: Path, hr_size: int = 256, domains: list[str] | None = None, task: str = "sr4x", anime_v2: bool = False):
+    def __init__(self, data_root: Path, hr_size: int = 256, domains: list[str] | None = None, task: str = "sr4x", anime_v2: bool = False, photo_v2: bool = False):
         self.root = Path(data_root)
         self.hr_size = hr_size
         self.task = task
         self.anime_v2 = anime_v2
+        self.photo_v2 = photo_v2
         rows = [json.loads(line) for line in (self.root / "manifest.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
         if domains:
             rows = [r for r in rows if r["domain"] in domains]
@@ -56,7 +57,12 @@ class TexelumeManifestDataset(Dataset):
             by_dom.setdefault(r["domain"], []).append(r)
         self.by_dom = by_dom
         self.dom_names = list(by_dom.keys())
-        raw_w = [float(by_dom[d][0].get("sampling_weight", 1.0)) for d in self.dom_names]
+        raw_w = []
+        for d in self.dom_names:
+            w = float(by_dom[d][0].get("sampling_weight", 1.0))
+            if self.photo_v2 and d == "camera_pair":
+                w *= 3.0
+            raw_w.append(w)
         s = sum(raw_w)
         self.dom_probs = [w / s for w in raw_w]
 
@@ -118,6 +124,36 @@ class TexelumeManifestDataset(Dataset):
             elif self.anime_v2:
                 lq_b, gt_b_aug = degrade_anime_4x_pair(gt_b, scale=4)
                 lq, gt = lq_b[0], gt_b_aug[0]
+            elif self.photo_v2:
+                from degradations_gpu import _apply_kernel_2d, _jpeg_tensor, _add_poisson_gaussian_noise, random_bivariate_kernel
+                u = random.random()
+                th, tw = self.hr_size // 4, self.hr_size // 4
+                if u < 0.20:
+                    # DSLR optical defocus & low-light branch (fixes soft optical-defocus hard edges)
+                    x = gt_b
+                    if random.random() < 0.40:
+                        gain = random.uniform(0.45, 0.85)
+                        x = (x * gain).clamp(0.0, 1.0)
+                        gt = x[0]
+                    k = random.choice((11, 13, 15, 17))
+                    out = _apply_kernel_2d(x, random_bivariate_kernel(k, (1.2, 3.8))).clamp(0.0, 1.0)
+                    m = random.choice(("area", "bilinear", "bicubic"))
+                    out = F.interpolate(out, size=(th, tw), mode=m, align_corners=False if m != "area" else None).clamp(0.0, 1.0)
+                    if random.random() < 0.60:
+                        out = _add_poisson_gaussian_noise(out, sigma_range=(1.0, 14.0), poisson_range=(0.05, 1.2))
+                    if random.random() < 0.55:
+                        out = _jpeg_tensor(out, random.randint(45, 92), subsampling=2)
+                    lq = out[0]
+                elif u < 0.35:
+                    # Extreme double-JPEG Q15-Q26 repost branch (eliminates Q18 background grain)
+                    m = random.choice(("area", "bilinear", "bicubic"))
+                    out = F.interpolate(gt_b, size=(th, tw), mode=m, align_corners=False if m != "area" else None).clamp(0.0, 1.0)
+                    out = _jpeg_tensor(out, random.randint(15, 26), subsampling=2)
+                    if random.random() < 0.70:
+                        out = _jpeg_tensor(out, random.randint(35, 72), subsampling=2)
+                    lq = out[0]
+                else:
+                    lq = degrade_second_order_batch(gt_b, scale=4)[0]
             else:
                 lq = degrade_second_order_batch(gt_b, scale=4)[0]
         return lq, gt
@@ -217,7 +253,7 @@ def train(args):
         print(f"Already completed step {args.steps}: {final_ckpt}", flush=True)
         return
 
-    ds = TexelumeManifestDataset(Path(args.data_dir), hr_size=args.hr_size, domains=args.domains, task=args.task, anime_v2=args.anime_v2)
+    ds = TexelumeManifestDataset(Path(args.data_dir), hr_size=args.hr_size, domains=args.domains, task=args.task, anime_v2=args.anime_v2, photo_v2=args.photo_v2)
     dl_kwargs = dict(
         batch_size=args.batch_size,
         shuffle=True,
@@ -368,6 +404,7 @@ def parse_args():
     ap.add_argument("--amp", action="store_true")
     ap.add_argument("--amp-dtype", choices=["auto", "bf16", "fp16", "fp32"], default="auto")
     ap.add_argument("--anime-v2", action="store_true", help="Use smooth 3-branch anime degradation (preserves faint pencil lines + cleans heavy Q14-30 cartoon blocks)")
+    ap.add_argument("--photo-v2", action="store_true", help="3x camera_pair oversampling + 20% DSLR optical defocus/low-light + 15% Q15-26 double-JPEG repost")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-pretrained-vgg", action="store_true")
     ap.add_argument("--log-every", type=int, default=100)
