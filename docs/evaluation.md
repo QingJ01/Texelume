@@ -74,6 +74,8 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 | `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `566.8 ms` | **23.00 dB** | 0.6794 | `0.3651` |
 | `Bicubic 4×` | Baseline | — | `6.3 ms` | 22.48 dB | 0.6498 | `0.4554` |
 
+> **Known boundary on `Pro-Photo` v1**: Beats `RealESRGAN_x4plus` on 5/5 degradation buckets overall and eliminates texture hallucination on woven fabrics (`Nikon_021/027`), fur, and twigs, while remaining slightly softer on extreme low-luminance out-of-focus optical blur (e.g., dark bricks `Nikon_015`, where `w_ldl=0.80` favors PSNR `+2.6 dB` over high-frequency contrast). Targeted for a `Pro-Photo v2` dark-crop fine-tune.
+
 ### 3.2 `4×` Anime & 3D Animation (4 Balanced Degradation Buckets)
 | Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
