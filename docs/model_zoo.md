@@ -18,7 +18,8 @@ This page lists all Texelume models across the three product lines (**Mini `1×`
 | **Texelume Plus-Anime S1** | `Texelume-Plus-Anime-S1.pth` | `4×` | `SRVGG16` (0.62M) | 2.50 MB | Post-trained from `realesr-animevideov3.pth` (Stage-1 anchor) | `83 ms` (256→1024) | `--mode plus-anime --dni 0.0` | ✅ Verified |
 | **Texelume Pro-Photo** | `Texelume-Pro-Photo.pth` | `4×` | `RRDBNet-23` (16.7M) | 63.91 MB | Post-trained from `RealESRGAN_x4plus.pth` (`0.55 S2 + 0.45 x4plus`) | `1.61 s` (256→1024) | `--mode pro` | ✅ Verified |
 | **Texelume Pro-Photo S1** | `Texelume-Pro-Photo-S1.pth` | `4×` | `RRDBNet-23` (16.7M) | 63.91 MB | Post-trained from `RealESRGAN_x4plus.pth` (Stage-1 anchor) | `1.61 s` (256→1024) | `--mode pro --dni 0.0` | ✅ Verified |
-| **Texelume Pro-Anime** | `Texelume-Pro-Anime.pth` | `4×` | `RRDBNet-6B` (4.5M) | 18 MB | Direct post-trained from `RealESRGAN_x4plus_anime_6B.pth` (3-layer v2) | `~0.54 s` (256→1024) | `--mode pro-anime` | 🚧 Training (v2) |
+| **Texelume Pro-Anime** | `Texelume-Pro-Anime.pth` | `4×` | `RRDBNet-6B` (4.5M) | 17.10 MB | Post-trained from `RealESRGAN_x4plus_anime_6B.pth` (3-layer v2, `0.75 S2 + 0.25 6B`) | `629 ms` (256→1024) | `--mode pro-anime` | ✅ Verified |
+| **Texelume Pro-Anime S1** | `Texelume-Pro-Anime-S1.pth` | `4×` | `RRDBNet-6B` (4.5M) | 17.10 MB | Post-trained from `RealESRGAN_x4plus_anime_6B.pth` (Stage-1 anchor) | `629 ms` (256→1024) | `--mode pro-anime --dni 0.0` | ✅ Verified |
 
 ---
 

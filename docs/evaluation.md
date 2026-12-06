@@ -79,13 +79,16 @@ Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `51
 ### 3.2 `4×` Anime & 3D Animation (4 Balanced Degradation Buckets)
 | Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`Texelume Pro-Anime`** | **Texelume** | **17.10 MB** | **`628.8 ms`** | 24.99 dB | 0.7968 | **`0.1409`** |
+| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `535.9 ms` | 22.58 dB | 0.7598 | `0.1693` |
 | **`Texelume Plus-Anime`** | **Texelume** | **2.39 MB** | **`63.0 ms`** | 25.09 dB | 0.7913 | **`0.1950`** |
+| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `1,760.2 ms` | **26.15 dB** | **0.7978** | `0.2421` |
 | `realesr-animevideov3` | Real-ESRGAN | 2.39 MB | `63.8 ms` | 24.94 dB | 0.7812 | `0.2465` |
-| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `535.9 ms` | 22.58 dB | 0.7598 | **`0.1693`** |
 | `Waifu2x UpConv7-Art` (`2×→4×`) | Waifu2x | 4.22 MB | `576.0 ms` | 25.61 dB | 0.7787 | `0.2663` |
 | `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,160.2 ms` | 25.64 dB | 0.7824 | `0.2679` |
-| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `1,760.2 ms` | **26.15 dB** | **0.7978** | `0.2421` |
 | `Bicubic 4×` | Baseline | — | `6.3 ms` | 24.84 dB | 0.7316 | `0.4226` |
+
+> **Full 96-image `r3_animation` verification (`Pro-Anime v2` `0.75 S2 + 0.25 6B`)**: `PSNR 27.00 dB` vs `anime_6B` `24.67 dB` (`+2.33 dB`), `SSIM 0.8126` vs `0.7766`, **`LPIPS 0.1408` vs `0.1791` (`-21.4%`, 4/4 buckets sweep)**, and 2× lower color drift (`dRGB 1.27` vs `2.53`). Passed all 7 visual gates (zero double-edge ghosting on vintage animation, intact 1px dark-UI wires, natural 3D film shading, preserved faint pencil lineart).
 
 ### 3.3 `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
 <p align="center">
