@@ -1,59 +1,63 @@
-# Texelume Pro（4× 旗舰画质超分）设计文档
+## <div align="center"><b><a href="texelume-pro.md">English</a> | <a href="texelume-pro_CN.md">简体中文</a></b></div>
 
-## 1. 产品定位与架构
+# Texelume Pro (`4×` Flagship Quality SR) Design Document
 
-Texelume Pro 面向**「画质优先、无妥协细节还原」**的旗舰场景，专门打穿轻量 Plus 线受限于 2.5–4.8 MB 架构容量的两块硬骨头（暗光复杂微纹理如砖墙/金属/毛发，以及重度压缩老动画的矢量级流畅线稿重绘）：
+## 1. Product Positioning & Architecture
 
-| 子模型 | 架构 | 参数量 / 体积 | 官方底座 | 定位 |
+Texelume Pro is our **maximum-quality `4×` restoration line**, built to break the physical capacity ceiling of lightweight `SRVGG` models on low-light micro-textures, fine twigs, printed documents, severely compressed vintage cartoons, and faint pencil sketches:
+
+| Model | Architecture | Params / Size | Upstream Base | Target Strengths |
 | :--- | :--- | :---: | :--- | :--- |
-| **`Texelume-Pro-Photo`** | `RRDBNet(num_block=23)` | 16.7M / 64 MB | `RealESRGAN_x4plus.pth` | 照片/人像/建筑/暗光相机/文档旗舰（消除官方黑点、保细树枝、强文字、更自然肤质） |
-| **`Texelume-Pro-Anime`** | `RRDBNet(num_block=6)` | 4.5M / 18 MB | `RealESRGAN_x4plus_anime_6B.pth` | 动漫/手绘漫画/老片/3D 动画旗舰（黑猫警长级流畅纯黑线稿 + **不抹丢浅灰铅笔细线**） |
+| **`Texelume-Pro-Photo`** | `RRDBNet(num_block=23)` | 16.7M / 64 MB | `RealESRGAN_x4plus.pth` | Flagship photos, low-light bricks/metal, fine twigs, crisp text, zero black-dot artifacts |
+| **`Texelume-Pro-Anime`** | `RRDBNet(num_block=6)` | 4.5M / 18 MB | `RealESRGAN_x4plus_anime_6B.pth` | Vector-smooth vintage anime contours + **faint low-contrast pencil & dark-UI line preservation** |
 
-两个子模型均配套短步数无 GAN **`S1` 锚点权重**（3k–4k 步），推理端可通过 `--dni` 按输入退化程度自由调节锐度与平滑度。
-
----
-
-## 2. `Texelume-Pro-Photo`（`RRDBNet-23`）训练设计
-
-训练脚本：[run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
-
-- **直接后训练策略**：直接加载官方 100 万步 `RealESRGAN_x4plus.pth` 在 Stage-2 启动微调（避免先跑纯 L1 Stage-1 冲淡官方纹理锐度），在 35,993 张 `photo + camera_pair + face + text` 48K 多域高清数据集上以 `lr=4e-5, bsz=16, hr=256, bf16` 训练 **30,000 步**；
-- **损失组合**：
-  - `0.8 × Charbonnier L1` + `0.35 × morphological_thin_line_loss`（照片域保留，专门保护 1–2px 冬日细树枝与中英文字笔画）+ `0.20 × l_color`（16×16 低频防色偏）；
-  - `1.0 × VGG19 (conv1_2~conv5_4)` + `0.60 × DISTS`（提升真实肌理、消除油画塑料感）+ `0.05 × UNet-SN GAN`（配 TTUR + 自适应节流 + 软标签 `0.95`）+ `0.65 × LDL`（消除官方 `x4plus` 常见的黑色碎点伪影）；
-- **S1 锚点分支**：独立从官方底座跑 4,000 步纯结构保真分支（`Texelume-Pro-Photo-S1.pth`），供验收阶段与官方 `x4plus` 一并做 DNI 最优配比验证。
+Both models export paired GAN-free **`-S1.pth`** anchors (`3k–4k` steps) for continuous `--dni` control at inference.
 
 ---
 
-## 3. `Texelume-Pro-Anime v2`（`RRDBNet-6B`）三层根治设计
+## 2. `Texelume-Pro-Photo` (`RRDBNet-23`) Training Recipe
 
-在 `Plus-Anime` 30 例肉眼复盘中，我们不仅发现了 3×3 `w_thin` 导致的“黑猫双边怪线”，更精准定位了整个动漫超分领域（包括官方 `Anime-6B` 自身！）的通病——**把低对比度浅灰细线（`hero-1077` 浅铅笔草稿、`caminandes-2434` 暗灰节点连线）误判为压缩噪点一刀抹丢**。
+Scripts: [run_bw_posttrain_all3.sh](../../training/pipeline/run_bw_posttrain_all3.sh) / [train_pro.py](../../training/pipeline/train_pro.py)
 
-为此，我们在 [degradations_anime_v2.py](../../training/pipeline/degradations_anime_v2.py)、[losses_pro.py](../../training/pipeline/losses_pro.py) 与 [run_bw_pro_anime_and_miniv2.sh](../../training/pipeline/run_bw_pro_anime_and_miniv2.sh) 中为 `Pro-Anime v2` 构建了**三层闭环根治体系**：
+- **Direct Stage-2 Post-Training**: Warm-started directly from 1M-step `RealESRGAN_x4plus.pth` (avoiding an L1-only warm-up that blurs official texture sharpness), trained 30,000 steps (`lr=4e-5, bsz=16, hr=256, bf16`) on 35,993 `photo + camera_pair + face + text` HQ images.
+- **Loss Formulation**:
+  - `0.8 × Charbonnier L1` + `0.35 × morphological_thin_line_loss` (retained for photo domain to protect 1–2px twigs & text strokes) + `0.20 × l_color` (`16×16` low-frequency color anchor);
+  - `1.0 × VGG19 (conv1_2–conv5_4)` + `0.60 × DISTS` + `0.05 × UNet-SN GAN` (TTUR + adaptive throttle `d>=0.30` + soft real label `0.95`) + `0.65 × LDL` (suppresses official `x4plus` black-dot artifacts).
+- **Stage-1 Anchor**: Independent 4,000-step structure anchor (`Texelume-Pro-Photo-S1.pth`) for DNI calibration during acceptance.
 
-### 第 1 层：退化分布重构（防反射性抹平 + 专攻重压老片）
-- **25% 干净/轻噪下采样**（其中 8% 进入第 2 层增强）：打破“所有弱信号都是噪点”的偏置；
-- **15% 复古/二次转发老动画重压缩分支**：`0.25×–0.45×` 下采 + 重度低码率 JPEG/WebP（`Q14–Q34`）+ `sinc` 振铃 + 二次重存（`Q28–Q78`），精准对标黑猫警长 `0014.jpg` 这类重度块效应老片；
-- **60% 标准 Real-ESRGAN 二阶退化**：保持全强度去模糊、去噪、去压缩能力不缩水。
+---
 
-### 第 2 层：8% 在线同步低对比度浅线增强（解决训练样本稀缺）
-动漫开源库 95% 为白底粗黑线，极少出现“灰底浅铅笔草稿”或“暗灰底细线”。第 2 层在数据加载时对 8% 样本对 **`GT` 与 `LQ` 同步施加线性对比度压缩**：
-- 60% 概率压低饱和度（模拟铅笔线稿/分镜草图）；
-- 将对比度线性压缩至 `c ∈ [0.18, 0.40]`，均值平移至中灰（`0.42–0.62`）或暗灰（`0.14–0.32`）：
+## 3. `Texelume-Pro-Anime v2` (`RRDBNet-6B`) 3-Layer Root-Cause Solution
+
+Visual inspection of our 30-case audit uncovered two structural failure modes across anime SR models (including official `Anime-6B` itself):
+1. `3×3` `w_thin` sharpens JPEG ringing halos next to bold contours into double/jagged lines (`0014.jpg`);
+2. Heavy synthetic noise + absolute-magnitude L1 causes networks to **erase low-contrast faint lines** (such as `hero-1077` pencil sketches and `caminandes-2434` dark-grey UI wires) as "background noise".
+
+We engineered a **3-layer closed-loop fix** in [degradations_anime_v2.py](../../training/pipeline/degradations_anime_v2.py), [losses_pro.py](../../training/pipeline/losses_pro.py), and [run_bw_pro_anime_and_miniv2.sh](../../training/pipeline/run_bw_pro_anime_and_miniv2.sh):
+
+### Layer 1: Balanced 3-Branch Degradation Distribution
+- **25% Clean / Light Downscale** (8% via Layer 2 below) so faint structures are not reflexively erased as noise;
+- **15% Vintage / Reposted Cartoon Heavy Compression**: `0.25×–0.45×` resize + low-bitrate JPEG/WebP (`Q14–Q34`) + `sinc` ringing + secondary re-save (`Q28–Q78`) directly targeting `0014.jpg`;
+- **60% Standard 2nd-Order Real-ESRGAN Degradation**: Preserves full heavy blur/noise/compression restoration strength.
+
+### Layer 2: 8% Synchronized Low-Contrast Sketch / Dark-UI Augmentation
+Because 95% of open-source anime datasets feature bold black ink on bright backgrounds, Layer 2 applies a synchronized contrast compression to **both `GT` and `LQ`** on 8% of samples:
+- Optional desaturation (`60%` probability) mimicking pencil storyboards;
+- Linear contrast compression `c ∈ [0.18, 0.40]` centered on mid-grey (`0.42–0.62`) or dark-grey (`0.14–0.32`):
   $$\text{img}_{\text{lc}} = \text{bg} + c \cdot (\text{img} - \bar{\text{img}})$$
-- 随后施加 4× 下采样与中等 JPEG（`Q65–Q92`），生成源源不断的真实低对比度浅线监督对。
+- Followed by `4×` downscaling and moderate JPEG (`Q65–Q92`), providing abundant true faint-line supervision.
 
-### 第 3 层：关闭 `w_thin=0.0` + 引入「带通归一化弱边缘损失 `weak_edge_preservation_loss`」
-- **彻底关闭动漫域 `w_thin=0.0`**：根除粗黑线旁雕出 1px 双边怪线与分叉毛刺；
-- **新增带通归一化 Sobel 弱边缘损失（`--w-weak-edge 0.25`）**：计算真值与输出的亮度 Sobel 梯度幅值 $g_{\text{gt}} = \|\nabla \text{GT}\|_2$、$g_{\text{out}} = \|\nabla \text{Out}\|_2$，仅在弱边缘带通区间 $0.015 < g_{\text{gt}} < 0.15$ 内计算相对误差：
+### Layer 3: Disable `w_thin=0.0` + Band-Pass Normalized `weak_edge_preservation_loss`
+- **`--w-thin 0.0`**: Completely removes double-line carving along bold contours.
+- **`weak_edge_preservation_loss` (`--w-weak-edge 0.25`)**: Computes Sobel luminance gradient magnitudes $g_{\text{gt}} = \|\nabla \text{GT}\|_2$ and $g_{\text{out}} = \|\nabla \text{Out}\|_2$, applying relative gradient error **strictly inside the weak-edge band** $0.015 < g_{\text{gt}} < 0.15$:
   $$\mathcal{L}_{\text{weak}} = \frac{\sum \mathbf{1}_{0.015 < g_{\text{gt}} < 0.15} \cdot \min\!\left(2.0,\; \frac{|g_{\text{out}} - g_{\text{gt}}| + 0.5(|\nabla_x| + |\nabla_y|)}{g_{\text{gt}} + 0.02}\right)}{\max\!\left(1,\; \sum \mathbf{1}_{0.015 < g_{\text{gt}} < 0.15}\right)}$$
-- **零副作用数学不变量（已通过单测验证）**：
-  - 纯平带噪背景（$g_{\text{gt}} \le 0.015$）：损失与梯度**严格为 `0.0000`**（绝不放大背景噪点）；
-  - 高对比粗黑线（$g_{\text{gt}} \ge 0.15$，如黑猫轮廓）：损失与梯度**严格为 `0.0000`**（绝不雕双边怪线）；
-  - 浅灰细线（$\Delta \approx 18/255$）被抹平时惩罚飙升至 **`1.17`**（与粗黑线平起平坐），如实还原时为 **`0.000000`**。
+- **Unit-Tested Zero-Side-Effect Invariants**:
+  - Flat noisy background ($g_{\text{gt}} \le 0.015$): loss & grad **strictly `0.0000`** (never amplifies background noise);
+  - High-contrast bold contour ($g_{\text{gt}} \ge 0.15$, e.g., Black Cat): loss & grad **strictly `0.0000`** (never carves double lines);
+  - Erased faint grey line ($\Delta \approx 18/255$): penalty surges to **`1.17`**; accurately preserved line: **`0.000000`**.
 
 ---
 
-## 4. 验收门禁标准
-- **`Pro-Photo`**：对比官方 `RealESRGAN_x4plus` 与 `Plus-Photo`，覆盖 5 大退化分桶 + 暗光单反（含 `Nikon_015` 砖拱）+ 细树枝 + 人像 + 中英文文档，要求零退化、消除黑点伪影且肉眼清晰度达标；
-- **`Pro-Anime`**：对比官方 `RealESRGAN_x4plus_anime_6B` 与 `Plus-Anime`，覆盖 4 桶 `r3_animation` + 15 例 1:1 肉眼盲测，重点核验 **黑猫警长 `0014.jpg` 线条极致流畅无怪线**、**`hero-1077` 浅铅笔线不丢失**、**`caminandes-2434` 暗灰细线不丢失**。
+## 4. Promotion Acceptance Gates
+- **`Pro-Photo`**: Must beat/match official `RealESRGAN_x4plus` across 5 degradation buckets + `Nikon_015` dark bricks, `00003` twigs, `100039` fur, portraits, and ZH/EN documents with zero black-dot artifacts.
+- **`Pro-Anime`**: Must beat/match official `RealESRGAN_x4plus_anime_6B` across 4 `r3_animation` buckets + 15 visual cases, explicitly verifying **silky smooth `0014.jpg` contours (zero double lines)** and **preserved faint lines on `hero-1077` & `caminandes-2434`**.

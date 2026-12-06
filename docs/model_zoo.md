@@ -1,3 +1,5 @@
+## <div align="center"><b><a href="model_zoo.md">English</a> | <a href="model_zoo_CN.md">简体中文</a></b></div>
+
 # 🏰 Texelume Model Zoo
 
 This page lists all official Texelume models across the three product lines (**Mini `1×`**, **Plus `4×`**, and **Pro `4×`**), including their exact training origin (**from-scratch** vs **post-trained from upstream checkpoints**), latency, CLI usage, and verification status.
