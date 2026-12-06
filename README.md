@@ -67,8 +67,8 @@ Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise re
 All models are measured under identical hardware (**Apple M1 MPS**) and identical held-out multi-degradation test sets (`r3_regular + Canon/Nikon DSLR`, `r3_animation`, and `1×` JPEG/ISO/Clean suites). Full tables in [**docs/evaluation.md**](docs/evaluation.md).
 
 ### 1. Speed–Quality Pareto Frontier (`4×` Photo & `4×` Anime, `256→1024`)
-- **`Texelume Plus-Photo`** (`121 ms`, `4.7 MB`, `LPIPS 0.195`): **-22.0% LPIPS** over `realesr-general-x4v3` at the same latency, **4.8× faster & -43.2% LPIPS** over `Waifu2x UpConv7-Photo`, and matches `Waifu2x Swin-UNet-Photo` (`1837 ms`, `0.194`) at **15.2× faster speed**.
-- **`Texelume Plus-Anime`** (`65 ms`, `2.4 MB`, `LPIPS 0.163`): **-24.7% LPIPS** over `realesr-animevideov3`, outperforms `RealESRGAN_x4plus_anime_6B` (`558 ms`, `0.164`) at **8.6× faster speed**, and beats `Waifu2x UpConv7-Art` (`575 ms`, `0.168`) and `Waifu2x CUnet-Art` (`1217 ms`, `0.193`) at **8.8×–18.6× faster speed**.
+- **`Texelume Plus-Photo`** (`114 ms`, `4.7 MB`, `LPIPS 0.232`): **-14.2% LPIPS & +0.74 dB PSNR** over `realesr-general-x4v3` at the same latency, **5.0× faster & -36.4% LPIPS** over `Waifu2x UpConv7-Photo`, and closely tracks `Waifu2x Swin-UNet-Photo` (`1772 ms`, `0.226`) at **15.6× faster speed** (while beating both `Swin-UNet-Photo` and `RealESRGAN_x4plus` on real Canon/Nikon DSLR pairs!).
+- **`Texelume Plus-Anime`** (`63 ms`, `2.4 MB`, `LPIPS 0.195`): **-20.9% LPIPS** over `realesr-animevideov3` at identical speed, and **outperforms the entire Waifu2x anime family on both speed and perceptual quality** — beating `Waifu2x Swin-UNet-Art` (`1760 ms`, `0.242`, **27.9× faster & -19.5% LPIPS**), `Waifu2x UpConv7-Art` (`576 ms`, `0.266`, **9.1× faster**), and `Waifu2x CUnet-Art` (`1160 ms`, `0.268`, **18.4× faster**).
 
 <p align="center">
   <img src="assets/perf_pareto_4x.png" alt="Texelume 4x Speed-Quality Pareto Curves vs Waifu2x and Real-ESRGAN" width="100%">

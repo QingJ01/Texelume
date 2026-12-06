@@ -56,33 +56,33 @@ Evaluated across 4 independent anime degradation buckets (`r3_animation`, 48 pai
 
 ## 3. Cross-Family Peer Benchmarks (vs Waifu2x & Real-ESRGAN)
 
-Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `512×512` for `1×`) and identical stratified held-out test sets (`photo=24` across `r3_regular + Canon/Nikon DSLR`; `anime=24` across `r3_animation` 4 degradations; `1x=16` across `JPEG Q28`, `SensorNoise σ=22+Blur+Q72`, and `Clean No-Harm`).
+Measured on the exact same **Apple M1 MPS** machine (`256→1024` for `4×`; `512×512` for `1×`) and identical **strictly stratified** held-out test sets (`photo=28`: 5 `clean` + 5 `compression` + 5 `blur` + 5 `noise` + 8 Canon/Nikon DSLR `real_camera`; `anime=24`: 6 `clean` + 6 `compression` + 6 `blur` + 6 `noise`; `1x=16`: `JPEG Q28`, `SensorNoise σ=22+Blur+Q72`, and `Clean No-Harm`).
 
 <p align="center">
   <img src="../assets/perf_pareto_4x.png" alt="4x Speed-Quality Pareto Curves" width="100%">
 </p>
 
-### 3.1 `4×` Real-World Photography
+### 3.1 `4×` Real-World Photography (5 Balanced Buckets)
 | Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`Texelume Plus-Photo`** | **Texelume** | **4.65 MB** | **`121.2 ms`** | 23.46 dB | 0.6881 | **`0.1948`** |
-| `realesr-general-wdn-x4v3` | Real-ESRGAN | 4.66 MB | `111.5 ms` | 23.23 dB | 0.6701 | `0.2074` |
-| `realesr-general-x4v3` | Real-ESRGAN | 4.66 MB | `118.6 ms` | 22.59 dB | 0.6796 | `0.2499` |
-| `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `579.6 ms` | 24.27 dB | 0.6917 | `0.3428` |
-| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,836.8 ms` | **24.38 dB** | **0.7103** | `0.1936` |
-| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,871.4 ms` | 22.73 dB | 0.6613 | **`0.1818`** |
-| `Bicubic 4×` | Baseline | — | `10.4 ms` | 23.63 dB | 0.6578 | `0.4277` |
+| **`Texelume Plus-Photo`** | **Texelume** | **4.65 MB** | **`113.6 ms`** | 22.01 dB | 0.6683 | **`0.2323`** |
+| `realesr-general-wdn-x4v3` | Real-ESRGAN | 4.66 MB | `112.1 ms` | 21.73 dB | 0.6418 | `0.2508` |
+| `realesr-general-x4v3` | Real-ESRGAN | 4.66 MB | `110.4 ms` | 21.27 dB | 0.6670 | `0.2707` |
+| `Waifu2x UpConv7-Photo` (`2×→4×`) | Waifu2x | 4.22 MB | `566.8 ms` | **23.00 dB** | 0.6794 | `0.3651` |
+| `Waifu2x Swin-UNet-Photo` (`4×`) | Waifu2x | 16.41 MB | `1,772.2 ms` | 22.71 dB | **0.6812** | `0.2258` |
+| `RealESRGAN_x4plus` (`RRDB-23`) | Real-ESRGAN | 63.94 MB | `1,631.7 ms` | 21.33 dB | 0.6445 | **`0.2087`** |
+| `Bicubic 4×` | Baseline | — | `6.3 ms` | 22.48 dB | 0.6498 | `0.4554` |
 
-### 3.2 `4×` Anime & 3D Animation
+### 3.2 `4×` Anime & 3D Animation (4 Balanced Degradation Buckets)
 | Model | Family | Size | M1 MPS (`256→1024`) | PSNR↑ | SSIM↑ | **LPIPS↓** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`Texelume Plus-Anime`** | **Texelume** | **2.39 MB** | **`65.3 ms`** | 27.80 dB | 0.8375 | **`0.1626`** |
-| `realesr-animevideov3` | Real-ESRGAN | 2.39 MB | `70.0 ms` | 27.29 dB | 0.8244 | `0.2159` |
-| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `558.4 ms` | 25.01 dB | 0.7940 | `0.1640` |
-| `Waifu2x UpConv7-Art` (`2×→4×`) | Waifu2x | 4.22 MB | `574.7 ms` | 28.86 dB | 0.8532 | `0.1681` |
-| `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,217.1 ms` | 28.77 dB | 0.8485 | `0.1934` |
-| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `2,113.4 ms` | **29.99 dB** | **0.8883** | **`0.1094`** |
-| `Bicubic 4×` | Baseline | — | `8.7 ms` | 27.59 dB | 0.8046 | `0.3202` |
+| **`Texelume Plus-Anime`** | **Texelume** | **2.39 MB** | **`63.0 ms`** | 25.09 dB | 0.7913 | **`0.1950`** |
+| `realesr-animevideov3` | Real-ESRGAN | 2.39 MB | `63.8 ms` | 24.94 dB | 0.7812 | `0.2465` |
+| `RealESRGAN_x4plus_anime_6B` | Real-ESRGAN | 17.11 MB | `535.9 ms` | 22.58 dB | 0.7598 | **`0.1693`** |
+| `Waifu2x UpConv7-Art` (`2×→4×`) | Waifu2x | 4.22 MB | `576.0 ms` | 25.61 dB | 0.7787 | `0.2663` |
+| `Waifu2x CUnet-Art` (`2×→4×`) | Waifu2x | 9.80 MB | `1,160.2 ms` | 25.64 dB | 0.7824 | `0.2679` |
+| `Waifu2x Swin-UNet-Art` (`4×`) | Waifu2x | 16.41 MB | `1,760.2 ms` | **26.15 dB** | **0.7978** | `0.2421` |
+| `Bicubic 4×` | Baseline | — | `6.3 ms` | 24.84 dB | 0.7316 | `0.4226` |
 
 ### 3.3 `1×` Native Restoration (vs Waifu2x `1×` Denoise) & Continuous `--dni` Curves
 <p align="center">

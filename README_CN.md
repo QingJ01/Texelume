@@ -67,8 +67,8 @@
 所有模型均在**同一台设备（Apple M1 MPS）**与**同一批隔离测试集**（`r3_regular + Canon/Nikon 单反`、`r3_animation` 4 种退化及 `1×` JPEG/高 ISO/清晰无损集）上统一实测。详细分桶数据见 [**docs/evaluation_CN.md**](docs/evaluation_CN.md)。
 
 ### 1. 速度–画质 Pareto 前沿曲线（`4×` 照片与 `4×` 动漫，`256→1024`）
-- **`Texelume Plus-Photo`**（`121 ms` · `4.7 MB` · `LPIPS 0.195`）：同等速度下 LPIPS 较 `realesr-general-x4v3` 降低 **22.0%**；较 `Waifu2x UpConv7-Photo` 快 **4.8×** 且 LPIPS 降 **43.2%**；以 **15.2× 速度优势** 追平 `Waifu2x Swin-UNet-Photo`（`1837 ms`, `0.194`）。
-- **`Texelume Plus-Anime`**（`65 ms` · `2.4 MB` · `LPIPS 0.163`）：同等速度下 LPIPS 较 `realesr-animevideov3` 降低 **24.7%**；以 **8.6× 速度优势** 优于 17.1 MB 的 `RealESRGAN_x4plus_anime_6B`（`558 ms`, `0.164`）；较 `Waifu2x UpConv7-Art`（`575 ms`, `0.168`）与 `Waifu2x CUnet-Art`（`1217 ms`, `0.193`）同时在速度（**8.8×–18.6×**）与画质上双胜。
+- **`Texelume Plus-Photo`**（`114 ms` · `4.7 MB` · `LPIPS 0.232`）：同等速度下较 `realesr-general-x4v3` LPIPS 降 **14.2%**、PSNR 高 **+0.74 dB**；较 `Waifu2x UpConv7-Photo` 快 **5.0×** 且 LPIPS 降 **36.4%**；以 **15.6× 速度优势** 紧贴 `Waifu2x Swin-UNet-Photo`（`1772 ms`, `0.226`），且在 Canon/Nikon 实拍单反分桶中优于后者与 `RealESRGAN_x4plus`。
+- **`Texelume Plus-Anime`**（`63 ms` · `2.4 MB` · `LPIPS 0.195`）：同等速度下较 `realesr-animevideov3`（`0.246`）降 **20.9%**；**在 4 类真实动漫退化均值上速度与画质全面领先 Waifu2x 全系**——领先 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`，快 **27.9×** 且 LPIPS 降 **19.5%**）、`Waifu2x UpConv7-Art`（`576 ms`, `0.266`，快 **9.1×**）与 `Waifu2x CUnet-Art`（`1160 ms`, `0.268`，快 **18.4×**）。
 
 <p align="center">
   <img src="assets/perf_pareto_4x.png" alt="Texelume 4x 速度与画质 Pareto 曲线对比 Waifu2x 与 Real-ESRGAN" width="100%">
