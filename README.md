@@ -8,7 +8,7 @@
 
 <div align="center">
 
-👀 [**Showcase**](#-visual-showcase) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🚩 [**Updates**](#-updates) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Quick Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Design Docs**](docs/designs/README.md)
+👀 [**Showcase**](#-visual-showcase) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Designs**](docs/designs/README.md) **|** 🗺️ [**Roadmap**](docs/roadmap.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
@@ -188,6 +188,7 @@ See [`training/pipeline/README.md`](training/pipeline/README.md) for the complet
 - [Texelume Mini (`1×`) Design](docs/designs/texelume-mini.md) — `NAFNetMini`, WebP-RD budget solver, 10-scenario stress audit, and Mini v2 70/30 fine-tuning.
 - [Texelume Plus (`4×`) Design](docs/designs/texelume-plus.md) — `SRVGG32/16` direct post-training, linear mode connectivity blends, and 30-case audit findings.
 - [Texelume Pro (`4×`) Design](docs/designs/texelume-pro.md) — `RRDBNet-23/6B` flagship recipes and the 3-layer `Pro-Anime v2` solution (`weak_edge_preservation_loss` + online low-contrast sketch augmentation).
+- [🗺️ Roadmap (`Texelume-Video` & v1.0→v2.0)](docs/roadmap.md) — Upstream `AnimeSR` & `RealBasicVSR` checkpoint diagnosis, dual-line temporal post-training plan, and curated video dataset pipeline.
 - [Model Zoo](docs/model_zoo.md) · [Weights & Licenses](docs/models.md) · [Benchmarks](docs/evaluation.md)
 
 ---

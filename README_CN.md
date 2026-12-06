@@ -8,7 +8,7 @@
 
 <div align="center">
 
-👀 [**效果展示**](#-效果展示) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🚩 [**更新动态**](#-更新动态) **|** 🏰 [**模型库 Model Zoo**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**模型设计文档**](docs/designs/README_CN.md)
+👀 [**效果展示**](#-效果展示) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🏰 [**模型库**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**设计文档**](docs/designs/README_CN.md) **|** 🗺️ [**路线图**](docs/roadmap_CN.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
@@ -188,6 +188,7 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
 - [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini`、WebP-RD 体积求解器、10 场景极限排查与 Mini v2 零退化微调。
 - [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 直接后训练、线性模式连通融合与 30 例肉眼盲测复盘。
 - [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方与 `Pro-Anime v2` 三层轮廓平滑与弱边缘保护根治方案。
+- [🗺️ 路线图 Roadmap（`Texelume-Video` 与 v1.0→v2.0）](docs/roadmap_CN.md) — `AnimeSR` / `RealBasicVSR` 原权重痛点诊断、双线时序后训练方案与视频数据集构建管线。
 - [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation_CN.md)
 
 ---
