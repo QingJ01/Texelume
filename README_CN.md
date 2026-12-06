@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/texelume_logo.png" alt="Texelume Logo" height="96">
+</p>
+
 <h1 align="center">Texelume</h1>
 
 ## <div align="center"><b><a href="README.md">English</a> | <a href="README_CN.md">简体中文</a></b></div>
