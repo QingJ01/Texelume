@@ -59,7 +59,7 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 所有模型均在同一台 **Apple M1 MPS** 设备（`4×` 测 `256→1024`，`1×` 测 `512×512`）与同一批**严格分层均衡隔离测试集**（`photo=28`：5 `clean` + 5 `compression` + 5 `blur` + 5 `noise` + 8 Canon/Nikon 单反；`anime=24`：6 `clean` + 6 `compression` + 6 `blur` + 6 `noise`；`1×=16`：`JPEG Q28`、`传感器噪声 σ=22+模糊+Q72` 及 `清晰原图无损`）上统一实测。
 
 <p align="center">
-  <img src="../assets/perf_pareto_4x.png" alt="4x 速度与画质 Pareto 曲线对比" width="100%">
+  <img src="../assets/perf_pareto_4x_CN.png" alt="4x 速度与画质 Pareto 曲线对比" width="100%">
 </p>
 
 ### 3.1 `4×` 真实照片超分对比（5 桶均衡）
@@ -86,7 +86,7 @@ Apple M1 MPS `512×512` 推理耗时 **`327.3 ms`**（比早期 1× 权重 `477.
 
 ### 3.3 `1×` 原尺寸修复（对比 Waifu2x `1×` 去噪）与连续 `--dni` 曲线
 <p align="center">
-  <img src="../assets/perf_mini_and_dni.png" alt="1x 原尺寸修复对比 Waifu2x 1x 与连续 DNI 曲线" width="100%">
+  <img src="../assets/perf_mini_and_dni_CN.png" alt="1x 原尺寸修复对比 Waifu2x 1x 与连续 DNI 曲线" width="100%">
 </p>
 
 | 模型 | 所属家族 | M1 MPS (`512²`) | 退化均值 LPIPS↓ | 退化均值 PSNR↑ | **清晰原图无损 PSNR↑** |

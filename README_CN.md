@@ -71,7 +71,7 @@
 - **`Texelume Plus-Anime`**（`63 ms` · `2.4 MB` · `LPIPS 0.195`）：同等速度下较 `realesr-animevideov3`（`0.246`）降 **20.9%**；**在 4 类真实动漫退化均值上速度与画质全面领先 Waifu2x 全系**——领先 `Waifu2x Swin-UNet-Art`（`1760 ms`, `0.242`，快 **27.9×** 且 LPIPS 降 **19.5%**）、`Waifu2x UpConv7-Art`（`576 ms`, `0.266`，快 **9.1×**）与 `Waifu2x CUnet-Art`（`1160 ms`, `0.268`，快 **18.4×**）。
 
 <p align="center">
-  <img src="assets/perf_pareto_4x.png" alt="Texelume 4x 速度与画质 Pareto 曲线对比 Waifu2x 与 Real-ESRGAN" width="100%">
+  <img src="assets/perf_pareto_4x_CN.png" alt="Texelume 4x 速度与画质 Pareto 曲线对比 Waifu2x 与 Real-ESRGAN" width="100%">
 </p>
 
 ### 2. `1×` 原尺寸修复（对比 Waifu2x `1×` 去噪）与连续 `--dni` 失真–感知曲线
@@ -79,7 +79,7 @@
 - **连续 `--dni 0.0→1.0` 曲线**：零额外算力即可沿失真–感知前沿连续调节保真度（PSNR）与锐利度（LPIPS）。
 
 <p align="center">
-  <img src="assets/perf_mini_and_dni.png" alt="Texelume Mini 1x 对比 Waifu2x 1x 及连续 DNI 曲线" width="100%">
+  <img src="assets/perf_mini_and_dni_CN.png" alt="Texelume Mini 1x 对比 Waifu2x 1x 及连续 DNI 曲线" width="100%">
 </p>
 
 ---
