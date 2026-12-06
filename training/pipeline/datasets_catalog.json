@@ -1,0 +1,109 @@
+{
+  "version": "texelume-200x-v3-parquet",
+  "baseline_images": 225,
+  "target_total_images": 50000,
+  "expansion_factor": "222x",
+  "quality_gates": {
+    "min_side_px": 512,
+    "max_jpeg_blockiness": 1.38,
+    "min_laplacian_std": 5.5,
+    "min_luma_std": 10.0,
+    "leakage_firewall": "Exclude any image whose SHA-256 or 64-bit dHash matches local R1/R2/R3/Round2 val or test sets."
+  },
+  "sources": [
+    {
+      "id": "lsdir_hf",
+      "domain": "photo",
+      "provider": "huggingface",
+      "repo": "danjacobellis/LSDIR",
+      "split": "train",
+      "target_count": 28000,
+      "sampling_weight": 0.42,
+      "notes": "85,200 clean HQ 1K-2K restoration photos in fast Parquet shards (architecture, foliage, twigs, fur, fire, metal, night, indoor/outdoor)."
+    },
+    {
+      "id": "drealsr_realsr",
+      "domain": "camera_pair",
+      "provider": "huggingface",
+      "repo": "asksnskksnfapjgwanga/DrealSR",
+      "split": "train",
+      "target_count": 2500,
+      "sampling_weight": 0.10,
+      "notes": "Real optical DSLR camera captures (Sony/Canon/Nikon/Olympus/Panasonic) for genuine lens PSF & sensor noise."
+    },
+    {
+      "id": "sidd_smartphone_gt",
+      "domain": "camera_pair",
+      "provider": "huggingface",
+      "repo": "MhdMohammadi/SIDD-CC",
+      "data_files": "SRGB/**/*GT*.png",
+      "fallback_data_files": "SRGB/**/*.png",
+      "split": "train",
+      "target_count": 2000,
+      "sampling_weight": 0.06,
+      "notes": "Real smartphone camera SRGB ground-truth captures (SIDD-CC) strengthening Texelume Mini 1x phone-noise restoration."
+    },
+    {
+      "id": "ffhq_face",
+      "domain": "face",
+      "provider": "huggingface",
+      "repo": "bitmind/ffhq-256",
+      "fallback_repos": ["merkol/ffhq-256", "nielsr/CelebA-faces"],
+      "split": "train",
+      "target_count": 6000,
+      "sampling_weight": 0.12,
+      "notes": "Aligned FFHQ human portraits in 16 fast Parquet shards covering diverse ages, skin textures, hair, glasses, and lighting."
+    },
+    {
+      "id": "ocr_quality_300dpi",
+      "domain": "text",
+      "provider": "huggingface",
+      "repo": "Aslan-mingye/OCR-Quality",
+      "data_files": "OCR-Quality.parquet",
+      "split": "train",
+      "target_count": 2500,
+      "sampling_weight": 0.07,
+      "notes": "High-resolution multilingual OCR document pages in Parquet format."
+    },
+    {
+      "id": "ocr_cord_v2",
+      "domain": "text",
+      "provider": "huggingface",
+      "repo": "naver-clova-ix/cord-v2",
+      "split": "train",
+      "target_count": 1000,
+      "sampling_weight": 0.03,
+      "notes": "Crisp receipts and dense small printed text in 6 Parquet shards."
+    },
+    {
+      "id": "ocr_invoices",
+      "domain": "text",
+      "provider": "huggingface",
+      "repo": "katanaml-org/invoices-donut-data-v1",
+      "split": "train",
+      "target_count": 500,
+      "sampling_weight": 0.02,
+      "notes": "Crisp tabular invoice typography pages in 3 Parquet shards."
+    },
+    {
+      "id": "anime_genshin_hq",
+      "domain": "anime",
+      "provider": "huggingface",
+      "repo": "svjack/Genshin-Impact-Portrait-with-Tags",
+      "split": "train",
+      "target_count": 6300,
+      "sampling_weight": 0.14,
+      "notes": "High-resolution crisp 2D anime illustrations in 70 lightweight Parquet shards (low-RAM streaming safe)."
+    },
+    {
+      "id": "anime_naruto_cel",
+      "domain": "anime",
+      "provider": "huggingface",
+      "repo": "lambdalabs/naruto-blip-captions",
+      "split": "train",
+      "target_count": 1200,
+      "sampling_weight": 0.04,
+      "notes": "Classic hand-drawn 2D cel animation frames directly matching Black Cat & Hero line-art styles."
+    }
+  ]
+}

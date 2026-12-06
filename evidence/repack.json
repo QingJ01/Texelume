@@ -1,0 +1,71 @@
+{
+  "photo_sha256": "bf34dde7023264335ca2bf7efdfa5f472aff6c949dfcc7ac200961e0190de359",
+  "adapters": [
+    {
+      "weight": "weights/Texelume-Denoise.pth",
+      "original_checkpoint_sha256": "85032a841e9d9da49fba6226820c297a8d6c136890d98c5578ffe649a8188fbb",
+      "released_sha256": "b268dd16f25f91f695e1fa7d8631bf69c951216bae76061fa451f29e999c6643",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "weights/Texelume-Face.pth",
+      "original_checkpoint_sha256": "c8f407cce572e89d6a0e94d2bd65ec0b1b4faec63d121b6a69b7c33e020a76ac",
+      "released_sha256": "2e294daa04c008be87ea274011aefe86c8486bfabd2771b6d198c5d3be686682",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "weights/Texelume-Text-mid.pth",
+      "original_checkpoint_sha256": "d7c5313a217f08852e0b925513db2aa36994f2349b293f667a6679ab3d96748f",
+      "released_sha256": "cb8c027808fa180a9c05b8072f5e0afb180450cd5763721340a2be03fac3484e",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "weights/Texelume-Text-Fixed.pth",
+      "original_checkpoint_sha256": "b3ef9c67bab4de791a5111b97d722f27d463e37f2a0e209bda735be2ca295e36",
+      "released_sha256": "fc135c1854f60a25be2dec6c09e10bef1827d3a54392ef1a98889330e5c7c3c0",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-Previous-Text.pth",
+      "original_checkpoint_sha256": "74651214a91ee303739a3bca7a9757be03bfe5a77395a4c2c5b3e9ab40ccfd28",
+      "released_sha256": "8a9dea75c41845cefaadede920b1a6ac7fb7b005c899f7dee2ee2c05856f825d",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-120.pth",
+      "original_checkpoint_sha256": "1c437dee3731b422d731e2b14d0f12b148e99ee06b21a811b22a609a6b8db4aa",
+      "released_sha256": "05718f8d50d65fc217b92369edd90635afb95386b9d3141a0f69ffcd65a83d16",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-240.pth",
+      "original_checkpoint_sha256": "ac2a24a7b9ae1184c38393b310845625ec39a45a9642c19f1235fdcc256dcc3c",
+      "released_sha256": "4ff35eb45768e38d3420262bbc7f1d7c47e01a1677f5a5bd988cc5fdfa6f870e",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-360.pth",
+      "original_checkpoint_sha256": "28a395338c6c88493e3a5cd1d4fbb0400735858cb0d80bde1973addb41f81b82",
+      "released_sha256": "a05636ff6b93b9e2deaa7e022c1e953ea20ff3a80349c374d332e567dd903ce3",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-guard140.pth",
+      "original_checkpoint_sha256": "a5d07890c2bebaf3f9638885f44148d3fe8fc3664de3b941ae4560dd97706d70",
+      "released_sha256": "eba3d3416a8bab6d5571beb76a8673adf735bd66a733a04e09080dac76ad3c72",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-guard240.pth",
+      "original_checkpoint_sha256": "b3ef9c67bab4de791a5111b97d722f27d463e37f2a0e209bda735be2ca295e36",
+      "released_sha256": "2f0f6e68c327e7cb677ca0c7b819156ecfb0ac7415bf63e22338b90ae2bc3c19",
+      "full_network_tensors_equal": true
+    },
+    {
+      "weight": "training/checkpoints/Texelume-text-guard60.pth",
+      "original_checkpoint_sha256": "12d12b111dc70530a0736e20ff7a44c37db33d9c4a7975d8e0470ccaaec696e4",
+      "released_sha256": "67f7f57a274c0053010d0c71e4bbbaf3388b8961a262a951cdc6bdc684dd0a0e",
+      "full_network_tensors_equal": true
+    }
+  ]
+}

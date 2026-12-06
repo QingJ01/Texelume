@@ -1,0 +1,186 @@
+{
+ "new-zh": {
+  "n": 48,
+  "actions": {
+   "photo": 48
+  },
+  "scores": {
+   "input": {
+    "exact": 36,
+    "edits": 23
+   },
+   "photo": {
+    "exact": 34,
+    "edits": 28
+   },
+   "previous": {
+    "exact": 36,
+    "edits": 25
+   },
+   "fixed": {
+    "exact": 34,
+    "edits": 29
+   },
+   "delivered": {
+    "exact": 34,
+    "edits": 28
+   }
+  },
+  "fixed_errors": 0,
+  "new_errors": 0
+ },
+ "new-en": {
+  "n": 48,
+  "actions": {
+   "mid": 48
+  },
+  "scores": {
+   "input": {
+    "exact": 35,
+    "edits": 22
+   },
+   "photo": {
+    "exact": 39,
+    "edits": 16
+   },
+   "previous": {
+    "exact": 36,
+    "edits": 18
+   },
+   "fixed": {
+    "exact": 37,
+    "edits": 19
+   },
+   "delivered": {
+    "exact": 37,
+    "edits": 18
+   }
+  },
+  "fixed_errors": 0,
+  "new_errors": 2
+ },
+ "new-all": {
+  "n": 96,
+  "actions": {
+   "photo": 48,
+   "mid": 48
+  },
+  "scores": {
+   "input": {
+    "exact": 71,
+    "edits": 45
+   },
+   "photo": {
+    "exact": 73,
+    "edits": 44
+   },
+   "previous": {
+    "exact": 72,
+    "edits": 43
+   },
+   "fixed": {
+    "exact": 71,
+    "edits": 48
+   },
+   "delivered": {
+    "exact": 71,
+    "edits": 46
+   }
+  },
+  "fixed_errors": 0,
+  "new_errors": 2
+ },
+ "old-zh": {
+  "n": 114,
+  "actions": {
+   "photo": 113,
+   "mid": 1
+  },
+  "scores": {
+   "input": {
+    "exact": 87,
+    "edits": 50
+   },
+   "photo": {
+    "exact": 92,
+    "edits": 49
+   },
+   "previous": {
+    "exact": 92,
+    "edits": 37
+   },
+   "fixed": {
+    "exact": 94,
+    "edits": 47
+   },
+   "delivered": {
+    "exact": 92,
+    "edits": 49
+   }
+  },
+  "fixed_errors": 0,
+  "new_errors": 0
+ },
+ "old-en": {
+  "n": 90,
+  "actions": {
+   "mid": 89,
+   "photo": 1
+  },
+  "scores": {
+   "input": {
+    "exact": 56,
+    "edits": 123
+   },
+   "photo": {
+    "exact": 66,
+    "edits": 87
+   },
+   "previous": {
+    "exact": 67,
+    "edits": 82
+   },
+   "fixed": {
+    "exact": 65,
+    "edits": 93
+   },
+   "delivered": {
+    "exact": 66,
+    "edits": 94
+   }
+  },
+  "fixed_errors": 3,
+  "new_errors": 3
+ },
+ "old-all": {
+  "n": 204,
+  "actions": {
+   "photo": 114,
+   "mid": 90
+  },
+  "scores": {
+   "input": {
+    "exact": 143,
+    "edits": 173
+   },
+   "photo": {
+    "exact": 158,
+    "edits": 136
+   },
+   "previous": {
+    "exact": 159,
+    "edits": 119
+   },
+   "fixed": {
+    "exact": 159,
+    "edits": 140
+   },
+   "delivered": {
+    "exact": 158,
+    "edits": 143
+   }
+  },
+  "fixed_errors": 3,
+  "new_errors": 3
+ }
+}

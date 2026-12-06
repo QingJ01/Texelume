@@ -1,0 +1,126 @@
+{
+ "results": [
+  {
+   "mode": "auto1x",
+   "action": "copy",
+   "exact": true,
+   "source": "regular-249021-00.jpg"
+  },
+  {
+   "mode": "auto1x",
+   "action": "denoise50",
+   "exact": true,
+   "source": "regular-249021-01.jpg"
+  },
+  {
+   "mode": "auto1x",
+   "action": "photo50",
+   "exact": true,
+   "source": "regular-249021-02.webp"
+  },
+  {
+   "mode": "auto1x",
+   "action": "photo25",
+   "exact": true,
+   "source": "regular-281017-05.webp"
+  },
+  {
+   "mode": "auto1x",
+   "action": "denoise25",
+   "exact": true,
+   "source": "regular-134049-01.jpg"
+  },
+  {
+   "mode": "text-experimental",
+   "action": "photo",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "text",
+   "action": "photo",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "text-fixed",
+   "action": "guard240",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "text-experimental",
+   "action": "mid",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "text",
+   "action": "photo",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "text-fixed",
+   "action": "guard240",
+   "exact": true,
+   "source": "input.jpg"
+  },
+  {
+   "mode": "photo",
+   "action": "photo",
+   "exact": true,
+   "source": "faces-31015.jpg"
+  },
+  {
+   "mode": "native",
+   "action": "native",
+   "exact": true,
+   "source": "faces-31015.jpg"
+  },
+  {
+   "mode": "face",
+   "action": "face",
+   "exact": true,
+   "source": "faces-31015.jpg"
+  },
+  {
+   "mode": "auto1x",
+   "transparent_passthrough": true
+  },
+  {
+   "mode": "text",
+   "transparent_passthrough": true
+  },
+  {
+   "mode": "text-experimental",
+   "transparent_passthrough": true
+  },
+  {
+   "mode": "general4x",
+   "upstream_deferred": true
+  },
+  {
+   "mode": "weak4x",
+   "upstream_deferred": true
+  },
+  {
+   "mode": "anime4x",
+   "upstream_deferred": true
+  },
+  {
+   "mode": "original1x",
+   "upstream_deferred": true
+  }
+ ],
+ "weights": {
+  "Texelume-Text-Policy.json": "270f8b7afc2ed456df6b1c280dceac4fc7a8186841d983d66da062554e8f8565",
+  "Texelume-Selector.json": "6a26e8d5ad4d9b4c5354dde30646c1ea388a455dd0db567491a536f3d44580a2",
+  "Texelume-Text-Fixed.pth": "fc135c1854f60a25be2dec6c09e10bef1827d3a54392ef1a98889330e5c7c3c0",
+  "Texelume-Text-mid.pth": "cb8c027808fa180a9c05b8072f5e0afb180450cd5763721340a2be03fac3484e",
+  "Texelume.pth": "bf34dde7023264335ca2bf7efdfa5f472aff6c949dfcc7ac200961e0190de359",
+  "Texelume-Face.pth": "2e294daa04c008be87ea274011aefe86c8486bfabd2771b6d198c5d3be686682",
+  "Texelume-Denoise.pth": "b268dd16f25f91f695e1fa7d8631bf69c951216bae76061fa451f29e999c6643"
+ },
+ "device": "mps"
+}

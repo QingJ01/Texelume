@@ -1,0 +1,16 @@
+{
+ "unique_train": 528,
+ "unique_val": 130,
+ "unique_text_test": 96,
+ "new_text_vs_train_overlap": 0,
+ "new_text_vs_val_overlap": 0,
+ "new_text_vs_legacy_overlap": 0,
+ "val_train_hash_overlap": 0,
+ "new_faces": 48,
+ "ffhq_row_overlap": 0,
+ "new_films": [
+  "agent-327",
+  "dailydweebs"
+ ],
+ "new_regular": 24
+}
