@@ -93,11 +93,11 @@
 % Abstract
 % ==============================================================================
 \begin{abstract}
-Although blind super-resolution frameworks such as Real-ESRGAN and Waifu2x have enabled practical restoration from synthetic degradations, deploying them across diverse everyday photography, documents, anime, and resource-constrained consumer devices exposes four persistent gaps: (i) the absence of a native $1\times$ restoration model that cleans high-ISO noise, JPEG/WebP artifacts, and gradient banding without harming already-clean inputs or inflating file size; (ii) texture hallucination, ringing overshoot, and double-edge ghosting on heavily compressed vintage animation and bilingual text; (iii) erasure of low-contrast thin structures such as grey pencil sketches and $1\,\text{px}$ dark-UI wires under aggressive noise synthesis and absolute-$L_1$ supervision; and (iv) limited compute-tiered coverage across the speed--quality Pareto frontier.
-We present \textbf{Texelume}, an open-source three-tier restoration suite comprising \textbf{Mini} ($1\times$ from-scratch \texttt{NAFNetMini} paired with a rate-distortion WebP solver), \textbf{Plus} ($4\times$ on-device \texttt{SRVGG32/16}), and \textbf{Pro} ($4\times$ flagship \texttt{RRDBNet-23/6B}), trained on a leakage-firewalled $48{,}384$-image multi-domain corpus.
-Our methodology combines five-part GAN collapse prevention, domain-specific line geometry losses---contrasting photo morphological Black-Hat/Top-Hat supervision with a three-layer band-pass weak-edge preservation pipeline for animation---and mode-connected linear weight calibration paired with GAN-free Stage-1 anchors for continuous inference-time distortion--perception control (\texttt{--dni}).
-Across stratified held-out benchmarks on Apple M1 MPS, \textbf{Texelume Pro-Photo} lowers LPIPS by $7.7\%$ ($+0.80\,\text{dB}$ PSNR) over \texttt{RealESRGAN\_x4plus}; \textbf{Pro-Anime} reduces 96-image 4-bucket LPIPS by $16.7\%$ ($+1.27\,\text{dB}$ PSNR, $-28\%$ color drift) over \texttt{RealESRGAN\_x4plus\_anime\_6B}; \textbf{Plus-Anime} runs in $63\,\text{ms}$ while outperforming the entire Waifu2x anime family in both speed (up to $27.9\times$) and perceptual quality; and \textbf{Mini $1\times$} reaches $0.1008$ degraded LPIPS with $53.93\,\text{dB}$ clean pass-through at $17.9\times$ the speed of \texttt{Waifu2x Swin-UNet-Photo $1\times$}.
-All code, training pipelines, and verified weights are publicly released under BSD-3-Clause.
+Practical blind super-resolution models such as Real-ESRGAN and Waifu2x still struggle in everyday deployment: they lack native $1\times$ restoration, introduce ringing or hallucinated textures on compressed animation and text, erase faint low-contrast lines, and cover only parts of the speed--quality frontier.
+We present \textbf{Texelume}, an open-source three-tier restoration suite trained on a $48{,}384$-image multi-domain corpus: \textbf{Mini} ($1\times$ \texttt{NAFNetMini} with a rate-distortion WebP solver), \textbf{Plus} ($4\times$ on-device \texttt{SRVGG}), and \textbf{Pro} ($4\times$ flagship \texttt{RRDBNet}).
+Texelume combines stabilized GAN post-training, domain-specific line supervision (morphological losses for photography and a three-layer weak-edge pipeline for animation), and linear weight calibration with GAN-free Stage-1 anchors for continuous perception--distortion control.
+On held-out Apple M1 benchmarks, \textbf{Pro-Photo} lowers LPIPS by $7.7\%$ ($+0.80\,\text{dB}$ PSNR) over \texttt{RealESRGAN\_x4plus}; \textbf{Pro-Anime} lowers LPIPS by $16.7\%$ ($+1.27\,\text{dB}$ PSNR) over \texttt{RealESRGAN\_x4plus\_anime\_6B}; \textbf{Plus-Anime} runs in $63\,\text{ms}$ while outperforming the Waifu2x anime family in both speed (up to $27.9\times$) and quality; and \textbf{Mini $1\times$} achieves $0.1008$ degraded LPIPS with $53.93\,\text{dB}$ clean pass-through ($17.9\times$ faster than \texttt{Waifu2x Swin-UNet $1\times$}).
+Code and weights are released under BSD-3-Clause.
 \end{abstract}
 
 % ==============================================================================
@@ -119,7 +119,7 @@ Despite their widespread adoption, deploying a single general-purpose SR checkpo
 
 To address these challenges systematically, we introduce \textbf{Texelume}, an open-source multi-tier restoration suite decoupled by compute budget and restoration objective (Fig.~\ref{fig:teaser} and Fig.~\ref{fig:arch}).
 Rather than relying on brittle heuristic routers or a single over-compromised network, Texelume provides five specialized checkpoints across three tiers: \textbf{Mini} ($1\times$ native restoration trained completely from scratch), \textbf{Plus} ($4\times$ lightweight on-device SR), and \textbf{Pro} ($4\times$ flagship SR).
-Every checkpoint ships with a companion GAN-free Stage-1 (\texttt{-S1}) anchor for zero-overhead Deep Network Interpolation (\texttt{--dni})~\cite{wang2019dni}.
+Every checkpoint ships with a companion GAN-free Stage-1 (\texttt{-S1}) anchor for zero-overhead Deep Network Interpolation (\texttt{-{}-dni})~\cite{wang2019dni}.
 
 Our main technical contributions are summarized as follows:
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=3pt]
@@ -149,7 +149,7 @@ Our \textbf{Texelume Mini} adapts these building blocks into a compact $3.92\tex
 Blau and Michaeli~\cite{blau2018perception} formalized the fundamental tradeoff between distortion fidelity (PSNR) and perceptual realism (LPIPS~\cite{zhang2018lpips}).
 Perceptual VGG losses~\cite{johnson2016perceptual}, DISTS~\cite{ding2020dists} (unifying spatial structure and channel texture statistics), and Locally Discriminative Learning (LDL)~\cite{liang2022ldl} suppress GAN-induced high-frequency artifacts.
 Deep Network Interpolation (DNI)~\cite{wang2019dni} showed that linearly interpolating weights between PSNR-oriented and GAN-oriented checkpoints trained along the same optimization trajectory continuously traverses the perception--distortion curve.
-Texelume exploits this linear mode connectivity in two ways: offline single-weight calibration to eliminate ringing and double-edge overshoot, and online \texttt{--dni} sweeps via exported Stage-1 anchors.
+Texelume exploits this linear mode connectivity in two ways: offline single-weight calibration to eliminate ringing and double-edge overshoot, and online \texttt{-{}-dni} sweeps via exported Stage-1 anchors.
 
 % ==============================================================================
 % 3. Methodology
@@ -160,7 +160,7 @@ Texelume exploits this linear mode connectivity in two ways: offline single-weig
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
-  \caption{\textbf{End-to-end Texelume framework.} An anti-leakage 48K multi-domain corpus feeds three compute-tiered model families (\textbf{Mini $1\times$}, \textbf{Plus $4\times$}, \textbf{Pro $4\times$}). Post-trained $4\times$ models undergo mode-connected linear calibration and pair with GAN-free Stage-1 anchors for continuous \texttt{--dni} control, while \textbf{Mini $1\times$} couples directly with a binary-search \texttt{WebP-RD} budget solver.}
+  \caption{\textbf{End-to-end Texelume framework.} An anti-leakage 48K multi-domain corpus feeds three compute-tiered model families (\textbf{Mini $1\times$}, \textbf{Plus $4\times$}, \textbf{Pro $4\times$}). Post-trained $4\times$ models undergo mode-connected linear calibration and pair with GAN-free Stage-1 anchors for continuous \texttt{-{}-dni} control, while \textbf{Mini $1\times$} couples directly with a binary-search \texttt{WebP-RD} budget solver.}
   \label{fig:arch}
 \end{figure*}
 
@@ -347,7 +347,7 @@ Rather than adding post-processing filters or runtime branches, we calibrate a s
   \label{eq:blend}
 \end{equation}
 selecting $\alpha$ per model via quantitative multi-bucket sweeps plus 1:1 visual inspection (Table~\ref{tab:models} and Sec.~\ref{sec:ablation_blend}).
-At inference time, users can further blend $\theta_{\text{rel}}$ continuously with its companion GAN-free Stage-1 anchor $\theta_{\text{S1}}$ via $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ (\texttt{--dni} $\gamma \in [0, 1]$) at zero extra compute.
+At inference time, users can further blend $\theta_{\text{rel}}$ continuously with its companion GAN-free Stage-1 anchor $\theta_{\text{S1}}$ via $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ (\texttt{-{}-dni} $\gamma \in [0, 1]$) at zero extra compute.
 
 % ==============================================================================
 % 4. Experiments
@@ -456,15 +456,15 @@ Meanwhile, our $2.4\,\text{MB}$ \textbf{Texelume Plus-Anime} ($63.0\,\text{ms}$)
   \end{tabular}
 \end{table}
 
-\paragraph{$1\times$ Native Restoration and Continuous \texttt{--dni} Curves.}
+\paragraph{$1\times$ Native Restoration and Continuous \texttt{-{}-dni} Curves.}
 Table~\ref{tab:mini1x} and Fig.~\ref{fig:mini_dni} report native $1\times$ restoration performance alongside continuous distortion--perception sweeps.
 Trained completely from scratch, \textbf{Texelume Mini $1\times$} ($328.6\,\text{ms}$ at $512^2$) achieves \textbf{0.1008} degraded mean LPIPS and \textbf{53.93\,dB} clean pass-through PSNR---surpassing \texttt{Waifu2x Swin-UNet-Photo $1\times$} ($0.1328$ LPIPS, $42.37\,\text{dB}$ clean) by \textbf{24.1\%} lower LPIPS and $+11.56\,\text{dB}$ clean fidelity while running \textbf{17.9$\times$ faster}.
-Figure~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{--dni} $\gamma \in [0, 1]$ smoothly trades PSNR for LPIPS across all model tiers with zero artifacts.
+Figure~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{-{}-dni} $\gamma \in [0, 1]$ smoothly trades PSNR for LPIPS across all model tiers with zero artifacts.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_mini_and_dni.pdf}
-  \caption{\textbf{Native $1\times$ restoration benchmark and continuous \texttt{--dni} sweeps.} (a)~\textbf{Texelume Mini $1\times$} achieves the lowest perceptual error ($0.101$ LPIPS) and highest clean no-harm fidelity ($53.9\,\text{dB}$) while running $17.9\times$ faster than \texttt{Waifu2x Swin-UNet-Photo $1\times$}. (b)~Continuous interpolation between Stage-1 anchors ($\gamma{=}0$) and Stage-2 release weights ($\gamma{=}1$) smoothly traverses the perception--distortion curve.}
+  \caption{\textbf{Native $1\times$ restoration benchmark and continuous \texttt{-{}-dni} sweeps.} (a)~\textbf{Texelume Mini $1\times$} achieves the lowest perceptual error ($0.101$ LPIPS) and highest clean no-harm fidelity ($53.9\,\text{dB}$) while running $17.9\times$ faster than \texttt{Waifu2x Swin-UNet-Photo $1\times$}. (b)~Continuous interpolation between Stage-1 anchors ($\gamma{=}0$) and Stage-2 release weights ($\gamma{=}1$) smoothly traverses the perception--distortion curve.}
   \label{fig:mini_dni}
 \end{figure*}
 

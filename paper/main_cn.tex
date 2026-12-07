@@ -108,10 +108,11 @@
 % 摘要
 % ==============================================================================
 \begin{abstract}
-尽管 Real-ESRGAN 与 Waifu2x 等盲超分辨率框架通过纯合成退化数据实现了实用化的真实世界图像修复，但将其直接部署于日常实拍照片、文档截图、动漫插画及端侧轻量化设备时，仍普遍面临四类核心痛点：（1）缺乏原生 $1\times$ 修复模型，难以在不损伤清晰原图且不膨胀存储体积的前提下同时解决高 ISO 噪点、JPEG/WebP 块效应与色彩断层；（2）在重度压缩老番、中英文文档及真实单反织物上容易产生纹理幻觉、振铃过冲与双线重影；（3）强噪声合成与绝对 $L_1$ 监督会导致网络将浅灰铅笔线稿与暗底 $1\,\text{px}$ 细线误判为噪声并抹除；（4）从端侧轻量化推理（$63$--$114\,\text{ms}$）到旗舰级重建之间的速度--质量帕累托前沿覆盖不足，且缺乏连续的失真--感知调控能力。
-本文提出开源三档位图像修复与盲超分辨率套件 \textbf{Texelume}，包含从零训练的原生 $1\times$ 模型 \textbf{Mini}（\texttt{NAFNetMini} 结合率失真 WebP 编码器）、端侧高速 $4\times$ 模型 \textbf{Plus}（\texttt{SRVGG32/16}）与旗舰级 $4\times$ 模型 \textbf{Pro}（\texttt{RRDBNet-23/6B}），并基于经过严格防泄露隔离的 $48{,}384$ 张多域高质量语料库进行训练。
-在方法上，我们融合了五重 GAN 防崩塌训练稳定机制、分域线条几何损失——将面向自然照片的 $3{\times}3$ 形态学黑帽/顶帽细线损失与面向动漫的 \textbf{Pro-Anime v2} 三层带通弱边缘保护管线相区分——以及基于模式连通性的离线线性权重校准和配套无 GAN 一阶段锚点（\texttt{-S1}），实现零额外开销的连续推理期失真--感知控制（\texttt{--dni}）。
-在 Apple M1 MPS 同硬件与严格隔离的多退化基准测试中，\textbf{Texelume Pro-Photo} 相比 \texttt{RealESRGAN\_x4plus} 将 LPIPS 降低 $7.7\%$（PSNR $+0.80\,\text{dB}$）；\textbf{Pro-Anime} 在 96 图四桶动漫评测中相比 \texttt{RealESRGAN\_x4plus\_anime\_6B} 将 LPIPS 降低 $16.7\%$（PSNR $+1.27\,\text{dB}$、色偏降低 $28\%$）；\textbf{Plus-Anime} 仅需 $63\,\text{ms}$ 即可在速度（最高快 $27.9\times$）与感知质量上全面超越整个 Waifu2x 动漫模型家族；从零训练的 \textbf{Mini $1\times$} 取得 $0.1008$ 退化 LPIPS 与 $53.93\,\text{dB}$ 清晰原图无损保真度，推理速度达到 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 的 $17.9\times$。全部训练代码、推理管线与已校验权重均以 BSD-3-Clause 协议开源。
+Real-ESRGAN 与 Waifu2x 等实用盲超分辨率模型在日常部署中仍面临明显短板：缺乏原生 $1\times$ 体积受控修复、在重度压缩动漫与文档上易出现振铃或纹理幻觉、容易抹除低对比度浅色细线，且在速度--质量前沿上存在大段空白。
+本文提出开源三档位图像修复与盲超分辨率套件 \textbf{Texelume}，基于 $48{,}384$ 张多域高质量语料库训练，涵盖 \textbf{Mini}（$1\times$ \texttt{NAFNetMini} 结合率失真 WebP 求解器）、\textbf{Plus}（端侧 $4\times$ \texttt{SRVGG}）与 \textbf{Pro}（旗舰 $4\times$ \texttt{RRDBNet}）。
+Texelume 融合了稳定化 GAN 后训练、分域线条几何监督（面向摄影的形态学损失与面向动漫的三层弱边缘保护管线），以及结合无 GAN 一阶段锚点的线性权重校准以实现连续感知--失真调控。
+在 Apple M1 隔离基准测试中，\textbf{Pro-Photo} 相比 \texttt{RealESRGAN\_x4plus} 降低 $7.7\%$ LPIPS（$+0.80\,\text{dB}$ PSNR）；\textbf{Pro-Anime} 相比 \texttt{RealESRGAN\_x4plus\_anime\_6B} 降低 $16.7\%$ LPIPS（$+1.27\,\text{dB}$ PSNR）；\textbf{Plus-Anime} 仅需 $63\,\text{ms}$ 即可在速度（最高快 $27.9\times$）与画质上全面超越 Waifu2x 动漫模型家族；\textbf{Mini $1\times$} 取得 $0.1008$ 退化 LPIPS 与 $53.93\,\text{dB}$ 原图无损保真度（较 \texttt{Waifu2x Swin-UNet $1\times$} 快 $17.9\times$）。
+全部代码与权重均以 BSD-3-Clause 协议开源。
 \end{abstract}
 
 % ==============================================================================
@@ -131,7 +132,7 @@ Real-ESRGAN~\cite{wang2021realesrgan} 通过纯高阶合成退化与谱归一化
   \item \textbf{速度--质量帕累托前沿覆盖割裂。}笔记本与 Apple Silicon 等端侧交互或视频逐帧处理需要 $120\,\text{ms}$ 以内的超快模型，而高阶摄影与老番精修则需要大容量 RRDB 网络，并希望用户可在推理期按需连续调节锐度与平滑度~\cite{blau2018perception,wang2019dni}。
 \end{enumerate}
 
-为系统解决上述问题，本文提出开源多档位修复套件 \textbf{Texelume}，按「算力预算 $\times$ 修复目标」解耦为三条清晰产品线（图~\ref{fig:teaser} 与图~\ref{fig:arch}）：完全从零训练的原生 $1\times$ 修复模型 \textbf{Mini}、轻量化端侧 $4\times$ 超分模型 \textbf{Plus}，以及面向极限画质的旗舰 $4\times$ 超分模型 \textbf{Pro}。所有模型均配套导出无 GAN 的一阶段结构锚点（\texttt{-S1}），支持推理期零额外算力开销的深度网络插值（\texttt{--dni}）~\cite{wang2019dni}。
+为系统解决上述问题，本文提出开源多档位修复套件 \textbf{Texelume}，按「算力预算 $\times$ 修复目标」解耦为三条清晰产品线（图~\ref{fig:teaser} 与图~\ref{fig:arch}）：完全从零训练的原生 $1\times$ 修复模型 \textbf{Mini}、轻量化端侧 $4\times$ 超分模型 \textbf{Plus}，以及面向极限画质的旗舰 $4\times$ 超分模型 \textbf{Pro}。所有模型均配套导出无 GAN 的一阶段结构锚点（\texttt{-S1}），支持推理期零额外算力开销的深度网络插值（\texttt{-{}-dni}）~\cite{wang2019dni}。
 
 本文的主要技术贡献可归纳为四点：
 \begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
@@ -156,7 +157,7 @@ ESRGAN~\cite{wang2018esrgan} 引入残差密集块（RRDB）与相对感知对�
 针对同分辨率去噪与去模糊，NAFNet~\cite{chen2022nafnet} 证明将传统非线性激活（如 GELU、Softmax）替换为通道切分门控（\texttt{SimpleGate}）与简化通道注意力（SCA）可在多尺度 U-Net 中取得极高性价比。我们的 \textbf{Texelume Mini} 借鉴该思想设计了 $3.92\text{M}$ 参数的 \texttt{NAFNetMini}，结合合成退化与真实手机传感器噪声对（SIDD~\cite{abdelhamed2018sidd}、DrealSR~\cite{wei2020drealsr}）从零训练，并显式优化清晰原图无损保真、二次运行幂等性与率失真 WebP 交付。
 
 \paragraph{感知损失、伪影抑制与深度网络插值。}
-Blau 与 Michaeli~\cite{blau2018perception} 揭示了像素失真度（PSNR）与主观感知质量（LPIPS~\cite{zhang2018lpips}）之间的根本权衡。VGG 感知损失~\cite{johnson2016perceptual}、兼顾空间结构与通道纹理统计的 DISTS~\cite{ding2020dists} 以及局部判别学习（LDL）~\cite{liang2022ldl} 可有效抑制 GAN 生成的高频伪影。深度网络插值（DNI）~\cite{wang2019dni} 表明对同一优化轨迹上的 PSNR 权重与 GAN 权重进行线性插值可连续遍历感知--失真曲线。Texelume 将线性模式连通性同时用于离线单权重校准（消除振铃与重影）以及在线 \texttt{--dni} 连续调节。
+Blau 与 Michaeli~\cite{blau2018perception} 揭示了像素失真度（PSNR）与主观感知质量（LPIPS~\cite{zhang2018lpips}）之间的根本权衡。VGG 感知损失~\cite{johnson2016perceptual}、兼顾空间结构与通道纹理统计的 DISTS~\cite{ding2020dists} 以及局部判别学习（LDL）~\cite{liang2022ldl} 可有效抑制 GAN 生成的高频伪影。深度网络插值（DNI）~\cite{wang2019dni} 表明对同一优化轨迹上的 PSNR 权重与 GAN 权重进行线性插值可连续遍历感知--失真曲线。Texelume 将线性模式连通性同时用于离线单权重校准（消除振铃与重影）以及在线 \texttt{-{}-dni} 连续调节。
 
 % ==============================================================================
 % 3. 方法论
@@ -167,7 +168,7 @@ Blau 与 Michaeli~\cite{blau2018perception} 揭示了像素失真度（PSNR）�
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
-  \caption{\textbf{Texelume 端到端系统框架。}经过 959 指纹防泄露过滤的 48K 多域语料库驱动三条解耦模型线（\textbf{Mini $1\times$}、\textbf{Plus $4\times$}、\textbf{Pro $4\times$}）。后训练 $4\times$ 模型经模式连通线性校准后与无 GAN 一阶段锚点配对以支持连续 \texttt{--dni} 控制，\textbf{Mini $1\times$} 则直连二分搜索 \texttt{WebP-RD} 码率求解器。}
+  \caption{\textbf{Texelume 端到端系统框架。}经过 959 指纹防泄露过滤的 48K 多域语料库驱动三条解耦模型线（\textbf{Mini $1\times$}、\textbf{Plus $4\times$}、\textbf{Pro $4\times$}）。后训练 $4\times$ 模型经模式连通线性校准后与无 GAN 一阶段锚点配对以支持连续 \texttt{-{}-dni} 控制，\textbf{Mini $1\times$} 则直连二分搜索 \texttt{WebP-RD} 码率求解器。}
   \label{fig:arch}
 \end{figure*}
 
@@ -340,7 +341,7 @@ $2\times$ 放大视觉审查揭示了动漫超分（包含上游 \texttt{RealESR
   \theta_{\text{rel}} = \alpha\,\theta_{\text{S2}} + (1 - \alpha)\,\theta_{\text{base}},
   \label{eq:blend}
 \end{equation}
-结合多桶定量指标与 1:1 视觉核验确定各档最优 $\alpha$（表~\ref{tab:models} 与第~\ref{sec:ablation_blend} 节）。推理期用户还可将 $\theta_{\text{rel}}$ 与配套一阶段锚点 $\theta_{\text{S1}}$ 按 $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ 连续插值（\texttt{--dni} $\gamma \in [0, 1]$），实现零额外算力的锐度/平滑度滑动控制。
+结合多桶定量指标与 1:1 视觉核验确定各档最优 $\alpha$（表~\ref{tab:models} 与第~\ref{sec:ablation_blend} 节）。推理期用户还可将 $\theta_{\text{rel}}$ 与配套一阶段锚点 $\theta_{\text{S1}}$ 按 $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ 连续插值（\texttt{-{}-dni} $\gamma \in [0, 1]$），实现零额外算力的锐度/平滑度滑动控制。
 
 % ==============================================================================
 % 4. 实验与评测
@@ -420,7 +421,7 @@ $2\times$ 放大视觉审查揭示了动漫超分（包含上游 \texttt{RealESR
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/fig_mini_and_dni.pdf}
-  \caption{\textbf{原生 $1\times$ 修复基准与连续 \texttt{--dni} 调节曲线。}(a)~\textbf{Texelume Mini $1\times$} 取得最低退化感知误差（$0.101$ LPIPS）与最高清晰无损保真度（$53.9\,\text{dB}$），同时比 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 快 $17.9\times$；(b)~在一阶段锚点（$\gamma{=}0$）与二阶段权重（$\gamma{=}1$）间线性插值可平滑遍历失真--感知前沿。}
+  \caption{\textbf{原生 $1\times$ 修复基准与连续 \texttt{-{}-dni} 调节曲线。}(a)~\textbf{Texelume Mini $1\times$} 取得最低退化感知误差（$0.101$ LPIPS）与最高清晰无损保真度（$53.9\,\text{dB}$），同时比 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 快 $17.9\times$；(b)~在一阶段锚点（$\gamma{=}0$）与二阶段权重（$\gamma{=}1$）间线性插值可平滑遍历失真--感知前沿。}
   \label{fig:mini_dni}
 \end{figure*}
 
@@ -450,8 +451,8 @@ $2\times$ 放大视觉审查揭示了动漫超分（包含上游 \texttt{RealESR
   \end{tabular}
 \end{table}
 
-\paragraph{$1\times$ 原生修复与连续 \texttt{--dni} 曲线。}
-表~\ref{tab:mini1x} 与图~\ref{fig:mini_dni} 给出了原生 $1\times$ 修复基准与连续失真--感知调节曲线。完全从零训练的 \textbf{Texelume Mini $1\times$}（$512^2$ 仅需 $328.6\,\text{ms}$）取得 \textbf{0.1008} 退化均值 LPIPS 与 \textbf{53.93\,dB} 清晰原图保真度，相比 \texttt{Waifu2x Swin-UNet-Photo $1\times$}（$0.1328$ LPIPS、$42.37\,\text{dB}$ 清晰保真）感知误差低 \textbf{24.1\%}、原图无损度高 $+11.56\,\text{dB}$，同时快 \textbf{17.9$\times$}。图~\ref{fig:mini_dni}(b) 证实滑动 \texttt{--dni} $\gamma \in [0, 1]$ 可在各档位模型上平滑切换保真度与锐度。
+\paragraph{$1\times$ 原生修复与连续 \texttt{-{}-dni} 曲线。}
+表~\ref{tab:mini1x} 与图~\ref{fig:mini_dni} 给出了原生 $1\times$ 修复基准与连续失真--感知调节曲线。完全从零训练的 \textbf{Texelume Mini $1\times$}（$512^2$ 仅需 $328.6\,\text{ms}$）取得 \textbf{0.1008} 退化均值 LPIPS 与 \textbf{53.93\,dB} 清晰原图保真度，相比 \texttt{Waifu2x Swin-UNet-Photo $1\times$}（$0.1328$ LPIPS、$42.37\,\text{dB}$ 清晰保真）感知误差低 \textbf{24.1\%}、原图无损度高 $+11.56\,\text{dB}$，同时快 \textbf{17.9$\times$}。图~\ref{fig:mini_dni}(b) 证实滑动 \texttt{-{}-dni} $\gamma \in [0, 1]$ 可在各档位模型上平滑切换保真度与锐度。
 
 \begin{table}[t]
   \centering
