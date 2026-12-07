@@ -37,8 +37,8 @@ Half-and-half before/after comparison across wildlife photography (`4×`), 2D an
   <img src="assets/showcase_split_hero.jpg" alt="Texelume Split-View Before and After Showcase" width="100%">
 </p>
 
-### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `329 ms`) vs Legacy `v0.0.1`
-Native-resolution high-ISO sensor denoising, heavy JPEG deblocking on wildlife fur & bark, smooth gradient sky debanding, and bilingual document halo removal without file-size bloat:
+### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `329 ms`) vs `Waifu2x Swin-UNet-Photo 1×` (`5.90 s`)
+Native-resolution high-ISO sensor denoising, heavy JPEG deblocking on wildlife fur & bark, smooth gradient sky debanding, and bilingual document halo removal at **18× faster speed** without file-size bloat:
 
 <p align="center">
   <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x Comparison Showcase" width="100%">

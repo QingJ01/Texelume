@@ -37,8 +37,8 @@
   <img src="assets/showcase_split_hero.jpg" alt="Texelume 对半直出前后对比总览" width="100%">
 </p>
 
-### 1. Texelume Mini（`1×`，从零训练 `NAFNetMini` · 15 MB · `329 ms`）对比早期 `v0.0.1`
-原尺寸高 ISO 传感器去噪、野生动物毛发/树皮重度 JPEG 去块、平滑渐变天空去色带断层与中英文文档去振铃，同时通过 WebP-RD 控制输出体积不膨胀：
+### 1. Texelume Mini（`1×`，从零训练 `NAFNetMini` · 15 MB · `329 ms`）对比 `Waifu2x Swin-UNet-Photo 1×`（`5.90 s`）
+以 **18× 速度优势** 完成原尺寸高 ISO 传感器去噪、野生动物毛发/树皮重度 JPEG 去块、平滑渐变天空去色带断层与中英文文档去振铃，同时通过 WebP-RD 控制输出体积不膨胀：
 
 <p align="center">
   <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x 对比展示" width="100%">
