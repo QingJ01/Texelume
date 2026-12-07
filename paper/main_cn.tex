@@ -1,0 +1,640 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ==============================================================================
+% CVPR / ICCV / arXiv 中文双栏技术报告样式（与英文版 main.tex 严格 1:1 对齐）
+% 使用 XeLaTeX / Tectonic + xeCJK 编译
+% ==============================================================================
+\usepackage{newtxtext,newtxmath}
+\defaultfontfeatures{}
+\usepackage{xeCJK}
+\setCJKmainfont[
+  Path=/System/Library/Fonts/Supplemental/,
+  Extension=.ttc,
+  UprightFeatures={FontIndex=6},
+  BoldFont=STHeiti Medium,
+  BoldFeatures={Path=/System/Library/Fonts/, Extension=.ttc, FontIndex=1},
+  ItalicFont=Songti,
+  ItalicFeatures={Path=/System/Library/Fonts/Supplemental/, Extension=.ttc, FontIndex=6, FakeSlant=0.18}
+]{Songti}
+\setCJKsansfont[Path=/System/Library/Fonts/, Extension=.ttc, FontIndex=1]{STHeiti Medium}
+\setCJKmonofont[Path=/System/Library/Fonts/, Extension=.ttc, FontIndex=1]{STHeiti Light}
+\xeCJKsetup{CJKecglue={\hskip 0.18em plus 0.08em minus 0.04em}, PunctStyle=quanjiao}
+
+\usepackage[letterpaper,left=0.68in,right=0.68in,top=0.74in,bottom=0.76in,columnsep=0.26in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{titlesec}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=teal!75!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+% 中文化图表与章节标题
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+
+% 充足的浮动体比例，确保高清对比大图及时排版在对应章节中
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.72}
+
+% 紧凑学术章节排版
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 1pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 1pt minus 1pt}{2pt}
+\raggedbottom
+
+\captionsetup{font=small,labelfont=bf,skip=3.5pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\linespread{1.05}
+
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\ours}[1]{\textbf{#1}}
+
+\begin{document}
+
+% ==============================================================================
+% 首页标题、作者与跨栏主视觉 Teaser（严格对齐 arXiv:2107.10833 风格）
+% ==============================================================================
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\begin{center}
+  {\LARGE\bfseries Texelume：基于稳定后训练与弱边缘保护的多档位实用图像修复与盲超分辨率模型套件\par}
+  \vspace{10pt}
+  {\large 马凯（Kai Ma）\par}
+  \vspace{3pt}
+  {\normalsize 独立研究者 \quad\textperiodcentered\quad \texttt{qingj1314@163.com}\par}
+  \vspace{3pt}
+  {\small
+    代码仓库：\url{https://github.com/QingJ01/Texelume} \quad\textbar\quad
+    模型权重：\url{https://huggingface.co/QingJ01/Texelume}
+  \par}
+\end{center}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=\textwidth]{figures/fig_teaser.jpg}
+  \vspace{-10pt}
+  \captionof{figure}{\textbf{Texelume 三档解耦模型对半修复效果总览}（左：退化输入；右：Texelume 修复结果）。
+  (a)~\textbf{Pro-Photo $4\times$}（\texttt{RRDBNet-23}）还原自然野生动物毛发细节且无油画感涂抹；
+  (b)~\textbf{Pro-Anime $4\times$}（\texttt{RRDBNet-6B}）重建锐利清晰的二维动漫墨线并完整保留浅色细线；
+  (c)~\textbf{Plus-Anime $4\times$}（\texttt{SRVGG16}，Apple M1 MPS 仅需 $63\,\text{ms}$）在端侧低延迟下干净修复 3D 动画画面；
+  (d)~\textbf{Mini $1\times$}（从零训练 \texttt{NAFNetMini}）高效去除低照度古建牌匾严重高 ISO 噪点且不引起文件体积膨胀。}
+  \label{fig:teaser}
+\end{center}
+\vspace{8pt}
+}]
+
+% ==============================================================================
+% 摘要
+% ==============================================================================
+\begin{abstract}
+尽管 Real-ESRGAN 与 Waifu2x 等盲超分辨率框架通过纯合成退化数据实现了实用化的真实世界图像修复，但将其直接部署于日常实拍照片、文档截图、动漫插画及端侧轻量化设备时，仍普遍面临四类核心痛点：（1）缺乏原生 $1\times$ 修复模型，难以在不损伤清晰原图且不膨胀存储体积的前提下同时解决高 ISO 噪点、JPEG/WebP 块效应与色彩断层；（2）在重度压缩老番、中英文文档及真实单反织物上容易产生纹理幻觉、振铃过冲与双线重影；（3）强噪声合成与绝对 $L_1$ 监督会导致网络将浅灰铅笔线稿与暗底 $1\,\text{px}$ 细线误判为噪声并抹除；（4）从端侧轻量化推理（$63$--$114\,\text{ms}$）到旗舰级重建之间的速度--质量帕累托前沿覆盖不足，且缺乏连续的失真--感知调控能力。
+本文提出开源三档位图像修复与盲超分辨率套件 \textbf{Texelume}，包含从零训练的原生 $1\times$ 模型 \textbf{Mini}（\texttt{NAFNetMini} 结合率失真 WebP 编码器）、端侧高速 $4\times$ 模型 \textbf{Plus}（\texttt{SRVGG32/16}）与旗舰级 $4\times$ 模型 \textbf{Pro}（\texttt{RRDBNet-23/6B}），并基于经过严格防泄露隔离的 $48{,}384$ 张多域高质量语料库进行训练。
+在方法上，我们融合了五重 GAN 防崩塌训练稳定机制、分域线条几何损失——将面向自然照片的 $3{\times}3$ 形态学黑帽/顶帽细线损失与面向动漫的 \textbf{Pro-Anime v2} 三层带通弱边缘保护管线相区分——以及基于模式连通性的离线线性权重校准和配套无 GAN 一阶段锚点（\texttt{-S1}），实现零额外开销的连续推理期失真--感知控制（\texttt{--dni}）。
+在 Apple M1 MPS 同硬件与严格隔离的多退化基准测试中，\textbf{Texelume Pro-Photo} 相比 \texttt{RealESRGAN\_x4plus} 将 LPIPS 降低 $7.7\%$（PSNR $+0.80\,\text{dB}$）；\textbf{Pro-Anime} 在 96 图四桶动漫评测中相比 \texttt{RealESRGAN\_x4plus\_anime\_6B} 将 LPIPS 降低 $16.7\%$（PSNR $+1.27\,\text{dB}$、色偏降低 $28\%$）；\textbf{Plus-Anime} 仅需 $63\,\text{ms}$ 即可在速度（最高快 $27.9\times$）与感知质量上全面超越整个 Waifu2x 动漫模型家族；从零训练的 \textbf{Mini $1\times$} 取得 $0.1008$ 退化 LPIPS 与 $53.93\,\text{dB}$ 清晰原图无损保真度，推理速度达到 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 的 $17.9\times$。全部训练代码、推理管线与已校验权重均以 BSD-3-Clause 协议开源。
+\end{abstract}
+
+% ==============================================================================
+% 1. 引言
+% ==============================================================================
+\section{引言}
+\label{sec:intro}
+
+盲图像修复与盲超分辨率（Blind Super-Resolution）旨在在退化核与噪声参数未知的情况下，从光学散焦、高 ISO 传感器噪点、多次有损 JPEG/WebP 转码、色阶断层及网络缩放等复合退化中重建高质量（HQ）图像~\cite{wang2021realesrgan,zhang2021bsrgan}。
+Real-ESRGAN~\cite{wang2021realesrgan} 通过纯高阶合成退化与谱归一化 U-Net 判别器奠定了实用盲超分范式，而 Waifu2x~\cite{nagadomi2023nunif} 则在轻量 CNN 与 Swin-UNet 架构上推动了动漫及摄影图像修复的普及。
+
+然而，在真实消费级与工程化流水线中部署单一通用超分模型时，往往会暴露出四类结构性短板：
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{缺乏存储受控的原生 $1\times$ 修复能力。}大量日常场景（如社交软件二次压缩照片、手机暗光高 ISO 抓拍、中英文文档截图）并不需要 $4\times$ 放大（像素量暴增 $16\times$）。直接执行「先 $4\times$ 超分再缩回原尺寸」不仅浪费算力，还会对原本清晰的输入引入次生退化，并使输出文件体积成倍膨胀。
+  \item \textbf{高频伪影过冲与纹理幻觉。}纯对抗训练的盲超分模型常在真实单反织物上伪造裂纹状虚假纹理，在小字号中英文笔画周围产生空心振铃，或在重度压缩的老动画粗轮廓旁雕刻出双线重影伪影。
+  \item \textbf{低对比度浅色细线被误删。}标准训练管线常将强加性噪声与绝对 $L_1$ 损失叠加在强对比度语料上，导致网络将浅灰铅笔线稿与暗色界面上的 $1\,\text{px}$ 细连线当作背景噪声一并抹除。
+  \item \textbf{速度--质量帕累托前沿覆盖割裂。}笔记本与 Apple Silicon 等端侧交互或视频逐帧处理需要 $120\,\text{ms}$ 以内的超快模型，而高阶摄影与老番精修则需要大容量 RRDB 网络，并希望用户可在推理期按需连续调节锐度与平滑度~\cite{blau2018perception,wang2019dni}。
+\end{enumerate}
+
+为系统解决上述问题，本文提出开源多档位修复套件 \textbf{Texelume}，按「算力预算 $\times$ 修复目标」解耦为三条清晰产品线（图~\ref{fig:teaser} 与图~\ref{fig:arch}）：完全从零训练的原生 $1\times$ 修复模型 \textbf{Mini}、轻量化端侧 $4\times$ 超分模型 \textbf{Plus}，以及面向极限画质的旗舰 $4\times$ 超分模型 \textbf{Pro}。所有模型均配套导出无 GAN 的一阶段结构锚点（\texttt{-S1}），支持推理期零额外算力开销的深度网络插值（\texttt{--dni}）~\cite{wang2019dni}。
+
+本文的主要技术贡献可归纳为四点：
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{三档解耦修复架构与 48K 防泄露多域高质量语料库。}构建覆盖摄影、动漫、人像、文档文本及真实手机/单反相机成对数据（SIDD/DrealSR）的 $48{,}384$ 张高质量数据集，并通过包含 959 条测试指纹的 SHA-256 + 64 位 dHash 防火墙保证严格的训练/测试零泄露隔离。
+  \item \textbf{从零训练的原生 $1\times$ \texttt{NAFNetMini}、\texttt{WebP-RD} 编码与 70/30 零退化微调。}设计 $3.92\text{M}$ 参数的无激活函数残差 U-Net，实现 $53.93\,\text{dB}$ 清晰原图无损透传与 $56.07\,\text{dB}$ 二次幂等性，结合二分搜索率失真 WebP 编码器将输出体积控制在原文件的 $0.75\times$--$1.07\times$。
+  \item \textbf{稳定直接后训练与模式连通线性校准。}提出五重 GAN 防崩塌机制彻底消除早期判别器塌陷，并经实验验证：基于成熟上游权重的低学习率后训练配合离线单权重线性校准，显著优于 60k 步从零训练的 \texttt{SPAN-48}~\cite{wan2024span}，且在零运行时开销下消除拉普拉斯高频过冲。
+  \item \textbf{分域线条几何损失设计。}揭示 $3{\times}3$ 形态学细线损失虽能保护自然枯枝与文字笔画、却会在压缩动漫中诱发双线重影的机理，进而提出 \textbf{Pro-Anime v2} 三层闭环方案及带通相对 Sobel 弱边缘损失，在平坦背景与粗黑轮廓上数学保证严格零权重。
+\end{itemize}
+
+% ==============================================================================
+% 2. 相关工作
+% ==============================================================================
+\section{相关工作}
+\label{sec:related}
+
+\paragraph{盲超分辨率与实用图像修复。}
+早期基于卷积网络的超分方法~\cite{dong2014srcnn}依赖理想双三次下采样假设，在真实退化照片上泛化受限。
+ESRGAN~\cite{wang2018esrgan} 引入残差密集块（RRDB）与相对感知对抗训练；BSRGAN~\cite{zhang2021bsrgan} 与 Real-ESRGAN~\cite{wang2021realesrgan} 借助随机打乱与二阶高阶合成退化（各向异性/广义高斯模糊、sinc 振铃、泊松--高斯噪声及多轮 JPEG 压缩）大幅缩小了合成与真实退化之间的域间隙。
+基于 Transformer 的 SwinIR~\cite{liang2021swinir} 与 Restormer~\cite{zamir2022restormer} 增强了长程依赖建模但端侧延迟较高；轻量网络如 \texttt{SRVGGNetCompact}~\cite{wang2021realesrgan}、Waifu2x~\cite{nagadomi2023nunif} 与 SPAN~\cite{wan2024span} 则专注高速推理。Texelume 的 $4\times$ 系列沿用 \texttt{SRVGGNetCompact} 与 \texttt{RRDBNet} 骨干，证明通过针对性后训练、分域损失与线性权重校准即可在不增加任何推理延迟的前提下大幅推进速度--质量前沿。
+
+\paragraph{原生 $1\times$ 图像修复骨干。}
+针对同分辨率去噪与去模糊，NAFNet~\cite{chen2022nafnet} 证明将传统非线性激活（如 GELU、Softmax）替换为通道切分门控（\texttt{SimpleGate}）与简化通道注意力（SCA）可在多尺度 U-Net 中取得极高性价比。我们的 \textbf{Texelume Mini} 借鉴该思想设计了 $3.92\text{M}$ 参数的 \texttt{NAFNetMini}，结合合成退化与真实手机传感器噪声对（SIDD~\cite{abdelhamed2018sidd}、DrealSR~\cite{wei2020drealsr}）从零训练，并显式优化清晰原图无损保真、二次运行幂等性与率失真 WebP 交付。
+
+\paragraph{感知损失、伪影抑制与深度网络插值。}
+Blau 与 Michaeli~\cite{blau2018perception} 揭示了像素失真度（PSNR）与主观感知质量（LPIPS~\cite{zhang2018lpips}）之间的根本权衡。VGG 感知损失~\cite{johnson2016perceptual}、兼顾空间结构与通道纹理统计的 DISTS~\cite{ding2020dists} 以及局部判别学习（LDL）~\cite{liang2022ldl} 可有效抑制 GAN 生成的高频伪影。深度网络插值（DNI）~\cite{wang2019dni} 表明对同一优化轨迹上的 PSNR 权重与 GAN 权重进行线性插值可连续遍历感知--失真曲线。Texelume 将线性模式连通性同时用于离线单权重校准（消除振铃与重影）以及在线 \texttt{--dni} 连续调节。
+
+% ==============================================================================
+% 3. 方法论
+% ==============================================================================
+\section{方法论}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
+  \caption{\textbf{Texelume 端到端系统框架。}经过 959 指纹防泄露过滤的 48K 多域语料库驱动三条解耦模型线（\textbf{Mini $1\times$}、\textbf{Plus $4\times$}、\textbf{Pro $4\times$}）。后训练 $4\times$ 模型经模式连通线性校准后与无 GAN 一阶段锚点配对以支持连续 \texttt{--dni} 控制，\textbf{Mini $1\times$} 则直连二分搜索 \texttt{WebP-RD} 码率求解器。}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{系统总览与多档位架构设计}
+\label{sec:arch}
+
+如图~\ref{fig:arch} 与表~\ref{tab:models} 所示，Texelume 将真实图像修复任务按计算预算与画质目标拆分为三条无冲突的独立模型线：
+\begin{itemize}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Texelume Mini（$1\times$ 原生修复）：}从零训练的 \texttt{NAFNetMini}（$3.92\text{M}$ 参数，$15.01\,\text{MB}$），专注同分辨率去噪、JPEG/WebP 去块、去模糊、天空去色带与清晰原图无损透传。
+  \item \textbf{Texelume Plus（$4\times$ 端侧轻量超分）：}无多尺度分支开销的扁平 \texttt{SRVGGNetCompact} 网络（\texttt{SRVGG32} 摄影版 $1.21\text{M}$ / $4.65\,\text{MB}$ / $113.6\,\text{ms}$；\texttt{SRVGG16} 动漫版 $0.62\text{M}$ / $2.39\,\text{MB}$ / $63.0\,\text{ms}$），面向笔记本、Apple Silicon MPS 与视频逐帧推理。
+  \item \textbf{Texelume Pro（$4\times$ 旗舰级超分）：}高容量 \texttt{RRDBNet} 骨干（\texttt{RRDBNet-23} 摄影版 $16.70\text{M}$ / $63.91\,\text{MB}$；\texttt{RRDBNet-6B} 动漫版 $4.47\text{M}$ / $17.10\,\text{MB}$），突破轻量扁平卷积在暗光微纹理、细密树枝、重度压缩老动画及浅灰铅笔线稿上的表达天花板。
+\end{itemize}
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Texelume v1.0.0 模型库总览。}参数量与权重体积均直接核验自最终发布的 \texttt{.pth} 文件；耗时测自 Apple M1 MPS（$1\times$ 为 $512{\times}512$，$4\times$ 为 $256{\to}1024$）。每档均配套导出无 GAN 一阶段锚点（\texttt{-S1.pth}）。}
+  \label{tab:models}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \textbf{模型名称} & \textbf{倍率} & \textbf{网络架构} & \textbf{参数量} & \textbf{体积} & \textbf{训练来源} & \textbf{M1 耗时} & \textbf{发布校准融合 $\alpha$} \\
+    \midrule
+    \texttt{Texelume-Mini-1x}    & $1\times$ & \texttt{NAFNetMini} ($w{=}24$) & 3.92M  & 15.01 MB & 完全从零训练（48K + v2） & 328.6 ms & $0.85\,\text{v2} + 0.15\,\text{v1}$ \\
+    \texttt{Texelume-Plus-Photo} & $4\times$ & \texttt{SRVGG32} ($N{=}32$)    & 1.21M  &  4.65 MB & \texttt{realesr-general-x4v3} & 113.6 ms & $0.55\,\text{S2} + 0.45\,\text{base}$ \\
+    \texttt{Texelume-Plus-Anime} & $4\times$ & \texttt{SRVGG16} ($N{=}16$)    & 0.62M  &  2.39 MB & \texttt{realesr-animevideov3} &  63.0 ms & $0.50\,\text{S2} + 0.50\,\text{base}$ \\
+    \texttt{Texelume-Pro-Photo}  & $4\times$ & \texttt{RRDBNet-23}            & 16.70M & 63.91 MB & \texttt{RealESRGAN\_x4plus}   & 1614.9 ms & $0.55\,\text{S2} + 0.45\,\text{base}$ \\
+    \texttt{Texelume-Pro-Anime}  & $4\times$ & \texttt{RRDBNet-6B}            & 4.47M  & 17.10 MB & \texttt{RealESRGAN\_anime\_6B} & 561.8 ms & $0.35\,\text{S2} + 0.65\,\text{base}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\subsection{防泄露多域高质量语料库}
+\label{sec:dataset}
+
+盲修复模型的泛化边界高度依赖训练语料质量与评测隔离规范。我们统一整理构建了 $48{,}384$ 张高质量 WebP-98 语料（约 $8.1\,\text{GB}$），涵盖五大互补域（表~\ref{tab:dataset}）。所有候选样本入库前均须通过分辨率、JPEG 块效应与清晰度门控，并经过包含 \textbf{959 条测试集指纹的防泄露防火墙}（联合比对 SHA-256 精确哈希与 64 位 dHash 感知近重复），确保零训练/测试集渗透。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{48,384 张 Texelume 多域高质量语料构成。}全部样本均通过 959 指纹 SHA-256 + 64 位 dHash 防泄露防火墙。}
+  \label{tab:dataset}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    \textbf{数据域} & \textbf{开源数据构成} & \textbf{图像数} & \textbf{占比} \\
+    \midrule
+    \texttt{photo}       & LSDIR~\cite{li2023lsdir}、DIV2K~\cite{agustsson2017div2k}、COCO HQ & 21,038 & 43.5\% \\
+    \texttt{anime}       & Genshin HQ、Danbooru2024 SFW & 12,391 & 25.6\% \\
+    \texttt{face}        & FFHQ~\cite{karras2019ffhq}、人像精选 HQ & 9,552  & 19.7\% \\
+    \texttt{text}        & 真实 OCR 票据 + 4K 张 300-DPI 中英渲染 & 4,125  & 8.5\% \\
+    \texttt{camera\_pair}& DrealSR~\cite{wei2020drealsr}、1.2K 真实 SIDD~\cite{abdelhamed2018sidd} 4K 对 & 1,278  & 2.6\% \\
+    \midrule
+    \textbf{总计}       & \textbf{5 大互补域（严格零泄露）} & \textbf{48,384} & \textbf{100.0\%} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Texelume Mini（\texorpdfstring{$1\times$}{1x}）：\texttt{NAFNetMini}、70/30 微调与 \texttt{WebP-RD}}
+\label{sec:mini}
+
+\paragraph{网络架构。}
+为彻底消除早期 $1\times$ 适配路线中「先 $4\times$ PixelShuffle 再降采样」的冗余算力开销，我们借鉴 NAFNet~\cite{chen2022nafnet} 构建了四层无激活函数残差 U-Net（\texttt{NAFNetMini}）：基础通道宽 $w{=}24$，编码器块数 $(1, 1, 2, 2)$，瓶颈层 $2$ 块，解码器块数 $(1, 1, 1, 1)$，采用 $2{\times}2$ 步长卷积下采样与 PixelShuffle-$2\times$ 上采样，并引入全局残差连接 $\hat{\mathbf{y}} = \mathbf{x} + f_\theta(\mathbf{x})$。每个 \texttt{NAFBlock} 由 \texttt{LayerNorm2d}、$1{\times}1$ 升维、$3{\times}3$ 深度可分离卷积、通道切分 \texttt{SimpleGate}（$\mathbf{z}_1 \odot \mathbf{z}_2$）及简化通道注意力（SCA）组成，残差缩放系数 $\beta, \gamma$ 零初始化。全局残差结构使得清晰无退化原图能够以极小残差代价近乎无损透传。
+
+\paragraph{两阶段从零训练与 70/30 防遗忘 Mini v2 微调。}
+一阶段采用 Charbonnier $L_1$、形态学细线损失与 $16{\times}16$ 低频色彩锚点从零训练，产出结构保真锚点 \texttt{Texelume-Mini-1x-S1.pth}；二阶段引入 VGG19、DISTS、UNet-SN GAN 与 LDL 监督（采样 \texttt{camera\_pair} 域时以 $65\%$ 概率直接使用真实 SIDD 手机噪声/真值对，并保留 $12\%$ 清晰原图恒等分支）。
+
+在 Mini~v1 上开展的 10 类对抗压力测试暴露出 5 项边界薄弱场景：低码率 WebP（$Q20$）、缩放二次压缩的社交老动画、$12\,\text{px}$ 暗色 UI 小字、5-bit 天空色带伴随轻微颗粒与色偏，以及 $9\,\text{px}$ 线性运动模糊。为此，Mini~v2 从已验证的 Mini~v1 同时热启动在线与 EMA 权重，采用严格的 \textbf{70/30 防遗忘退化配比}：$56\%$ 严格沿用 v1 退化分布、$14\%$ 清晰恒等样本（共保留 $70\%$ 原分布），叠加 $10\%$ WebP（$Q16$--$55$）、$8\%$ 分域 $0.40\times$--$0.75\times$ 动漫/文本二次压缩、$5\%$ 5--6 bit 量化色带、$4\%$ $5$--$11\,\text{px}$ 运动模糊与 $3\%$ 在线合成 $10$--$14\,\text{px}$ 深浅 UI 微字。同时引入指数边缘加权的\textbf{平坦区梯度平滑正则}（$\tau{=}0.02, \lambda_{\text{flat}}{=}0.20$）抑制天空与纯色界面的 GAN 颗粒：
+\begin{equation}
+  \mathcal{L}_{\text{flat}}(\hat{\mathbf{y}}, \mathbf{y}) =
+  \mathbb{E}\!\left[w_x \left|\Delta_x \hat{\mathbf{y}} - \Delta_x \mathbf{y}\right|\right]
+  + \mathbb{E}\!\left[w_y \left|\Delta_y \hat{\mathbf{y}} - \Delta_y \mathbf{y}\right|\right],
+  \label{eq:flat}
+\end{equation}
+其中 $w_d = \mathrm{sg}\!\left(\exp\!\left(-\overline{|\Delta_d \mathbf{y}|}/\tau\right)\right)$（$d \in \{x, y\}$），$\mathrm{sg}(\cdot)$ 表示停止梯度回传。
+
+\paragraph{率失真最小体积编码器（\texttt{WebP-RD}）。}
+传统固定高质量保存（如 WebP $q{=}95$）往往使修复后图像体积膨胀 $2\times$--$4\times$。我们的 \texttt{within\_rd\_budget} 在 WebP 质量区间 $q \in [72, 95]$ 上执行二分搜索，寻找在满足字节预算 $B = \lfloor r_{\max}\cdot |b_{\text{src}}| \rfloor$（默认 $r_{\max}{=}1.08$）且相对修复像素达到感知无损阈值（亮度 $\mathrm{PSNR}_Y \ge 41.0\,\text{dB}$）前提下的\emph{最小体积编码}：
+\begin{equation}
+  \begin{aligned}
+    q^\star = \min\Bigl\{\, q \in [72, 95] \;\Big|\; &|b(q)| \le B \;\wedge \\
+    &\mathrm{PSNR}_Y\!\left(\mathrm{dec}(b(q)), \hat{\mathbf{y}}\right) \ge 41.0\,\text{dB} \,\Bigr\}.
+  \end{aligned}
+  \label{eq:webprd}
+\end{equation}
+由于去噪清除了不可压缩的高频随机传感器熵，经 Mini 修复的照片通常反而比原始输入更小（体积比 $0.75\times$--$1.07\times$），同时画质明显更洁净。
+
+\subsection{稳定直接后训练与五重 GAN 防崩塌机制}
+\label{sec:gan}
+
+在 $4\times$ 盲超分任务上，从零训练轻量网络不仅收敛缓慢且显著落后于成熟预训练表征（见第~\ref{sec:ablation_span} 节）。因此，\textbf{Plus} 与 \textbf{Pro} 均直接从上游百万步 Real-ESRGAN 权重（\texttt{realesr-general-x4v3}、\texttt{realesr-animevideov3}、\texttt{RealESRGAN\_x4plus}、\texttt{RealESRGAN\_x4plus\_anime\_6B}）出发，以低学习率（$4\text{--}5\times 10^{-5}$、\texttt{bf16} 混合精度、多进程 CPU 退化）开展直接二阶段后训练，并独立运行 $3\text{k}$--$4\text{k}$ 步无 GAN 一阶段微调以导出 \texttt{-S1.pth} 锚点。
+
+二阶段生成器复合损失定义为：
+\begin{align}
+  \mathcal{L}_G &= \lambda_{\text{pix}} \mathcal{L}_{\text{Charb}}
+                 + \lambda_{\text{thin}} \mathcal{L}_{\text{thin}}
+                 + \lambda_{\text{weak}} \mathcal{L}_{\text{weak}}
+                 + \lambda_{\text{color}} \mathcal{L}_{\text{color}} \nonumber \\
+                &\quad + \lambda_{\text{perc}} \mathcal{L}_{\text{VGG}}
+                 + \lambda_{\text{dists}} \mathcal{L}_{\text{DISTS}}
+                 + \lambda_{\text{gan}} \mathcal{L}_{\text{GAN}}
+                 + \lambda_{\text{ldl}} \mathcal{L}_{\text{LDL}},
+  \label{eq:total_loss}
+\end{align}
+其中 $\mathcal{L}_{\text{Charb}} = \mathbb{E}[\sqrt{(\hat{\mathbf{y}}-\mathbf{y})^2 + 10^{-6}}]$ 为 Charbonnier 像素损失，$\mathcal{L}_{\text{VGG}}$ 抽取 VGG19 五层特征（\texttt{conv1\_2}--\texttt{conv5\_4}，权重 $(0.1, 0.1, 1, 1, 1)$），$\mathcal{L}_{\text{DISTS}}$ 在同组特征层上联合约束空间结构相关性与通道纹理统计~\cite{ding2020dists}，$\mathcal{L}_{\text{LDL}}$ 基于在线预测与 EMA 预测的 $7{\times}7$ 局部残差方差差值抑制局部伪影~\cite{liang2022ldl}，$\mathcal{L}_{\text{color}} = \|\mathrm{AvgPool}_{16}(\hat{\mathbf{y}}) - \mathrm{AvgPool}_{16}(\mathbf{y})\|_1$ 则在不干预高频锐度的前提下锁定全局色温。
+
+\paragraph{五重 GAN 防崩塌稳定机制。}
+早期实验中，使用随机初始化的 \texttt{UNetDiscriminatorSN}（$nf{=}64$）~\cite{wang2021realesrgan,miyato2018sn} 直接进行二阶段后训练极易出现判别器早期碾压崩塌（$\mathcal{L}_D \to 0.018, \mathcal{L}_{\text{GAN}} \to 10.28$）。我们通过五项协同策略彻底根除崩塌：
+（1）\textbf{双时间尺度更新（TTUR）}~\cite{heusel2017ttur}，$\eta_D = 0.5\,\eta_G$；
+（2）\textbf{G/D 同步热身与余弦退火}；
+（3）\textbf{单侧真实标签平滑}（$y_{\text{real}}{=}0.95$）；
+（4）\textbf{自适应判别器节流}，当 $\mathcal{L}_D < 0.30$（Mini~v2 中为 $0.35$）时跳过判别器参数更新；
+（5）\textbf{生成器对抗损失截断}，$\mathcal{L}_{\text{GAN}} = \min\!\left(4.0,\; \mathbb{E}[\mathrm{softplus}(-D(\hat{\mathbf{y}}))]\right)$。
+上述组合将全系列架构的 $\mathcal{L}_D$ 长期稳定锁定在 $[0.45, 0.68]$ 健康区间内。
+
+\subsection{分域线条几何损失：照片形态学 vs.\ 动漫带通弱边缘保护}
+\label{sec:line_loss}
+
+\paragraph{照片域：$3{\times}3$ 形态学细线损失。}
+在实拍照片与中英文档中，$1$--$2\,\text{px}$ 枯枝与细窄汉字笔画在全局 $L_1$ 中占比极微，极易变粗或断裂。我们在亮度通道 $Y$ 上用可微 \texttt{max\_pool2d} 构造 $3{\times}3$ 形态学黑帽（$\mathrm{BH}(Y) = \mathrm{close}_3(Y) - Y$）与顶帽（$\mathrm{TH}(Y) = Y - \mathrm{open}_3(Y)$）变换以显式保护细暗线与细亮线：
+\begin{equation}
+  \mathcal{L}_{\text{thin}}(\hat{\mathbf{y}}, \mathbf{y}) =
+  \|\mathrm{BH}(\hat{Y}) - \mathrm{BH}(Y)\|_1 + \|\mathrm{TH}(\hat{Y}) - \mathrm{TH}(Y)\|_1.
+  \label{eq:thin}
+\end{equation}
+
+\paragraph{动漫域根因诊断与 \textbf{Pro-Anime v2} 三层闭环修复。}
+$2\times$ 放大视觉审查揭示了动漫超分（包含上游 \texttt{RealESRGAN\_x4plus\_anime\_6B}）中的两类结构性缺陷：
+（1）$\mathcal{L}_{\text{thin}}$ 会将粗墨线外侧的 $1\,\text{px}$ JPEG 振铃误判为有效细暗线并锐化，从而在重度压缩老动画中雕刻出\emph{双线重影}；
+（2）高强度二阶噪声叠加绝对 $L_1$ 损失会诱导模型把浅灰铅笔线稿和暗底 $1\,\text{px}$ UI 细连线当作背景噪点抹除。
+
+我们通过三层闭环设计从源头根治这两类问题：
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{第一层（三分支均衡退化分布）：}$60\%$ 沿用标准 Real-ESRGAN 二阶退化~\cite{wang2021realesrgan}；$15\%$ 面向重度压缩老番与转存动画（$0.25\times$--$0.45\times$ 缩放、JPEG/WebP $Q14$--$34$、sinc 振铃及 $Q28$--$78$ 二次重存）；$25\%$ 为清晰/轻度下采样（含第二层），避免网络对细微结构产生条件反射式去噪。
+  \item \textbf{第二层（$8\%$ 同步低对比度素描/暗底 UI 增强）：}鉴于开源动漫语料中 $>95\%$ 为白底黑墨线，我们对 $8\%$ 训练样本在 \emph{GT 与 LQ 上同步}施加低对比度变换——以 $60\%$ 概率去饱和（$s \in [0, 0.25]$）模拟铅笔分镜，随后围绕中灰（$[0.42, 0.62]$）或暗灰（$[0.14, 0.32]$）进行线性对比度压缩（$c \in [0.18, 0.40]$）：
+  \begin{equation}
+    \mathbf{y}_{\text{lc}} = \mathrm{clip}\!\left(\mathrm{bg} + c \cdot (\mathbf{y} - \bar{\mathbf{y}}),\; 0,\; 1\right),
+    \label{eq:lowcontrast}
+  \end{equation}
+  从而在线生成充足的真实浅色线条监督对。
+  \item \textbf{第三层（关闭 $\mathcal{L}_{\text{thin}}$ + 带通相对弱边缘损失）：}置 $\lambda_{\text{thin}}{=}0$，并仅在真值梯度处于弱边缘带 $\Omega = \{p : 0.015 < g_{\text{gt}}(p) < 0.15\}$ 内施加相对 Sobel 梯度约束（$\epsilon{=}0.02, \lambda_{\text{weak}}{=}0.25$）：
+  \begin{equation}
+    \begin{aligned}
+      \mathcal{L}_{\text{weak}} &=
+      \frac{1}{\max(1, |\Omega|)} \sum_{p \in \Omega} \min\!\left(2.0,\; e_{\text{rel}}(p)\right), \\
+      e_{\text{rel}} &= \frac{|g_{\text{out}} - g_{\text{gt}}| + 0.5\left(|\Delta_x g| + |\Delta_y g|\right)}{g_{\text{gt}} + \epsilon},
+    \end{aligned}
+    \label{eq:weak}
+  \end{equation}
+  其中 $g = \sqrt{G_x^2 + G_y^2 + 10^{-8}}$ 为归一化亮度 Sobel 梯度幅值，$|\Delta_x g| = |G_x^{\text{out}} - G_x^{\text{gt}}|$。按其构造，$\mathcal{L}_{\text{weak}}$ 在平坦带噪背景（$g_{\text{gt}} \le 0.015$）与粗黑高对比度轮廓（$g_{\text{gt}} \ge 0.15$）上的\textbf{损失值与梯度均严格为 $0.0000$}（绝不放大背景颗粒、绝不制造双线重影），而分母 $(g_{\text{gt}} + \epsilon)$ 使得被抹除的浅灰细线（$\Delta \approx 18/255$）获得高达 $1.17$ 的完整惩罚（准确保留时为 $0.0000$）。图~\ref{fig:loss_heatmap} 给出了 $\mathcal{L}_{\text{thin}}$ 与 $\mathcal{L}_{\text{weak}}$ 在真实压缩老番、浅灰铅笔线稿与暗底 UI 细线上的像素级响应热力图，直观验证了上述选择性机理。
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_loss_heatmap.pdf}
+  \caption{\textbf{$\mathcal{L}_{\text{thin}}$（$3{\times}3$ 形态学）与 $\mathcal{L}_{\text{weak}}$（带通相对 Sobel，$0.015 < g_{\text{gt}} < 0.15$）像素级响应机理热力图对比。}
+  (a)~在重度压缩老动画上，$\mathcal{L}_{\text{thin}}$ 在 JPEG 振铃与粗墨线边界剧烈激活（诱发双线重影），而 $\mathcal{L}_{\text{weak}}$ 在平滑天空（$100.0\%$ 为零）与粗黑轮廓核上严格为 $0.000$；
+  (b)~在手绘铅笔线稿上，$\mathcal{L}_{\text{thin}}$ 被粗黑外轮廓主导，而 $\mathcal{L}_{\text{weak}}$ 精准锁定内部被抹除的浅灰肌肉/结构细线；
+  (c)~在暗底 UI 场景中，$\mathcal{L}_{\text{weak}}$ 清晰覆盖全部 $1\,\text{px}$ 低对比度细连线与背景网格。}
+  \label{fig:loss_heatmap}
+\end{figure*}
+
+\subsection{模式连通线性校准与连续 DNI}
+\label{sec:dni}
+
+由于低学习率后训练权重 $\theta_{\text{S2}}$ 与上游基座 $\theta_{\text{base}}$ 位于同一线性损失盆地（Mini~v2 与 Mini~v1 同理），纯二阶段权重偶尔在压缩文字或老番轮廓上出现拉普拉斯高频能量（$\mathrm{Lap}/\mathrm{GT}$）过冲。我们无需任何后处理滤波或推理分支，直接通过离线单权重线性插值完成发布校准：
+\begin{equation}
+  \theta_{\text{rel}} = \alpha\,\theta_{\text{S2}} + (1 - \alpha)\,\theta_{\text{base}},
+  \label{eq:blend}
+\end{equation}
+结合多桶定量指标与 1:1 视觉核验确定各档最优 $\alpha$（表~\ref{tab:models} 与第~\ref{sec:ablation_blend} 节）。推理期用户还可将 $\theta_{\text{rel}}$ 与配套一阶段锚点 $\theta_{\text{S1}}$ 按 $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ 连续插值（\texttt{--dni} $\gamma \in [0, 1]$），实现零额外算力的锐度/平滑度滑动控制。
+
+% ==============================================================================
+% 4. 实验与评测
+% ==============================================================================
+\section{实验与评测}
+\label{sec:exp}
+
+\subsection{实现细节与评测协议}
+\label{sec:setup}
+
+表~\ref{tab:recipes} 汇总了五档模型的精确训练配方。全部 $4\times$ 模型与 Mini~v2 均采用 \texttt{bf16} 混合精度、AdamW 优化器（$\beta_1{=}0.9, \beta_2{=}0.99$，权重衰减 $10^{-4}$）、梯度裁剪 $1.0$、EMA 衰减 $0.999$（Mini~v2 为 $0.9995$）及 $256{\times}256$ 高清裁块，配合 10 进程 CPU 并行退化将加速卡利用率保持在 $95\%$ 以上。
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Texelume 全系实测训练配方。}各项损失权重严格对应式~(\ref{eq:total_loss}) 与式~(\ref{eq:flat})；配套一阶段锚点（\texttt{-S1.pth}）在同数据域与学习率下关闭感知/GAN/LDL 损失训练。}
+  \label{tab:recipes}
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llccccccccccc@{}}
+    \toprule
+    \textbf{模型} & \textbf{训练域} & \textbf{步数 (S2/S1)} & \textbf{Bsz} & \textbf{LR} & $\lambda_{\text{pix}}$ & $\lambda_{\text{thin}}$ & $\lambda_{\text{weak}}$ & $\lambda_{\text{perc}}$ & $\lambda_{\text{dists}}$ & $\lambda_{\text{gan}}$ & $\lambda_{\text{ldl}}$ & $\lambda_{\text{flat}}$ \\
+    \midrule
+    \texttt{Mini-1x v2}   & 全 5 域（48K）         & 15k（接 v1）  & 24 & $3\times 10^{-5}$ & 1.0 & 0.35 & 0.00 & 0.60 & 0.50 & 0.025 & 1.00 & 0.20 \\
+    \texttt{Plus-Photo}   & 摄影/相机/人像/文本    & 25k / 4k      & 24 & $5\times 10^{-5}$ & 0.8 & 0.35 & 0.00 & 1.00 & 0.55 & 0.050 & 0.60 & 0.00 \\
+    \texttt{Plus-Anime}   & 动漫（12.4K）          & 18k / 3k      & 24 & $5\times 10^{-5}$ & 1.0 & 0.35 & 0.00 & 0.80 & 0.40 & 0.030 & 0.60 & 0.00 \\
+    \texttt{Pro-Photo}    & 摄影/相机/人像/文本    & 30k / 4k      & 16 & $4\times 10^{-5}$ & 0.8 & 0.35 & 0.00 & 1.00 & 0.60 & 0.050 & 0.65 & 0.00 \\
+    \texttt{Pro-Anime v2} & 动漫（\texttt{--anime-v2}） & 20k / 3k & 24 & $4\times 10^{-5}$ & 1.2 & 0.00 & 0.25 & 0.85 & 0.35 & 0.030 & 0.80 & 0.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{评测基准与统一硬件环境。}
+全部跨家族评测均在同一台 Apple M1 MPS 设备上执行（$4\times$ 为 $256{\to}1024$，$1\times$ 为 $512{\times}512$），采用严格零泄露的分层留出测试集：
+（1）\textbf{$4\times$ 真实摄影套件}（28 图，均衡覆盖清晰、压缩、模糊、噪声 4 桶各 5 张及 8 对真实佳能/尼康单反成对图）；
+（2）\textbf{$4\times$ 动漫与 3D 套件}（24 图，4 类退化各 6 张），另设 \textbf{96 图四桶扩展动漫评测集}；
+（3）\textbf{$1\times$ 原生修复套件}（16 图，覆盖 JPEG $Q28$、传感器噪声 $\sigma{=}22$ + 模糊 + $Q72$ 与清晰原图无损透传）；
+（4）\textbf{Mini 16 场景综合评测}（6 项核心 + 10 项极端对抗压力 + 二次运行幂等性）；
+（5）\textbf{14 类 162 图摄影全量体检}（涵盖单反、极限 ISO、重度 JPEG $Q18$、运动/散焦模糊、中英文字、暗底 UI 与平滑天空）。
+评价指标包括 PSNR（$\uparrow$）、SSIM（$\uparrow$）、AlexNet LPIPS~\cite{zhang2018lpips}（$\downarrow$，核心感知指标）、高频能量比 $\mathrm{Lap}/\mathrm{GT}$ 与低频色偏 $\Delta\text{RGB}$（$\downarrow$）。
+
+\subsection{跨家族基准对比（vs.\ Real-ESRGAN 与 Waifu2x）}
+\label{sec:benchmarks}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_pareto_4x.pdf}
+  \caption{\textbf{$4\times$ 摄影与 $4\times$ 动漫速度--质量帕累托前沿}（同一 Apple M1 MPS 实测 $256{\to}1024$）。越靠左下代表速度越快、感知误差越低，Texelume 在两大领域均建立起显著领先的前沿边界。}
+  \label{fig:pareto}
+\end{figure*}
+
+\paragraph{$4\times$ 真实摄影场景。}
+表~\ref{tab:photo4x} 与图~\ref{fig:pareto}(a) 展示了 Texelume 与 Real-ESRGAN~\cite{wang2021realesrgan}、Waifu2x~\cite{nagadomi2023nunif} 的横向对比。旗舰档 \textbf{Texelume Pro-Photo} 取得最低感知误差（\textbf{0.1926} LPIPS），在同等延迟（$1.61\,\text{s}$）下相比 \texttt{RealESRGAN\_x4plus} 降低 \textbf{7.7\%} LPIPS 并提升 \textbf{+0.80\,dB} PSNR 与 $+0.0177$ SSIM，相比 \texttt{Waifu2x Swin-UNet-Photo} 降低 \textbf{14.7\%} LPIPS。端侧档 \textbf{Texelume Plus-Photo}（$113.6\,\text{ms}, 4.65\,\text{MB}$）在同等速度下相比 \texttt{realesr-general-x4v3} 降低 \textbf{14.2\%} LPIPS（PSNR $+0.74\,\text{dB}$），相比 \texttt{Waifu2x UpConv7-Photo} 快 \textbf{5.0$\times$} 且 LPIPS 降低 \textbf{36.4\%}，并以 \textbf{15.6$\times$} 的速度优势逼近 \texttt{Waifu2x Swin-UNet-Photo}（$0.2258$）。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$4\times$ 真实摄影跨家族基准}（5 桶均衡退化含真实佳能/尼康单反成对图，Apple M1 MPS $256{\to}1024$）。}
+  \label{tab:photo4x}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{模型} & \textbf{体积} & \textbf{M1 ms} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} \\
+    \midrule
+    \ours{Texelume Pro-Photo}       & 63.9 MB & 1614.9 & 22.13 & 0.6622 & \best{0.1926} \\
+    \texttt{RealESRGAN\_x4plus}     & 63.9 MB & 1631.7 & 21.33 & 0.6445 & 0.2087 \\
+    \texttt{Waifu2x Swin-UNet}      & 16.4 MB & 1772.2 & 22.71 & \best{0.6812} & 0.2258 \\
+    \ours{Texelume Plus-Photo}      &  4.7 MB &  113.6 & 22.01 & 0.6683 & \best{0.2323} \\
+    \texttt{realesr-general-wdn}    &  4.7 MB &  112.1 & 21.73 & 0.6418 & 0.2508 \\
+    \texttt{realesr-general-x4v3}   &  4.7 MB &  110.4 & 21.27 & 0.6670 & 0.2707 \\
+    \texttt{Waifu2x UpConv7}        &  4.2 MB &  566.8 & \best{23.00} & 0.6794 & 0.3651 \\
+    \texttt{Bicubic 4x}             &  ---    &    6.3 & 22.48 & 0.6498 & 0.4554 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig_mini_and_dni.pdf}
+  \caption{\textbf{原生 $1\times$ 修复基准与连续 \texttt{--dni} 调节曲线。}(a)~\textbf{Texelume Mini $1\times$} 取得最低退化感知误差（$0.101$ LPIPS）与最高清晰无损保真度（$53.9\,\text{dB}$），同时比 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 快 $17.9\times$；(b)~在一阶段锚点（$\gamma{=}0$）与二阶段权重（$\gamma{=}1$）间线性插值可平滑遍历失真--感知前沿。}
+  \label{fig:mini_dni}
+\end{figure*}
+
+\paragraph{$4\times$ 动漫与 3D 动画场景。}
+表~\ref{tab:anime4x} 与图~\ref{fig:pareto}(b) 显示动漫域优势更为显著。\textbf{Texelume Pro-Anime}（$561.8\,\text{ms}, 17.1\,\text{MB}$）以 \textbf{0.1520} LPIPS 领跑全场，相比 \texttt{RealESRGAN\_x4plus\_anime\_6B} 降低 \textbf{10.2\%} LPIPS 且 PSNR 提升 \textbf{+1.36\,dB}，相比 \texttt{Waifu2x Swin-UNet-Art} 快 \textbf{3.1$\times$} 且 LPIPS 降低 \textbf{37.2\%}。在 96 图四桶扩展评测中，Pro-Anime 取得 $25.94\,\text{dB}$ PSNR（$+1.27\,\text{dB}$）、$0.7980$ SSIM、\textbf{0.1492} LPIPS（较 $0.1791$ 降 \textbf{16.7\%}）且色偏降低 $28\%$（$\Delta\text{RGB}$ $1.83$ vs.\ $2.53$）。仅 $2.4\,\text{MB}$ 的 \textbf{Texelume Plus-Anime}（$63.0\,\text{ms}$）在同等延迟下较 \texttt{realesr-animevideov3} 降 \textbf{20.9\%} LPIPS，并在速度（快 $9.1\times$--$27.9\times$）与感知质量（LPIPS 降 $19.5\%$--$27.2\%$）上全面超越三款 Waifu2x 动漫模型。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$4\times$ 动漫与 3D 动画跨家族基准}（4 桶均衡退化，Apple M1 MPS $256{\to}1024$）。}
+  \label{tab:anime4x}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{模型} & \textbf{体积} & \textbf{M1 ms} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} \\
+    \midrule
+    \ours{Texelume Pro-Anime}        & 17.1 MB &  561.8 & 23.93 & 0.7815 & \best{0.1520} \\
+    \texttt{RealESRGAN\_anime\_6B}   & 17.1 MB &  535.9 & 22.58 & 0.7598 & 0.1693 \\
+    \ours{Texelume Plus-Anime}       &  2.4 MB &   63.0 & 25.09 & 0.7913 & \best{0.1950} \\
+    \texttt{Waifu2x Swin-UNet-Art}   & 16.4 MB & 1760.2 & \best{26.15} & \best{0.7978} & 0.2421 \\
+    \texttt{realesr-animevideov3}    &  2.4 MB &   63.8 & 24.94 & 0.7812 & 0.2465 \\
+    \texttt{Waifu2x UpConv7-Art}     &  4.2 MB &  576.0 & 25.61 & 0.7787 & 0.2663 \\
+    \texttt{Waifu2x CUnet-Art}       &  9.8 MB & 1160.2 & 25.64 & 0.7824 & 0.2679 \\
+    \texttt{Bicubic 4x}              &  ---    &    6.3 & 24.84 & 0.7316 & 0.4226 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{$1\times$ 原生修复与连续 \texttt{--dni} 曲线。}
+表~\ref{tab:mini1x} 与图~\ref{fig:mini_dni} 给出了原生 $1\times$ 修复基准与连续失真--感知调节曲线。完全从零训练的 \textbf{Texelume Mini $1\times$}（$512^2$ 仅需 $328.6\,\text{ms}$）取得 \textbf{0.1008} 退化均值 LPIPS 与 \textbf{53.93\,dB} 清晰原图保真度，相比 \texttt{Waifu2x Swin-UNet-Photo $1\times$}（$0.1328$ LPIPS、$42.37\,\text{dB}$ 清晰保真）感知误差低 \textbf{24.1\%}、原图无损度高 $+11.56\,\text{dB}$，同时快 \textbf{17.9$\times$}。图~\ref{fig:mini_dni}(b) 证实滑动 \texttt{--dni} $\gamma \in [0, 1]$ 可在各档位模型上平滑切换保真度与锐度。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$1\times$ 原生修复基准}（Apple M1 MPS $512{\times}512$）。退化均值为 JPEG $Q28$ 与传感器噪声（$\sigma{=}22$ + 模糊 + $Q72$）的平均指标。}
+  \label{tab:mini1x}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{模型} & \textbf{M1 ms} & \textbf{退化 LPIPS$\downarrow$} & \textbf{退化 PSNR$\uparrow$} & \textbf{原图无损 PSNR$\uparrow$} \\
+    \midrule
+    \ours{Texelume Mini 1x}        &  328.6 & \best{0.1008} & 31.17 & \best{53.93} \\
+    \texttt{Waifu2x Swin-UNet 1x}  & 5895.4 & 0.1328 & \best{31.93} & 42.37 \\
+    \texttt{Legacy v0.0.1 1x}      &  483.5 & 0.1542 & 29.42 & 31.81 \\
+    \texttt{Waifu2x UpConv7 1x}    &  194.1 & 0.2054 & 29.62 & 50.92 \\
+    \texttt{退化输入原图}           &  ---   & 0.2465 & 28.44 & $\infty$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{定性视觉对比}
+\label{sec:visual}
+
+图~\ref{fig:vis_photo}、图~\ref{fig:vis_anime} 与图~\ref{fig:vis_mini} 展示了三档核心模型的 1:1 视觉效果对比：
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Pro-Photo $4\times$（图~\ref{fig:vis_photo}）：}在真实尼康单反织物（第 c 行）上，\texttt{RealESRGAN\_x4plus} 伪造出明显裂纹状黑线，而 Texelume Pro-Photo 真实还原了编织肌理（该样本 LPIPS 降 $24.9\%$）；在野生动物毛发（第 a 行）与高对比度冬枝（第 b 行）上，形态学细线损失与 DISTS 监督保留了自然毛丝与 $1$--$2\,\text{px}$ 细枝且无发黑加粗。
+  \item \textbf{Pro-Anime $4\times$（图~\ref{fig:vis_anime}）：}三层弱边缘保护管线在重度压缩老动画上重建出锐利墨线且无双线重影（第 a 行），在暗色节点图上完整保住 $1\,\text{px}$ 浅灰连线而对比基线出现断裂涂抹（第 b 行），在 3D 动画电影帧中保持自然光影与柔和云层而不生硬套黑边（第 c 行），并在手绘铅笔线稿中完整留住内部浅灰结构线（第 d 行）。
+  \item \textbf{Mini $1\times$（图~\ref{fig:vis_mini}）：}以 $18\times$ 于 \texttt{Waifu2x Swin-UNet-Photo $1\times$} 的推理速度，干净去除高 ISO 天空噪点同时保住石墙质感（第 a 行），强力消除 JPEG $Q20$ 块效应还原毛发树皮（第 b 行），彻底抹平 5-bit 天空阶梯色带而 Waifu2x 仍残留明显断层（第 c 行），并彻底净化 JPEG $Q18$ 中英文文档蚊式噪点（第 d 行）。
+\end{itemize}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_photo.jpg}
+  \caption{\textbf{$4\times$ 真实摄影定性视觉对比：}\textbf{Texelume Pro-Photo} 对比上游 \texttt{RealESRGAN\_x4plus}（同为 $63.9\,\text{MB}$ \texttt{RRDBNet-23}）。建议放大观察野生动物毛发质感、冬枝细梢、单反织物真纹理（无幻觉裂纹）及古石砌面。}
+  \label{fig:vis_photo}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_anime.jpg}
+  \caption{\textbf{$4\times$ 动漫、3D 电影与线稿定性视觉对比：}\textbf{Texelume Pro-Anime} 对比上游 \texttt{RealESRGAN\_x4plus\_anime\_6B}（同为 $17.1\,\text{MB}$ \texttt{RRDBNet-6B}）。三层弱边缘管线同时兼顾老番锐利墨线、暗底 $1\,\text{px}$ 细连线、自然 3D 光影与浅灰铅笔线条保留。}
+  \label{fig:vis_anime}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_mini.jpg}
+  \caption{\textbf{$1\times$ 原生修复定性视觉对比：}\textbf{Texelume Mini $1\times$}（$329\,\text{ms}$）对比 \texttt{Waifu2x Swin-UNet-Photo $1\times$}（$5.90\,\text{s}$，慢 $18\times$）。Texelume Mini 在消除 5-bit 天空色带与重度 JPEG $Q18$ 文档蚊式噪点方面优势显著，且输出文件体积维持在原图的 $0.75\times$--$1.07\times$。}
+  \label{fig:vis_mini}
+\end{figure*}
+
+\FloatBarrier
+\subsection{消融实验与关键工程发现}
+\label{sec:ablations}
+
+\subsubsection{直接后训练 vs.\ 从零训练 \texttt{SPAN-48}}
+\label{sec:ablation_span}
+我们曾在全量 48K 数据上从零训练了 $60{,}000$ 步 \texttt{SPAN-48}~\cite{wan2024span} 作为 Plus 档候选架构。但在同基准测试下，\texttt{SPAN-48} 在 Apple M1 MPS 上耗时达 $283.9\,\text{ms}$（较 \texttt{SRVGG32} 的 $144.7\,\text{ms}$ 慢 $2.0\times$），且明显欠收敛（五桶实拍留出测试集 LPIPS 仅 $0.3370$，远逊于后训练 \texttt{SRVGG32} 的 $0.2215$）。转为从 \texttt{realesr-general-x4v3} 直接低学习率后训练后，仅 200 步即全面反超 60k 步从零模型，证实继承百万步自然图像先验对轻量 $4\times$ 超分具有压倒性的算力与延迟优势。
+
+\subsubsection{模式连通线性校准（\texttt{Pro-Anime} 融合扫参）}
+\label{sec:ablation_blend}
+表~\ref{tab:blend} 与图~\ref{fig:blend} 展示了线性融合 $\theta(\alpha) = \alpha\theta_{\text{S2}} + (1{-}\alpha)\theta_{\text{anime\_6B}}$ 在 96 张四桶动漫测试集上的变化规律。随着 $\alpha$ 增至 $0.50$，均值 PSNR 与 LPIPS 单调提升，但锐度比 $\mathrm{Lap}/\mathrm{GT}$ 从 $0.952$ 降至 $0.545$，使重度压缩老番墨线略显柔和；而取 $\alpha{=}0.35$（\textbf{B35}）时，LPIPS 降低 \textbf{16.7\%}（$0.1791 \to 0.1492$）、色偏降低 \textbf{28\%}（$2.53 \to 1.83$），同时将 $\mathrm{Lap}/\mathrm{GT}$ 维持在 $0.651$，兼得锐利墨线与浅灰铅笔线完整性。同理，\textbf{Plus-Photo} 在 $\alpha{=}0.55$ 处彻底消除纯二阶段高频过冲（$\mathrm{Lap}/\mathrm{GT}$ 高达 $1.37$）诱发的文字空心振铃；\textbf{Plus-Anime} 在 $\alpha{=}0.50$ 处 $100\%$ 消除老番双线重影，同时在 48 对留出动漫测试中保持较 \texttt{realesr-animevideov3} 降低 $26.0\%$ 的 LPIPS 增益。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_blend_sweep.pdf}
+  \caption{\textbf{\texttt{Pro-Anime} 96 图模式连通线性校准曲线。}扫参 $\alpha$ 清晰刻画了感知误差（LPIPS$\downarrow$）与轮廓锐度（$\mathrm{Lap}/\mathrm{GT}$）的平衡关系，\textbf{B35}（$\alpha{=}0.35$）在降 $16.7\%$ LPIPS 的同时保持老番墨线锐利。}
+  \label{fig:blend}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{\texttt{Pro-Anime} 线性校准扫参结果}（96 张留出四桶动漫测试集）。最终晋升 \textbf{B35} 为 \texttt{Texelume-Pro-Anime.pth}。}
+  \label{tab:blend}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{候选版本} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} & \textbf{Lap/GT} & $\Delta\textbf{RGB}\downarrow$ \\
+    \midrule
+    \texttt{anime\_6B} ($\alpha{=}0.00$) & 24.67 & 0.7766 & 0.1791 & 0.952 & 2.53 \\
+    \texttt{B25} ($\alpha{=}0.25$)       & 25.60 & 0.7925 & 0.1575 & 0.730 & 2.00 \\
+    \texttt{B30} ($\alpha{=}0.30$)       & 25.77 & 0.7953 & 0.1526 & 0.690 & 1.92 \\
+    \ours{B35 ($\alpha{=}0.35$，发布版)} & 25.94 & 0.7980 & \best{0.1492} & 0.651 & 1.83 \\
+    \texttt{B40} ($\alpha{=}0.40$)       & 26.10 & 0.8005 & 0.1461 & 0.614 & 1.76 \\
+    \texttt{B50} ($\alpha{=}0.50$)       & \best{26.41} & \best{0.8052} & 0.1427 & 0.545 & \best{1.62} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsubsection{零退化微调验证（\texorpdfstring{\texttt{Mini v1} $\to$ \texttt{Mini v2}}{Mini v1 to Mini v2}）}
+\label{sec:ablation_mini}
+表~\ref{tab:miniv2} 展示了 Mini~v1 与 15k 步 Mini~v2 在 16 场景综合评测上的代表性对比。70/30 防遗忘配比与 $\mathcal{L}_{\text{flat}}$ 带来大幅压力项突破：5-bit 天空色带 PSNR 暴涨 $+9.49\,\text{dB}$、LPIPS 暴降 $92.2\%$ 且色偏下降 $89\%$；极端暗光高 ISO（$\sigma{=}34$）LPIPS 降 $17.2\%$；暗底 UI 小字降 $11.9\%$；WebP $Q20$ 降 $11.5\%$；二次幂等性升至 $56.07\,\text{dB}$，且核心 JPEG、传感噪声与动漫指标同步提升。进一步做 $0.85\,\text{v2}_{15\text{k}} + 0.15\,\text{v1}$ 校准后，清晰原图无损度回升至 $53.93\,\text{dB}$ 并正式发布为 \texttt{Texelume-Mini-1x.pth}。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{16 场景精选消融：\texttt{Mini v1} 对比 \texttt{Mini v2}（15k 步）。}70/30 配比 + $\mathcal{L}_{\text{flat}}$ 全面攻克 5 项边界难题并提升二次幂等性。}
+  \label{tab:miniv2}
+  \footnotesize
+  \renewcommand{\arraystretch}{0.92}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{评测场景} & \multicolumn{2}{c}{\textbf{PSNR (dB)$\uparrow$}} & \multicolumn{2}{c}{\textbf{LPIPS$\downarrow$}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & \texttt{v1} & \texttt{v2 (15k)} & \texttt{v1} & \texttt{v2 (15k)} \\
+    \midrule
+    核心：JPEG $Q28$            & 29.33 & \best{29.51} & 0.0735 & \best{0.0724} \\
+    核心：传感噪声 $\sigma{=}22$ & 28.18 & \best{28.20} & 0.1049 & \best{0.1000} \\
+    核心：动漫 $1\times$        & 31.34 & \best{31.53} & 0.0860 & \best{0.0826} \\
+    压力：WebP $Q20$            & 30.80 & \best{31.06} & 0.1209 & \best{0.1070} \\
+    压力：二次压缩老动画        & \best{26.66} & 26.36 & 0.0735 & \best{0.0650} \\
+    压力：运动模糊 $9\,\text{px}$ & 26.72 & \best{26.73} & 0.2762 & \best{0.2603} \\
+    压力：暗光高 ISO $\sigma{=}34$ & 29.66 & \best{29.90} & 0.1755 & \best{0.1454} \\
+    压力：暗底 UI 微字          & \best{26.55} & 26.03 & 0.0312 & \best{0.0275} \\
+    压力：5-bit 天空色带        & 32.63 & \best{42.12} & 0.1991 & \best{0.0156} \\
+    \midrule
+    二次运行幂等性（PSNR）      & 54.17 & \best{56.07} & ---    & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{负结果复盘：为何严格拒绝 \texttt{Pro-Photo v2}}
+\label{sec:ablation_reject}
+遵循透明与严格的零退化发布纪律，我们同样报告一项极具启发性的负结果。为进一步强化 \texttt{Pro-Photo v1} 在极暗光散焦单反边缘上的对比度，我们在融合后的 v1 权重基础上开展了 10k 步 \texttt{Pro-Photo v2} 微调（$3\times$ 相机对过采样、$20\%$ 暗光散焦与 $15\%$ 双重 JPEG $Q15$--$26$），未再与 \texttt{RealESRGAN\_x4plus} 重融合。在 14 类 162 图全量体检中（表~\ref{tab:prophoto_reject}），\texttt{v1} 在 \textbf{13/14 类别}上击败 \texttt{x4plus}，而 \texttt{v2 (10k)} 仅在 6/14 类别上优于 \texttt{v1}、在 8/14 类别上倒退——真实单反胜率由 $56.2\%$ 骤降至 $18.8\%$，极限 ISO $\sigma{=}32$ LPIPS 恶化（$0.2508 \to 0.2784$），重度 JPEG $Q18$ 与平滑天空亦出现回退。其根因在于直接从已融合权重继续微调且未配合 USM 锐化真值与后置锚点校准，使参数偏离了 \texttt{x4plus} 的高频先验盆地。因此我们果断淘汰 \texttt{Pro-Photo v2}，保留全面稳健的 \texttt{Pro-Photo v1} 发布。
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{14 类 162 图摄影体检（LPIPS$\downarrow$）：\texttt{x4plus} vs.\ \texttt{Pro-Photo v1} vs.\ 被拒 \texttt{v2}。}\texttt{v1} 在 13/14 类胜过 \texttt{x4plus}，而 \texttt{v2} 在 8/14 类劣于 \texttt{v1} 故被拒绝。}
+  \label{tab:prophoto_reject}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \renewcommand{\arraystretch}{0.92}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{评测子类别（14 类节选）} & \texttt{x4plus} & \ours{Pro-Photo v1} & \texttt{v2 (10k)} \\
+    \midrule
+    清晰 $4\times$ 下采样                         & 0.1620 & 0.1271 & \best{0.1182} \\
+    压缩退化                                      & 0.2102 & \best{0.2003} & 0.2046 \\
+    传感器噪声退化                                & 0.1732 & \best{0.1504} & 0.1534 \\
+    真实佳能/尼康单反成对                         & 0.1878 & \best{0.1785} & 0.1864 \\
+    极限高 ISO $\sigma{=}32$                      & 0.3344 & \best{0.2508} & 0.2784 \\
+    重度 JPEG $Q18$                               & 0.2437 & \best{0.2389} & 0.2544 \\
+    平滑天空无颗粒                                & 0.1024 & \best{0.0987} & 0.1235 \\
+    中文印刷文档                                  & 0.1826 & 0.1601 & \best{0.1456} \\
+    \midrule
+    \textbf{胜过 \texttt{x4plus} 类别数}          & ---    & \best{13 / 14} & 12 / 14 \\
+    \textbf{胜过 \texttt{v1} 类别数}              & 1 / 14 & ---            & 6 / 14（淘汰） \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% 5. 局限性与未来工作
+% ==============================================================================
+\section{局限性与未来工作}
+\label{sec:limitations}
+
+尽管 Texelume 覆盖了广泛的真实修复场景，当前 v1.0.0 仍存在三项已知边界：
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{\texttt{Pro-Photo} 在极暗光重度散焦上的保守锐度。}在极低亮度且严重失焦的砖墙等样本中，较高权重 LDL 抑制（$\lambda_{\text{ldl}}{=}0.65$）优先保障几何保真与 $+2.6\,\text{dB}$ PSNR 优势，主观边缘对比度偶较 \texttt{RealESRGAN\_x4plus} 略显柔和。
+  \item \textbf{\texttt{Mini $1\times$} 在极限字节预算下的量化妥协。}当用户对本身已高度压缩的小体积 JPEG 强行设定严苛体积上限（如 \texttt{--max-ratio 1.00}）时，WebP 编码质量可能被迫低于 $41\,\text{dB}$ 感知无损目标。
+  \item \textbf{视频时序一致性。}虽然 \texttt{Texelume-Plus-Anime} 单帧仅需 $63\,\text{ms}$ 可用于视频逐帧修复，但单图模型缺少显式帧间时序传播，在连续运动画面中仍可能存在细微闪烁。
+\end{enumerate}
+
+后续 v2.0 路线图聚焦 \textbf{Texelume-Video}，将本文的稳定后训练与带通弱边缘保护方案扩展至基于 \texttt{AnimeSR}~\cite{wu2022animesr} 与 \texttt{RealBasicVSR}~\cite{chan2022realbasicvsr} 的双线时序视频超分架构。
+
+% ==============================================================================
+% 6. 结论
+% ==============================================================================
+\section{结论}
+\label{sec:conclusion}
+
+本文提出了面向实用场景的多档位图像修复与盲超分辨率开源套件 \textbf{Texelume}，覆盖原生 $1\times$ 修复（\textbf{Mini}）、端侧高速 $4\times$ 超分（\textbf{Plus}）与旗舰级 $4\times$ 超分（\textbf{Pro}）。通过整合 48K 防泄露多域语料库、五重 GAN 稳定机制、分域线条几何损失（包含面向动漫的零副作用带通弱边缘保护闭环）、模式连通线性权重校准以及率失真 WebP 编码器，Texelume 在真实摄影、文档、二维/三维动画及原生 $1\times$ 修复任务上全面推进了相对 Real-ESRGAN 与 Waifu2x 的速度--质量帕累托前沿。我们希望全部开源的权重、训练管线以及坦诚呈现的消融与负结果分析，能为实用图像修复系统的工程复现提供坚实参考。
+
+% ==============================================================================
+% 参考文献
+% ==============================================================================
+{\scriptsize\linespread{0.96}\selectfont
+\setlength{\bibsep}{0.6pt}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+}
+
+\end{document}

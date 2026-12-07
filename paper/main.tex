@@ -1,0 +1,667 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ==============================================================================
+% CVPR / ICCV / arXiv Technical Report Styling (aligned with arXiv:2107.10833)
+% Compatible with pdfLaTeX (arXiv / Overleaf), XeLaTeX, and Tectonic.
+% ==============================================================================
+\ifdefined\XeTeXversion\else
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,left=0.68in,right=0.68in,top=0.74in,bottom=0.76in,columnsep=0.26in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{titlesec}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=teal!75!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+% Generous float fractions so full-width visual comparison grids place immediately
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.72}
+
+% Section header styling (compact, crisp CVPR/ICCV typography)
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 1pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 1pt minus 1pt}{2pt}
+
+\captionsetup{font=small,labelfont=bf,skip=3.5pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\ours}[1]{\textbf{#1}}
+\newcommand{\ie}{\textit{i.e.}}
+\newcommand{\eg}{\textit{e.g.}}
+\newcommand{\etal}{\textit{et al.}}
+\newcommand{\vs}{\textit{vs.}}
+
+\begin{document}
+
+% ==============================================================================
+% Title, Author & Full-Width Page-1 Teaser (Signature arXiv:2107.10833 Layout)
+% ==============================================================================
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\begin{center}
+  {\LARGE\bfseries Texelume: A Multi-Tier Practical Image Restoration and Blind Super-Resolution Suite via Stabilized Post-Training and Weak-Edge Preservation\par}
+  \vspace{10pt}
+  {\large Kai Ma\par}
+  \vspace{3pt}
+  {\normalsize Independent Researcher \quad\textperiodcentered\quad \texttt{qingj1314@163.com}\par}
+  \vspace{3pt}
+  {\small
+    Code: \url{https://github.com/QingJ01/Texelume} \quad\textbar\quad
+    Weights: \url{https://huggingface.co/QingJ01/Texelume}
+  \par}
+\end{center}
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=\textwidth]{figures/fig_teaser.jpg}
+  \vspace{-10pt}
+  \captionof{figure}{\textbf{Texelume split-view visual overview} across all three decoupled model tiers (left: degraded input; right: Texelume restoration).
+  (a)~\textbf{Pro-Photo $4\times$} (\texttt{RRDBNet-23}) recovers natural wildlife fur without oil-paint smearing;
+  (b)~\textbf{Pro-Anime $4\times$} (\texttt{RRDBNet-6B}) produces razor-sharp 2D ink contours while preserving faint lines;
+  (c)~\textbf{Plus-Anime $4\times$} (\texttt{SRVGG16}, $63\,\text{ms}$ on Apple M1 MPS) cleans 3D animated frames at on-device latency;
+  (d)~\textbf{Mini $1\times$} (\texttt{NAFNetMini}, trained from scratch) removes severe high-ISO sensor noise on ornate low-light calligraphy without file-size bloat.}
+  \label{fig:teaser}
+\end{center}
+\vspace{8pt}
+}]
+
+% ==============================================================================
+% Abstract
+% ==============================================================================
+\begin{abstract}
+Although blind super-resolution frameworks such as Real-ESRGAN and Waifu2x have enabled practical restoration from synthetic degradations, deploying them across diverse everyday photography, documents, anime, and resource-constrained consumer devices exposes four persistent gaps: (i) the absence of a native $1\times$ restoration model that cleans high-ISO noise, JPEG/WebP artifacts, and gradient banding without harming already-clean inputs or inflating file size; (ii) texture hallucination, ringing overshoot, and double-edge ghosting on heavily compressed vintage animation and bilingual text; (iii) erasure of low-contrast thin structures such as grey pencil sketches and $1\,\text{px}$ dark-UI wires under aggressive noise synthesis and absolute-$L_1$ supervision; and (iv) limited compute-tiered coverage across the speed--quality Pareto frontier.
+We present \textbf{Texelume}, an open-source three-tier restoration suite comprising \textbf{Mini} ($1\times$ from-scratch \texttt{NAFNetMini} paired with a rate-distortion WebP solver), \textbf{Plus} ($4\times$ on-device \texttt{SRVGG32/16}), and \textbf{Pro} ($4\times$ flagship \texttt{RRDBNet-23/6B}), trained on a leakage-firewalled $48{,}384$-image multi-domain corpus.
+Our methodology combines five-part GAN collapse prevention, domain-specific line geometry losses---contrasting photo morphological Black-Hat/Top-Hat supervision with a three-layer band-pass weak-edge preservation pipeline for animation---and mode-connected linear weight calibration paired with GAN-free Stage-1 anchors for continuous inference-time distortion--perception control (\texttt{--dni}).
+Across stratified held-out benchmarks on Apple M1 MPS, \textbf{Texelume Pro-Photo} lowers LPIPS by $7.7\%$ ($+0.80\,\text{dB}$ PSNR) over \texttt{RealESRGAN\_x4plus}; \textbf{Pro-Anime} reduces 96-image 4-bucket LPIPS by $16.7\%$ ($+1.27\,\text{dB}$ PSNR, $-28\%$ color drift) over \texttt{RealESRGAN\_x4plus\_anime\_6B}; \textbf{Plus-Anime} runs in $63\,\text{ms}$ while outperforming the entire Waifu2x anime family in both speed (up to $27.9\times$) and perceptual quality; and \textbf{Mini $1\times$} reaches $0.1008$ degraded LPIPS with $53.93\,\text{dB}$ clean pass-through at $17.9\times$ the speed of \texttt{Waifu2x Swin-UNet-Photo $1\times$}.
+All code, training pipelines, and verified weights are publicly released under BSD-3-Clause.
+\end{abstract}
+
+% ==============================================================================
+% 1. Introduction
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Blind image restoration and super-resolution (SR) aim to recover high-quality (HQ) visual content from unknown real-world degradations including optical defocus, high-ISO sensor noise, repeated lossy JPEG/WebP transcoding, color banding, and web resizing~\cite{wang2021realesrgan,zhang2021bsrgan}.
+Real-ESRGAN~\cite{wang2021realesrgan} established an influential paradigm by training deep restoration networks with pure high-order synthetic degradations and a spectrally normalized U-Net discriminator, while Waifu2x~\cite{nagadomi2023nunif} popularized anime and photographic restoration across lightweight CNN and Swin-UNet backbones.
+
+Despite their widespread adoption, deploying a single general-purpose SR checkpoint in real-world consumer pipelines reveals four structural failure modes:
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Lack of native $1\times$ storage-bounded restoration.} Many everyday workflows---cleaning messaging-compressed photos, smartphone dark-ISO captures, or document screenshots---do not require $4\times$ upscaling ($16\times$ pixel increase). Running $4\times$ SR followed by downscaling wastes compute, harms already-clean inputs, and bloats storage size.
+  \item \textbf{Artifact overshoot and hallucination.} Pure GAN-trained blind SR models frequently synthesize false high-frequency micro-textures on real DSLR fabrics, induce hollow ringing on small CJK/Latin characters, or carve double-edge ghosting artifacts along heavily compressed cartoon contours.
+  \item \textbf{Erasure of low-contrast faint lines.} Because standard training pipelines pair heavy additive noise with absolute-$L_1$ loss on high-contrast corpora, models reflexively treat faint grey pencil strokes and $1\,\text{px}$ dark-background UI wires as noise and wipe them out.
+  \item \textbf{Fragmented speed--quality Pareto coverage.} Users on laptops and Apple Silicon devices require sub-$120\,\text{ms}$ models for interactive previews and video frames, whereas archival photography and vintage animation demand flagship RRDB capacity alongside continuous control over the perception--distortion tradeoff~\cite{blau2018perception,wang2019dni}.
+\end{enumerate}
+
+To address these challenges systematically, we introduce \textbf{Texelume}, an open-source multi-tier restoration suite decoupled by compute budget and restoration objective (Fig.~\ref{fig:teaser} and Fig.~\ref{fig:arch}).
+Rather than relying on brittle heuristic routers or a single over-compromised network, Texelume provides five specialized checkpoints across three tiers: \textbf{Mini} ($1\times$ native restoration trained completely from scratch), \textbf{Plus} ($4\times$ lightweight on-device SR), and \textbf{Pro} ($4\times$ flagship SR).
+Every checkpoint ships with a companion GAN-free Stage-1 (\texttt{-S1}) anchor for zero-overhead Deep Network Interpolation (\texttt{--dni})~\cite{wang2019dni}.
+
+Our main technical contributions are summarized as follows:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Three-tier decoupled restoration suite and anti-leakage 48K corpus.} We curate $48{,}384$ HQ images spanning five domains (\texttt{photo}, \texttt{anime}, \texttt{face}, \texttt{text}, and real \texttt{SIDD/DrealSR} camera pairs) guarded by a $959$-fingerprint SHA-256 and 64-bit dHash holdout firewall that guarantees strict train/test isolation.
+  \item \textbf{From-scratch native $1\times$ \texttt{NAFNetMini} with \texttt{WebP-RD} encoding and 70/30 zero-regression fine-tuning.} We design a $3.92\text{M}$-parameter activation-free residual U-Net achieving $53.93\,\text{dB}$ clean pass-through and $56.07\,\text{dB}$ two-pass idempotency, paired with a binary-search WebP rate-distortion solver that keeps output size at $0.75\times$--$1.07\times$ of input bytes.
+  \item \textbf{Stabilized direct post-training and mode-connected linear calibration.} We introduce a five-part GAN stabilization scheme that eliminates early discriminator collapse and demonstrate empirically that low-LR post-training from upstream checkpoints followed by single-weight linear calibration outperforms $60\text{k}$-step from-scratch \texttt{SPAN-48}~\cite{wan2024span} while suppressing Laplacian overshoot at zero runtime cost.
+  \item \textbf{Domain-specific line geometry losses.} We identify why $3\times 3$ morphological thin-line loss benefits natural twigs and documents yet induces double-edge ghosting in animation, and propose a three-layer \textbf{Pro-Anime v2} pipeline featuring a band-pass relative Sobel weak-edge loss with provable zero weight on flat regions and bold contours.
+\end{itemize}
+
+% ==============================================================================
+% 2. Related Work
+% ==============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Blind Super-Resolution and Practical Restoration.}
+Early CNN-based SR methods~\cite{dong2014srcnn} assumed known bicubic kernels and degraded sharply on real photographs.
+ESRGAN~\cite{wang2018esrgan} introduced Residual-in-Residual Dense Blocks (RRDB) and relativistic perceptual adversarial training, while BSRGAN~\cite{zhang2021bsrgan} and Real-ESRGAN~\cite{wang2021realesrgan} bridged the sim-to-real gap via shuffled and high-order synthetic degradations (anisotropic/generalized Gaussian blur, sinc ringing, Poisson--Gaussian noise, and multi-stage JPEG compression).
+Transformer-based architectures such as SwinIR~\cite{liang2021swinir} and Restormer~\cite{zamir2022restormer} improved long-range modeling at higher on-device latency, whereas compact networks including \texttt{SRVGGNetCompact}~\cite{wang2021realesrgan}, Waifu2x~\cite{nagadomi2023nunif}, and SPAN~\cite{wan2024span} targeted fast inference.
+Texelume builds directly on the \texttt{SRVGGNetCompact} and \texttt{RRDBNet} topologies for its $4\times$ tiers, showing how targeted post-training, loss engineering, and linear weight calibration substantially advance their Pareto frontier without changing runtime cost.
+
+\paragraph{Native $1\times$ Restoration Backbones.}
+For native-resolution denoising and deblurring, NAFNet~\cite{chen2022nafnet} demonstrated that replacing nonlinear activations (\eg, GELU, Softmax) with \texttt{SimpleGate} and Simplified Channel Attention (SCA) inside a multi-scale U-Net achieves state-of-the-art restoration efficiency.
+Our \textbf{Texelume Mini} adapts these building blocks into a compact $3.92\text{M}$-parameter \texttt{NAFNetMini} trained from scratch across synthetic degradations and real smartphone sensor pairs (SIDD~\cite{abdelhamed2018sidd} and DrealSR~\cite{wei2020drealsr}), explicitly enforcing clean-image pass-through, two-pass idempotency, and rate-distortion WebP delivery.
+
+\paragraph{Perceptual Objectives, Artifact Suppression, and DNI.}
+Blau and Michaeli~\cite{blau2018perception} formalized the fundamental tradeoff between distortion fidelity (PSNR) and perceptual realism (LPIPS~\cite{zhang2018lpips}).
+Perceptual VGG losses~\cite{johnson2016perceptual}, DISTS~\cite{ding2020dists} (unifying spatial structure and channel texture statistics), and Locally Discriminative Learning (LDL)~\cite{liang2022ldl} suppress GAN-induced high-frequency artifacts.
+Deep Network Interpolation (DNI)~\cite{wang2019dni} showed that linearly interpolating weights between PSNR-oriented and GAN-oriented checkpoints trained along the same optimization trajectory continuously traverses the perception--distortion curve.
+Texelume exploits this linear mode connectivity in two ways: offline single-weight calibration to eliminate ringing and double-edge overshoot, and online \texttt{--dni} sweeps via exported Stage-1 anchors.
+
+% ==============================================================================
+% 3. Methodology
+% ==============================================================================
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
+  \caption{\textbf{End-to-end Texelume framework.} An anti-leakage 48K multi-domain corpus feeds three compute-tiered model families (\textbf{Mini $1\times$}, \textbf{Plus $4\times$}, \textbf{Pro $4\times$}). Post-trained $4\times$ models undergo mode-connected linear calibration and pair with GAN-free Stage-1 anchors for continuous \texttt{--dni} control, while \textbf{Mini $1\times$} couples directly with a binary-search \texttt{WebP-RD} budget solver.}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{System Overview and Multi-Tier Architecture}
+\label{sec:arch}
+
+As illustrated in Fig.~\ref{fig:arch} and summarized in Table~\ref{tab:models}, Texelume partitions real-world restoration into three decoupled lines so each network optimizes a tight, conflict-free objective:
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Texelume Mini ($1\times$):} A from-scratch \texttt{NAFNetMini} ($3.92\text{M}$ parameters, $15.01\,\text{MB}$) for native-resolution denoising, JPEG/WebP deblocking, deblurring, sky debanding, and clean-image pass-through.
+  \item \textbf{Texelume Plus ($4\times$):} Flat single-scale \texttt{SRVGGNetCompact} models (\texttt{SRVGG32} Photo, $1.21\text{M}$, $4.65\,\text{MB}$, $113.6\,\text{ms}$; \texttt{SRVGG16} Anime, $0.62\text{M}$, $2.39\,\text{MB}$, $63.0\,\text{ms}$) designed for laptops, Apple Silicon MPS, and video frame sequences.
+  \item \textbf{Texelume Pro ($4\times$):} High-capacity \texttt{RRDBNet} models (\texttt{RRDBNet-23} Photo, $16.70\text{M}$, $63.91\,\text{MB}$; \texttt{RRDBNet-6B} Anime, $4.47\text{M}$, $17.10\,\text{MB}$) overcoming the representational ceiling of lightweight flat CNNs on low-light micro-textures, fine twigs, vintage cartoons, and faint pencil lines.
+\end{itemize}
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Texelume v1.0.0 Model Zoo.} Exact parameter counts and checkpoint sizes are verified directly from promoted \texttt{.pth} weights; latencies are measured on Apple M1 MPS ($512{\times}512$ for $1\times$, $256{\to}1024$ for $4\times$). Every model exports a paired Stage-1 (\texttt{-S1.pth}) DNI anchor.}
+  \label{tab:models}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Scale} & \textbf{Architecture} & \textbf{Params} & \textbf{Size} & \textbf{Training Origin} & \textbf{M1 Latency} & \textbf{Release Blend $\alpha$} \\
+    \midrule
+    \texttt{Texelume-Mini-1x}    & $1\times$ & \texttt{NAFNetMini} ($w{=}24$) & 3.92M  & 15.01 MB & From scratch (48K + v2) & 328.6 ms & $0.85\,\text{v2} + 0.15\,\text{v1}$ \\
+    \texttt{Texelume-Plus-Photo} & $4\times$ & \texttt{SRVGG32} ($N{=}32$)    & 1.21M  &  4.65 MB & \texttt{realesr-general-x4v3} & 113.6 ms & $0.55\,\text{S2} + 0.45\,\text{base}$ \\
+    \texttt{Texelume-Plus-Anime} & $4\times$ & \texttt{SRVGG16} ($N{=}16$)    & 0.62M  &  2.39 MB & \texttt{realesr-animevideov3} &  63.0 ms & $0.50\,\text{S2} + 0.50\,\text{base}$ \\
+    \texttt{Texelume-Pro-Photo}  & $4\times$ & \texttt{RRDBNet-23}            & 16.70M & 63.91 MB & \texttt{RealESRGAN\_x4plus}   & 1614.9 ms & $0.55\,\text{S2} + 0.45\,\text{base}$ \\
+    \texttt{Texelume-Pro-Anime}  & $4\times$ & \texttt{RRDBNet-6B}            & 4.47M  & 17.10 MB & \texttt{RealESRGAN\_anime\_6B} & 561.8 ms & $0.35\,\text{S2} + 0.65\,\text{base}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\subsection{Anti-Leakage Multi-Domain Corpus}
+\label{sec:dataset}
+
+Training data quality and strict evaluation hygiene are decisive for blind restoration.
+We construct a unified $48{,}384$-image HQ corpus stored in WebP-98 ($\approx 8.1\,\text{GB}$) across five complementary domains (Table~\ref{tab:dataset}).
+Before ingestion, every candidate passes resolution, JPEG blockiness, and sharpness filters, followed by an automated \textbf{959-fingerprint holdout firewall} that rejects exact byte matches (SHA-256) and near-duplicate perceptual matches (64-bit difference hash, dHash) against all held-out test benchmarks.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Composition of the 48,384-image Texelume HQ corpus.} All candidates pass a 959-fingerprint SHA-256 + 64-bit dHash holdout firewall.}
+  \label{tab:dataset}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    \textbf{Domain} & \textbf{Open-Source Composition} & \textbf{Images} & \textbf{Share} \\
+    \midrule
+    \texttt{photo}       & LSDIR~\cite{li2023lsdir}, DIV2K~\cite{agustsson2017div2k}, COCO HQ & 21,038 & 43.5\% \\
+    \texttt{anime}       & Genshin HQ, Danbooru2024 SFW & 12,391 & 25.6\% \\
+    \texttt{face}        & FFHQ~\cite{karras2019ffhq}, Portrait HQ & 9,552  & 19.7\% \\
+    \texttt{text}        & Real OCR invoices + 4K 300-DPI ZH/EN & 4,125  & 8.5\% \\
+    \texttt{camera\_pair}& DrealSR~\cite{wei2020drealsr}, 1.2K SIDD~\cite{abdelhamed2018sidd} 4K pairs & 1,278  & 2.6\% \\
+    \midrule
+    \textbf{Total}       & \textbf{5 domains (zero test leakage)} & \textbf{48,384} & \textbf{100.0\%} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Texelume Mini (\texorpdfstring{$1\times$}{1x}): \texttt{NAFNetMini}, 70/30 Fine-Tuning, and \texttt{WebP-RD}}
+\label{sec:mini}
+
+\paragraph{Architecture.}
+To eliminate the $4\times$ PixelShuffle round-trip overhead of legacy $1\times$ adapters, we build \texttt{NAFNetMini}, a 4-level activation-free residual U-Net inspired by NAFNet~\cite{chen2022nafnet}: base width $w{=}24$, encoder blocks $(1, 1, 2, 2)$, $2$ bottleneck blocks, decoder blocks $(1, 1, 1, 1)$, $2{\times}2$ strided downsampling, PixelShuffle-$2\times$ upsampling, and a global skip connection $\hat{\mathbf{y}} = \mathbf{x} + f_\theta(\mathbf{x})$.
+Each \texttt{NAFBlock} applies \texttt{LayerNorm2d}, $1{\times}1$ expansion, $3{\times}3$ depthwise convolution, channel-splitting \texttt{SimpleGate} ($\mathbf{z}_1 \odot \mathbf{z}_2$), and Simplified Channel Attention (SCA) with learnable residual scales $\beta, \gamma$ initialized at zero.
+The global residual ensures that already-clean inputs map effortlessly to near-identity deltas.
+
+\paragraph{Two-Stage Training and 70/30 Anti-Forgetting Mini v2.}
+Stage~1 trains from scratch with Charbonnier $L_1$, morphological thin-line loss, and a $16{\times}16$ low-frequency color anchor to produce the fidelity anchor \texttt{Texelume-Mini-1x-S1.pth}, while Stage~2 adds VGG19, DISTS, UNet-SN GAN, and LDL supervision (using $65\%$ real noisy/clean SIDD smartphone pairs whenever \texttt{camera\_pair} is sampled, plus a $12\%$ clean identity branch).
+
+An adversarial 10-scenario stress audit on Mini~v1 revealed five remaining edge weaknesses: low-bitrate WebP ($Q20$), downscaled double-recompressed social-media animation, $12\,\text{px}$ dark-mode UI micro-text, 5-bit sky color banding with subtle GAN grain, and $9\,\text{px}$ linear motion blur.
+To cure these without regressing core performance, Mini~v2 warm-starts both online and EMA weights from verified Mini~v1 under a strict \textbf{70/30 anti-forgetting mixture}: $56\%$ exact v1 degradations and $14\%$ clean identity (retaining $70\%$ of the original distribution), combined with $10\%$ WebP ($Q16$--$55$), $8\%$ domain-aware $0.40\times$--$0.75\times$ anime/text double-recompression, $5\%$ 5--6 bit banding, $4\%$ $5$--$11\,\text{px}$ directional motion blur, and $3\%$ on-the-fly $10$--$14\,\text{px}$ dark/light UI micro-text.
+We further introduce an exponentially edge-weighted \textbf{flat-region smoothness regularizer} ($\tau{=}0.02$, $\lambda_{\text{flat}}{=}0.20$) to eliminate GAN grain on smooth gradients and UI backgrounds:
+\begin{equation}
+  \mathcal{L}_{\text{flat}}(\hat{\mathbf{y}}, \mathbf{y}) =
+  \mathbb{E}\!\left[w_x \left|\Delta_x \hat{\mathbf{y}} - \Delta_x \mathbf{y}\right|\right]
+  + \mathbb{E}\!\left[w_y \left|\Delta_y \hat{\mathbf{y}} - \Delta_y \mathbf{y}\right|\right],
+  \label{eq:flat}
+\end{equation}
+where $w_d = \mathrm{sg}\!\left(\exp\!\left(-\overline{|\Delta_d \mathbf{y}|}/\tau\right)\right)$ for $d \in \{x, y\}$ and $\mathrm{sg}(\cdot)$ denotes stop-gradient.
+
+\paragraph{Rate-Distortion Minimal-Size Encoder (\texttt{WebP-RD}).}
+Standard image encoders blindly fill a fixed byte budget (\eg, quality $95$), inflating restored files $2\times$--$4\times$.
+Instead, \texttt{within\_rd\_budget} executes binary search over WebP quality $q \in [72, 95]$ to return the \emph{smallest} encoding $b(q)$ satisfying both a byte budget $B = \lfloor r_{\max} \cdot |b_{\text{src}}| \rfloor$ (default $r_{\max}{=}1.08$) and perceptual lossless fidelity against the restored luma channel:
+\begin{equation}
+  \begin{aligned}
+    q^\star = \min\Bigl\{\, q \in [72, 95] \;\Big|\; &|b(q)| \le B \;\wedge \\
+    &\mathrm{PSNR}_Y\!\left(\mathrm{dec}(b(q)), \hat{\mathbf{y}}\right) \ge 41.0\,\text{dB} \,\Bigr\}.
+  \end{aligned}
+  \label{eq:webprd}
+\end{equation}
+Because denoising removes incompressible high-frequency sensor entropy, restored photographs routinely shrink to $0.75\times$--$1.07\times$ of their input file size while appearing visibly cleaner.
+
+\subsection{Stabilized Direct Post-Training and GAN Collapse Prevention}
+\label{sec:gan}
+
+For $4\times$ blind SR, training lightweight architectures from scratch converges slowly and underperforms mature pretrained representations (Sec.~\ref{sec:ablation_span}).
+We therefore initialize \textbf{Plus} and \textbf{Pro} directly from upstream Real-ESRGAN checkpoints (\texttt{realesr-general-x4v3}, \texttt{realesr-animevideov3}, \texttt{RealESRGAN\_x4plus}, \texttt{RealESRGAN\_x4plus\_anime\_6B}) and apply low-learning-rate Stage-2 post-training ($4\text{--}5\times 10^{-5}$, \texttt{bf16} AMP, parallel CPU DataLoader degradation) alongside an independent $3\text{k}$--$4\text{k}$-step GAN-free Stage-1 run to export each paired \texttt{-S1.pth} anchor.
+
+The composite Stage-2 generator objective is:
+\begin{align}
+  \mathcal{L}_G &= \lambda_{\text{pix}} \mathcal{L}_{\text{Charb}}
+                 + \lambda_{\text{thin}} \mathcal{L}_{\text{thin}}
+                 + \lambda_{\text{weak}} \mathcal{L}_{\text{weak}}
+                 + \lambda_{\text{color}} \mathcal{L}_{\text{color}} \nonumber \\
+                &\quad + \lambda_{\text{perc}} \mathcal{L}_{\text{VGG}}
+                 + \lambda_{\text{dists}} \mathcal{L}_{\text{DISTS}}
+                 + \lambda_{\text{gan}} \mathcal{L}_{\text{GAN}}
+                 + \lambda_{\text{ldl}} \mathcal{L}_{\text{LDL}},
+  \label{eq:total_loss}
+\end{align}
+where $\mathcal{L}_{\text{Charb}} = \mathbb{E}[\sqrt{(\hat{\mathbf{y}}-\mathbf{y})^2 + 10^{-6}}]$ is Charbonnier loss, $\mathcal{L}_{\text{VGG}}$ taps five VGG19 layers (\texttt{conv1\_2}--\texttt{conv5\_4} with weights $(0.1, 0.1, 1, 1, 1)$), $\mathcal{L}_{\text{DISTS}}$ matches spatial correlation and channel mean/variance statistics across the same taps~\cite{ding2020dists}, $\mathcal{L}_{\text{LDL}}$ weights pixel residuals by local $7{\times}7$ variance excess between online and EMA predictions~\cite{liang2022ldl}, and $\mathcal{L}_{\text{color}} = \|\mathrm{AvgPool}_{16}(\hat{\mathbf{y}}) - \mathrm{AvgPool}_{16}(\mathbf{y})\|_1$ anchors low-frequency chromaticity without constraining high-frequency sharpness.
+
+\paragraph{Five-Part GAN Collapse Prevention.}
+Direct Stage-2 post-training with a freshly initialized \texttt{UNetDiscriminatorSN} ($nf{=}64$)~\cite{wang2021realesrgan,miyato2018sn} suffered early discriminator collapse ($\mathcal{L}_D \to 0.018$, $\mathcal{L}_{\text{GAN}} \to 10.28$) in preliminary runs.
+We stabilize adversarial training permanently via five coordinated mechanisms:
+(1) \textbf{TTUR}~\cite{heusel2017ttur} with $\eta_D = 0.5\,\eta_G$;
+(2) \textbf{synchronized warmup and cosine decay} on both $G$ and $D$;
+(3) \textbf{one-sided real label smoothing} ($y_{\text{real}}{=}0.95$);
+(4) \textbf{adaptive discriminator throttling}, skipping the $D$ optimizer step whenever $\mathcal{L}_D < 0.30$ (or $0.35$ in Mini~v2); and
+(5) \textbf{generator hinge-like softplus clamping}, $\mathcal{L}_{\text{GAN}} = \min\!\left(4.0,\; \mathbb{E}[\mathrm{softplus}(-D(\hat{\mathbf{y}}))]\right)$.
+Together, these lock $\mathcal{L}_D$ stably within $[0.45, 0.68]$ across all architectures without manual restarts.
+
+\subsection{Domain-Specific Line Geometry: Photo Morphology vs.\ Anime Band-Pass Weak-Edge Loss}
+\label{sec:line_loss}
+
+\paragraph{Photo Domain: $3{\times}3$ Morphological Thin-Line Loss.}
+On natural photography and bilingual documents, $1$--$2\,\text{px}$ twigs and thin CJK strokes contribute negligible area to global $L_1$ loss and tend to thicken or break.
+We extract dark and bright thin structures on luma $Y$ via $3{\times}3$ morphological Black-Hat ($\mathrm{BH}(Y) = \mathrm{close}_3(Y) - Y$) and Top-Hat ($\mathrm{TH}(Y) = Y - \mathrm{open}_3(Y)$) transforms implemented differentiably with \texttt{max\_pool2d}:
+\begin{equation}
+  \mathcal{L}_{\text{thin}}(\hat{\mathbf{y}}, \mathbf{y}) =
+  \|\mathrm{BH}(\hat{Y}) - \mathrm{BH}(Y)\|_1 + \|\mathrm{TH}(\hat{Y}) - \mathrm{TH}(Y)\|_1.
+  \label{eq:thin}
+\end{equation}
+
+\paragraph{Anime Domain Diagnosis and Three-Layer \textbf{Pro-Anime v2} Fix.}
+Close $2\times$ visual audits revealed two domain-specific failure modes in anime SR (affecting both early post-training and upstream \texttt{RealESRGAN\_x4plus\_anime\_6B}):
+(i) $\mathcal{L}_{\text{thin}}$ interprets $1\,\text{px}$ JPEG ringing halos adjacent to thick cartoon outlines as valid thin dark structures, carving \emph{double-edge ghosting artifacts}; and
+(ii) aggressive 2nd-order noise combined with absolute-$L_1$ loss teaches networks to erase low-contrast grey pencil strokes and $1\,\text{px}$ dark-background UI wires as noise.
+
+We resolve both failure modes at the root through a three-layer closed-loop design:
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Layer 1 (Balanced 3-Branch Degradation):} $60\%$ standard 2nd-order Real-ESRGAN degradation~\cite{wang2021realesrgan}, $15\%$ vintage/reposted cartoon heavy compression ($0.25\times$--$0.45\times$ resize, JPEG/WebP $Q14$--$34$, sinc ringing, and $Q28$--$78$ re-save), and $25\%$ clean/light downscale (including Layer~2) so faint strokes are not reflexively denoised away.
+  \item \textbf{Layer 2 ($8\%$ Synchronized Low-Contrast Augmentation):} Because $>95\%$ of anime corpora feature high-contrast black ink on bright backgrounds, $8\%$ of training patches undergo a synchronized transform on \emph{both} GT and LQ: optional desaturation ($60\%$ probability, $s \in [0, 0.25]$) followed by linear contrast compression $c \in [0.18, 0.40]$ around mid-grey ($[0.42, 0.62]$) or dark-grey ($[0.14, 0.32]$):
+  \begin{equation}
+    \mathbf{y}_{\text{lc}} = \mathrm{clip}\!\left(\mathrm{bg} + c \cdot (\mathbf{y} - \bar{\mathbf{y}}),\; 0,\; 1\right),
+    \label{eq:lowcontrast}
+  \end{equation}
+  providing abundant realistic pencil-storyboard and dark-UI supervision.
+  \item \textbf{Layer 3 (Disable $\mathcal{L}_{\text{thin}}$ + Band-Pass Weak-Edge Loss):} We set $\lambda_{\text{thin}}{=}0$ and apply a normalized Sobel gradient loss \emph{strictly inside the weak-edge band} $\Omega = \{p : 0.015 < g_{\text{gt}}(p) < 0.15\}$ ($\epsilon{=}0.02$, $\lambda_{\text{weak}}{=}0.25$):
+  \begin{equation}
+    \begin{aligned}
+      \mathcal{L}_{\text{weak}} &=
+      \frac{1}{\max(1, |\Omega|)} \sum_{p \in \Omega} \min\!\left(2.0,\; e_{\text{rel}}(p)\right), \\
+      e_{\text{rel}} &= \frac{|g_{\text{out}} - g_{\text{gt}}| + 0.5\left(|\Delta_x g| + |\Delta_y g|\right)}{g_{\text{gt}} + \epsilon},
+    \end{aligned}
+    \label{eq:weak}
+  \end{equation}
+  where $g = \sqrt{G_x^2 + G_y^2 + 10^{-8}}$ is the normalized luma Sobel magnitude and $|\Delta_x g| = |G_x^{\text{out}} - G_x^{\text{gt}}|$.
+  By construction, $\mathcal{L}_{\text{weak}}$ has \textbf{strictly zero value and zero gradient} on flat noisy backgrounds ($g_{\text{gt}} \le 0.015$, never amplifying grain) and bold cartoon ink outlines ($g_{\text{gt}} \ge 0.15$, never creating double-edge ghosting), while normalizing by $(g_{\text{gt}} + \epsilon)$ gives an erased faint grey stroke ($\Delta \approx 18/255$) a full penalty of $1.17$ versus $0.0000$ when faithfully preserved.
+  Figure~\ref{fig:loss_heatmap} visualizes exact per-pixel responses of $\mathcal{L}_{\text{thin}}$ versus $\mathcal{L}_{\text{weak}}$ on real compressed animation, faint pencil lineart, and dark-UI thin wires, empirically confirming this selective behavior.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_loss_heatmap.pdf}
+  \caption{\textbf{Pixel-level mechanism comparison of $\mathcal{L}_{\text{thin}}$ ($3{\times}3$ morphology) vs.\ $\mathcal{L}_{\text{weak}}$ (band-pass Sobel, $0.015 < g_{\text{gt}} < 0.15$).}
+  (a)~On heavily compressed vintage cartoons, $\mathcal{L}_{\text{thin}}$ fires strongly on JPEG ringing halos and bold ink borders (causing double-edge ghosting), whereas $\mathcal{L}_{\text{weak}}$ stays strictly $0.000$ on both flat sky ($100.0\%$ zero) and bold contour cores;
+  (b)~On hand-drawn pencil sketches, $\mathcal{L}_{\text{thin}}$ is dominated by bold outer outlines, whereas $\mathcal{L}_{\text{weak}}$ locks directly onto erased faint internal anatomy strokes;
+  (c)~On dark-UI scenes, $\mathcal{L}_{\text{weak}}$ sharply targets every $1\,\text{px}$ low-contrast wire and grid line.}
+  \label{fig:loss_heatmap}
+\end{figure*}
+
+\subsection{Mode-Connected Linear Calibration and Continuous DNI}
+\label{sec:dni}
+
+Because low-LR post-training remains in the same linear loss basin as its upstream base checkpoint $\theta_{\text{base}}$ (and Mini~v2 remains connected to Mini~v1), pure Stage-2 weights $\theta_{\text{S2}}$ occasionally overshoot high-frequency Laplacian energy ($\mathrm{Lap}/\mathrm{GT}$) on compressed text or vintage cel contours.
+Rather than adding post-processing filters or runtime branches, we calibrate a single production checkpoint offline via linear interpolation:
+\begin{equation}
+  \theta_{\text{rel}} = \alpha\,\theta_{\text{S2}} + (1 - \alpha)\,\theta_{\text{base}},
+  \label{eq:blend}
+\end{equation}
+selecting $\alpha$ per model via quantitative multi-bucket sweeps plus 1:1 visual inspection (Table~\ref{tab:models} and Sec.~\ref{sec:ablation_blend}).
+At inference time, users can further blend $\theta_{\text{rel}}$ continuously with its companion GAN-free Stage-1 anchor $\theta_{\text{S1}}$ via $\theta(\gamma) = \gamma\,\theta_{\text{rel}} + (1-\gamma)\,\theta_{\text{S1}}$ (\texttt{--dni} $\gamma \in [0, 1]$) at zero extra compute.
+
+% ==============================================================================
+% 4. Experiments
+% ==============================================================================
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Implementation Details and Evaluation Protocol}
+\label{sec:setup}
+
+Table~\ref{tab:recipes} lists the exact training hyperparameters for all five Texelume models.
+All $4\times$ models and Mini~v2 were trained in \texttt{bf16} mixed precision with AdamW ($\beta_1{=}0.9, \beta_2{=}0.99$, weight decay $10^{-4}$), gradient clipping at $1.0$, EMA decay $0.999$ ($0.9995$ for Mini~v2), and $256{\times}256$ HR crops using 10 parallel CPU degradation workers for $>95\%$ accelerator utilization.
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Verified training recipes across all Texelume models.} Loss weights correspond directly to Eq.~(\ref{eq:total_loss}) and Eq.~(\ref{eq:flat}). Companion Stage-1 anchors (\texttt{-S1.pth}) are trained with the same domains and LR without perceptual/GAN/LDL losses.}
+  \label{tab:recipes}
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llccccccccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Domains} & \textbf{Steps (S2/S1)} & \textbf{Bsz} & \textbf{LR} & $\lambda_{\text{pix}}$ & $\lambda_{\text{thin}}$ & $\lambda_{\text{weak}}$ & $\lambda_{\text{perc}}$ & $\lambda_{\text{dists}}$ & $\lambda_{\text{gan}}$ & $\lambda_{\text{ldl}}$ & $\lambda_{\text{flat}}$ \\
+    \midrule
+    \texttt{Mini-1x v2}   & All 5 domains (48K)    & 15k (from v1) & 24 & $3\times 10^{-5}$ & 1.0 & 0.35 & 0.00 & 0.60 & 0.50 & 0.025 & 1.00 & 0.20 \\
+    \texttt{Plus-Photo}   & Photo, Cam, Face, Text & 25k / 4k      & 24 & $5\times 10^{-5}$ & 0.8 & 0.35 & 0.00 & 1.00 & 0.55 & 0.050 & 0.60 & 0.00 \\
+    \texttt{Plus-Anime}   & Anime (12.4K)          & 18k / 3k      & 24 & $5\times 10^{-5}$ & 1.0 & 0.35 & 0.00 & 0.80 & 0.40 & 0.030 & 0.60 & 0.00 \\
+    \texttt{Pro-Photo}    & Photo, Cam, Face, Text & 30k / 4k      & 16 & $4\times 10^{-5}$ & 0.8 & 0.35 & 0.00 & 1.00 & 0.60 & 0.050 & 0.65 & 0.00 \\
+    \texttt{Pro-Anime v2} & Anime (\texttt{--anime-v2}) & 20k / 3k & 24 & $4\times 10^{-5}$ & 1.2 & 0.00 & 0.25 & 0.85 & 0.35 & 0.030 & 0.80 & 0.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Evaluation Suites and Hardware.}
+All cross-family benchmarks are measured on identical Apple M1 MPS hardware ($256{\to}1024$ for $4\times$; $512{\times}512$ for $1\times$) across strictly leakage-free stratified suites:
+(1) \textbf{$4\times$ Photo Suite} ($28$ images across 5 balanced buckets: 5 clean, 5 compression, 5 blur, 5 noise, and 8 real Canon/Nikon DSLR pairs);
+(2) \textbf{$4\times$ Anime Suite} ($24$ images across 4 balanced buckets: 6 clean, 6 compression, 6 blur, 6 noise), plus an \textbf{extended 96-image 4-bucket anime benchmark};
+(3) \textbf{$1\times$ Native Restoration Suite} ($16$ images evaluated under JPEG $Q28$, Sensor Noise $\sigma{=}22$ + blur + $Q72$, and Clean No-Harm identity);
+(4) \textbf{16-Scenario Mini Stress Benchmark} (6 core + 10 adversarial scenarios + 2-pass idempotency); and
+(5) \textbf{14-Category 162-Image Photo Audit} covering DSLR, extreme ISO, heavy JPEG $Q18$, motion/defocus blur, bilingual text, dark UI, and flat sky.
+We report PSNR ($\uparrow$), SSIM ($\uparrow$), AlexNet LPIPS~\cite{zhang2018lpips} ($\downarrow$, primary perceptual metric), Laplacian energy ratio $\mathrm{Lap}/\mathrm{GT}$, and low-frequency color drift $\Delta\text{RGB}$ ($\downarrow$).
+
+\subsection{Cross-Family Benchmarks vs.\ Real-ESRGAN and Waifu2x}
+\label{sec:benchmarks}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_pareto_4x.pdf}
+  \caption{\textbf{Speed--quality Pareto frontier ($4\times$ Photo and $4\times$ Anime)} measured on identical Apple M1 MPS hardware ($256{\to}1024$). Lower and further left is better. Texelume establishes a strictly superior frontier across both domains.}
+  \label{fig:pareto}
+\end{figure*}
+
+\paragraph{$4\times$ Real-World Photography.}
+Table~\ref{tab:photo4x} and Fig.~\ref{fig:pareto}(a) compare Texelume against Real-ESRGAN~\cite{wang2021realesrgan} and Waifu2x~\cite{nagadomi2023nunif}.
+At the flagship tier, \textbf{Texelume Pro-Photo} achieves the lowest perceptual error (\textbf{0.1926} LPIPS), reducing LPIPS by \textbf{7.7\%} while gaining \textbf{+0.80\,dB} PSNR and $+0.0177$ SSIM over \texttt{RealESRGAN\_x4plus} at identical latency ($1.61\,\text{s}$), and outperforming \texttt{Waifu2x Swin-UNet-Photo} by \textbf{14.7\%} LPIPS.
+At the on-device tier, \textbf{Texelume Plus-Photo} ($113.6\,\text{ms}$, $4.65\,\text{MB}$) reduces LPIPS by \textbf{14.2\%} ($+0.74\,\text{dB}$ PSNR) over \texttt{realesr-general-x4v3} at the same runtime, beats \texttt{Waifu2x UpConv7-Photo} by \textbf{36.4\%} LPIPS at \textbf{5.0$\times$ faster speed}, and closely approaches \texttt{Waifu2x Swin-UNet-Photo} ($0.2258$) while running \textbf{15.6$\times$ faster}.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$4\times$ Real-World Photography benchmark} across 5 balanced degradation buckets (including real Canon/Nikon DSLR pairs) on Apple M1 MPS ($256{\to}1024$).}
+  \label{tab:photo4x}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Size} & \textbf{M1 ms} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} \\
+    \midrule
+    \ours{Texelume Pro-Photo}       & 63.9 MB & 1614.9 & 22.13 & 0.6622 & \best{0.1926} \\
+    \texttt{RealESRGAN\_x4plus}     & 63.9 MB & 1631.7 & 21.33 & 0.6445 & 0.2087 \\
+    \texttt{Waifu2x Swin-UNet}      & 16.4 MB & 1772.2 & 22.71 & \best{0.6812} & 0.2258 \\
+    \ours{Texelume Plus-Photo}      &  4.7 MB &  113.6 & 22.01 & 0.6683 & \best{0.2323} \\
+    \texttt{realesr-general-wdn}    &  4.7 MB &  112.1 & 21.73 & 0.6418 & 0.2508 \\
+    \texttt{realesr-general-x4v3}   &  4.7 MB &  110.4 & 21.27 & 0.6670 & 0.2707 \\
+    \texttt{Waifu2x UpConv7}        &  4.2 MB &  566.8 & \best{23.00} & 0.6794 & 0.3651 \\
+    \texttt{Bicubic 4x}             &  ---    &    6.3 & 22.48 & 0.6498 & 0.4554 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{$4\times$ Anime and 3D Animation.}
+Table~\ref{tab:anime4x} and Fig.~\ref{fig:pareto}(b) show an even wider advantage on animation.
+\textbf{Texelume Pro-Anime} ($561.8\,\text{ms}$, $17.1\,\text{MB}$) leads the entire benchmark with \textbf{0.1520} LPIPS---beating \texttt{RealESRGAN\_x4plus\_anime\_6B} by \textbf{10.2\%} LPIPS and \textbf{+1.36\,dB} PSNR, and \texttt{Waifu2x Swin-UNet-Art} by \textbf{37.2\%} LPIPS at \textbf{3.1$\times$ faster speed}.
+On the extended 96-image 4-bucket anime evaluation, Pro-Anime achieves $25.94\,\text{dB}$ PSNR ($+1.27\,\text{dB}$), $0.7980$ SSIM, \textbf{0.1492} LPIPS (\textbf{-16.7\%} vs.\ $0.1791$), and $28\%$ lower color drift ($\Delta\text{RGB}$ $1.83$ vs.\ $2.53$).
+Meanwhile, our $2.4\,\text{MB}$ \textbf{Texelume Plus-Anime} ($63.0\,\text{ms}$) lowers LPIPS by \textbf{20.9\%} over \texttt{realesr-animevideov3} at identical speed and strictly dominates all three Waifu2x art models (\texttt{Swin-UNet}, \texttt{CUnet}, \texttt{UpConv7}) in both latency ($9.1\times$--$27.9\times$ faster) and LPIPS ($-19.5\%$ to $-27.2\%$).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$4\times$ Anime \& 3D Animation benchmark} across 4 balanced degradation buckets on Apple M1 MPS ($256{\to}1024$).}
+  \label{tab:anime4x}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Size} & \textbf{M1 ms} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} \\
+    \midrule
+    \ours{Texelume Pro-Anime}        & 17.1 MB &  561.8 & 23.93 & 0.7815 & \best{0.1520} \\
+    \texttt{RealESRGAN\_anime\_6B}   & 17.1 MB &  535.9 & 22.58 & 0.7598 & 0.1693 \\
+    \ours{Texelume Plus-Anime}       &  2.4 MB &   63.0 & 25.09 & 0.7913 & \best{0.1950} \\
+    \texttt{Waifu2x Swin-UNet-Art}   & 16.4 MB & 1760.2 & \best{26.15} & \best{0.7978} & 0.2421 \\
+    \texttt{realesr-animevideov3}    &  2.4 MB &   63.8 & 24.94 & 0.7812 & 0.2465 \\
+    \texttt{Waifu2x UpConv7-Art}     &  4.2 MB &  576.0 & 25.61 & 0.7787 & 0.2663 \\
+    \texttt{Waifu2x CUnet-Art}       &  9.8 MB & 1160.2 & 25.64 & 0.7824 & 0.2679 \\
+    \texttt{Bicubic 4x}              &  ---    &    6.3 & 24.84 & 0.7316 & 0.4226 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{$1\times$ Native Restoration and Continuous \texttt{--dni} Curves.}
+Table~\ref{tab:mini1x} and Fig.~\ref{fig:mini_dni} report native $1\times$ restoration performance alongside continuous distortion--perception sweeps.
+Trained completely from scratch, \textbf{Texelume Mini $1\times$} ($328.6\,\text{ms}$ at $512^2$) achieves \textbf{0.1008} degraded mean LPIPS and \textbf{53.93\,dB} clean pass-through PSNR---surpassing \texttt{Waifu2x Swin-UNet-Photo $1\times$} ($0.1328$ LPIPS, $42.37\,\text{dB}$ clean) by \textbf{24.1\%} lower LPIPS and $+11.56\,\text{dB}$ clean fidelity while running \textbf{17.9$\times$ faster}.
+Fig.~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{--dni} $\gamma \in [0, 1]$ smoothly trades PSNR for LPIPS across all model tiers with zero artifacts.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_mini_and_dni.pdf}
+  \caption{\textbf{Native $1\times$ restoration benchmark and continuous \texttt{--dni} sweeps.} (a)~\textbf{Texelume Mini $1\times$} achieves the lowest perceptual error ($0.101$ LPIPS) and highest clean no-harm fidelity ($53.9\,\text{dB}$) while running $17.9\times$ faster than \texttt{Waifu2x Swin-UNet-Photo $1\times$}. (b)~Continuous interpolation between Stage-1 anchors ($\gamma{=}0$) and Stage-2 release weights ($\gamma{=}1$) smoothly traverses the perception--distortion curve.}
+  \label{fig:mini_dni}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{$1\times$ Native Restoration benchmark} on Apple M1 MPS ($512{\times}512$). Mean degraded scores average JPEG $Q28$ and Sensor Noise ($\sigma{=}22$ + blur + $Q72$).}
+  \label{tab:mini1x}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{M1 ms} & \textbf{Deg.\ LPIPS$\downarrow$} & \textbf{Deg.\ PSNR$\uparrow$} & \textbf{Clean PSNR$\uparrow$} \\
+    \midrule
+    \ours{Texelume Mini 1x}        &  328.6 & \best{0.1008} & 31.17 & \best{53.93} \\
+    \texttt{Waifu2x Swin-UNet 1x}  & 5895.4 & 0.1328 & \best{31.93} & 42.37 \\
+    \texttt{Legacy v0.0.1 1x}      &  483.5 & 0.1542 & 29.42 & 31.81 \\
+    \texttt{Waifu2x UpConv7 1x}    &  194.1 & 0.2054 & 29.62 & 50.92 \\
+    \texttt{Degraded Input}        &  ---   & 0.2465 & 28.44 & $\infty$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Qualitative Visual Comparisons}
+\label{sec:visual}
+
+Figures~\ref{fig:vis_photo}, \ref{fig:vis_anime}, and \ref{fig:vis_mini} present 1:1 visual comparisons across all three model families:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Pro-Photo $4\times$ (Fig.~\ref{fig:vis_photo}):} On real Nikon DSLR woven fabric (row~c), \texttt{RealESRGAN\_x4plus} hallucinates artificial crack-like dark lines, whereas Texelume Pro-Photo faithfully reconstructs the woven texture ($-24.9\%$ LPIPS on this crop). On wildlife fur (row~a) and high-contrast winter twigs (row~b), our morphological thin-line loss and DISTS supervision preserve natural hair strands and $1$--$2\,\text{px}$ branches without ink thickening.
+  \item \textbf{Pro-Anime $4\times$ (Fig.~\ref{fig:vis_anime}):} Our three-layer weak-edge pipeline delivers razor-sharp contours on heavily compressed vintage cartoons without double-edge ghosting (row~a), keeps $1\,\text{px}$ low-contrast node wires on dark UI backgrounds intact where \texttt{RealESRGAN\_x4plus\_anime\_6B} smears or breaks them (row~b), renders natural 3D film shading and clouds without harsh synthetic cel outlines (row~c), and preserves faint internal anatomy pencil strokes (row~d).
+  \item \textbf{Mini $1\times$ (Fig.~\ref{fig:vis_mini}):} Running $18\times$ faster than \texttt{Waifu2x Swin-UNet-Photo $1\times$}, Texelume Mini cleans high-ISO sky noise while retaining stonework sharpness (row~a), deblocks JPEG $Q20$ fur and bark (row~b), eliminates 5-bit sky stair-step banding where Waifu2x leaves prominent bands (row~c), and strips JPEG $Q18$ ringing from bilingual CJK/Latin documents (row~d).
+\end{itemize}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_photo.jpg}
+  \caption{\textbf{Qualitative $4\times$ photography comparisons:} \textbf{Texelume Pro-Photo} vs.\ upstream \texttt{RealESRGAN\_x4plus} (both $63.9\,\text{MB}$ \texttt{RRDBNet-23}). Zoom in to observe natural wildlife fur, crisp winter twigs, faithful DSLR woven fabric without hallucinated cracks, and clean stone masonry.}
+  \label{fig:vis_photo}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_anime.jpg}
+  \caption{\textbf{Qualitative $4\times$ anime, 3D film, and lineart comparisons:} \textbf{Texelume Pro-Anime} vs.\ upstream \texttt{RealESRGAN\_x4plus\_anime\_6B} (both $17.1\,\text{MB}$ \texttt{RRDBNet-6B}). Our three-layer weak-edge pipeline preserves crisp vintage ink contours, $1\,\text{px}$ dark-UI wires, natural 3D shading, and faint grey pencil strokes.}
+  \label{fig:vis_anime}
+\end{figure*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_visual_mini.jpg}
+  \caption{\textbf{Qualitative $1\times$ native restoration comparisons:} \textbf{Texelume Mini $1\times$} ($329\,\text{ms}$) vs.\ \texttt{Waifu2x Swin-UNet-Photo $1\times$} ($5.90\,\text{s}$, $18\times$ slower). Texelume Mini eliminates 5-bit gradient sky banding and heavy JPEG $Q18$ document mosquitoes while keeping file sizes within $0.75\times$--$1.07\times$ of input bytes.}
+  \label{fig:vis_mini}
+\end{figure*}
+
+\FloatBarrier
+\subsection{Ablation Studies and Empirical Lessons}
+\label{sec:ablations}
+
+\subsubsection{Direct Post-Training vs.\ From-Scratch \texttt{SPAN-48}}
+\label{sec:ablation_span}
+We trained a $60{,}000$-step \texttt{SPAN-48}~\cite{wan2024span} network from scratch on the full 48K corpus as a candidate for Texelume Plus.
+On Apple M1 MPS ($256{\to}1024$), \texttt{SPAN-48} ran at $283.9\,\text{ms}$ ($2.0\times$ slower than \texttt{SRVGG32}'s $144.7\,\text{ms}$ under the same benchmark harness) and remained severely under-converged ($0.3370$ LPIPS on our 5-bucket held-out photo suite vs.\ $0.2215$ for post-trained \texttt{SRVGG32}).
+Direct low-LR post-training from \texttt{realesr-general-x4v3} surpassed the $60\text{k}$-step from-scratch model within $200$ steps, confirming that inheriting 1M-step pretrained natural-image priors is dramatically more compute- and latency-effective for lightweight $4\times$ SR.
+
+\subsubsection{Mode-Connected Linear Calibration (\texttt{Pro-Anime} Sweep)}
+\label{sec:ablation_blend}
+Table~\ref{tab:blend} and Fig.~\ref{fig:blend} trace linear interpolation $\theta(\alpha) = \alpha\theta_{\text{S2}} + (1{-}\alpha)\theta_{\text{anime\_6B}}$ across all 96 held-out 4-bucket anime images.
+While increasing $\alpha$ toward $0.50$ monotonically improves mean PSNR and LPIPS, $\mathrm{Lap}/\mathrm{GT}$ drops from $0.952$ to $0.545$, softening bold vintage ink contours on heavily compressed cel animation.
+Conversely, $\alpha{=}0.35$ (\textbf{B35}) cuts LPIPS by \textbf{16.7\%} ($0.1791 \to 0.1492$) and color drift by \textbf{28\%} ($2.53 \to 1.83$) while maintaining $\mathrm{Lap}/\mathrm{GT}{=}0.651$ for crisp ink lines and intact faint pencil strokes.
+Similarly, calibrating \textbf{Plus-Photo} at $\alpha{=}0.55$ eliminates hollow text ringing caused by pure Stage-2 Laplacian overshoot ($\mathrm{Lap}/\mathrm{GT}$ up to $1.37$), and calibrating \textbf{Plus-Anime} at $\alpha{=}0.50$ removes $100\%$ of double-edge ghosting while retaining $-26.0\%$ LPIPS over \texttt{realesr-animevideov3} on the 48-pair held-out animation suite.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_blend_sweep.pdf}
+  \caption{\textbf{Mode-connected linear calibration on \texttt{Pro-Anime} (96 images).} Sweeping $\alpha$ reveals a clean tradeoff between perceptual error (LPIPS$\downarrow$) and contour sharpness ($\mathrm{Lap}/\mathrm{GT}$); \textbf{B35} ($\alpha{=}0.35$) balances $-16.7\%$ LPIPS with crisp vintage ink contours.}
+  \label{fig:blend}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Linear calibration sweep on \texttt{Pro-Anime}} across 96 held-out anime images (4 degradation buckets). \textbf{B35} is promoted as \texttt{Texelume-Pro-Anime.pth}.}
+  \label{tab:blend}
+  \footnotesize
+  \setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Variant} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} & \textbf{Lap/GT} & $\Delta\textbf{RGB}\downarrow$ \\
+    \midrule
+    \texttt{anime\_6B} ($\alpha{=}0.00$) & 24.67 & 0.7766 & 0.1791 & 0.952 & 2.53 \\
+    \texttt{B25} ($\alpha{=}0.25$)       & 25.60 & 0.7925 & 0.1575 & 0.730 & 2.00 \\
+    \texttt{B30} ($\alpha{=}0.30$)       & 25.77 & 0.7953 & 0.1526 & 0.690 & 1.92 \\
+    \ours{B35 ($\alpha{=}0.35$, Final)}  & 25.94 & 0.7980 & \best{0.1492} & 0.651 & 1.83 \\
+    \texttt{B40} ($\alpha{=}0.40$)       & 26.10 & 0.8005 & 0.1461 & 0.614 & 1.76 \\
+    \texttt{B50} ($\alpha{=}0.50$)       & \best{26.41} & \best{0.8052} & 0.1427 & 0.545 & \best{1.62} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Zero-Regression Fine-Tuning (\texorpdfstring{\texttt{Mini v1} $\to$ \texttt{Mini v2}}{Mini v1 to Mini v2})}
+\label{sec:ablation_mini}
+Table~\ref{tab:miniv2} summarizes our 16-scenario comparison between Mini~v1 and the 15k-step Mini~v2 fine-tune.
+Our 70/30 anti-forgetting mixture and $\mathcal{L}_{\text{flat}}$ regularizer produce dramatic stress gains---most notably $+9.49\,\text{dB}$ PSNR, $-92.2\%$ LPIPS, and $-89\%$ color drift on 5-bit sky banding, $-17.2\%$ LPIPS on extreme dark ISO ($\sigma{=}34$), $-11.9\%$ on dark-UI micro-text, $-11.5\%$ on WebP $Q20$, and $56.07\,\text{dB}$ two-pass idempotency---while improving core JPEG, sensor-noise, portrait, and anime metrics.
+Blending $0.85\,\text{v2}_{15\text{k}} + 0.15\,\text{v1}$ further restores full clean-image pass-through ($53.93\,\text{dB}$ on the 16-image peer suite) for the promoted \texttt{Texelume-Mini-1x.pth}.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Selected 16-scenario ablation: \texttt{Mini v1} vs.\ \texttt{Mini v2} (15k steps).} The 70/30 mixture + $\mathcal{L}_{\text{flat}}$ cures all 5 targeted stress cases while preserving core restoration and improving 2-pass idempotency.}
+  \label{tab:miniv2}
+  \footnotesize
+  \renewcommand{\arraystretch}{0.92}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Evaluation Scenario} & \multicolumn{2}{c}{\textbf{PSNR (dB)$\uparrow$}} & \multicolumn{2}{c}{\textbf{LPIPS$\downarrow$}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & \texttt{v1} & \texttt{v2 (15k)} & \texttt{v1} & \texttt{v2 (15k)} \\
+    \midrule
+    Core: JPEG $Q28$            & 29.33 & \best{29.51} & 0.0735 & \best{0.0724} \\
+    Core: Noise $\sigma{=}22$   & 28.18 & \best{28.20} & 0.1049 & \best{0.1000} \\
+    Core: Anime $1\times$       & 31.34 & \best{31.53} & 0.0860 & \best{0.0826} \\
+    Stress: WebP $Q20$          & 30.80 & \best{31.06} & 0.1209 & \best{0.1070} \\
+    Stress: Reposted Anime      & \best{26.66} & 26.36 & 0.0735 & \best{0.0650} \\
+    Stress: Motion Blur $9\,\text{px}$ & 26.72 & \best{26.73} & 0.2762 & \best{0.2603} \\
+    Stress: Dark ISO $\sigma{=}34$ & 29.66 & \best{29.90} & 0.1755 & \best{0.1454} \\
+    Stress: Dark-UI Micro-Text  & \best{26.55} & 26.03 & 0.0312 & \best{0.0275} \\
+    Stress: 5-Bit Sky Banding   & 32.63 & \best{42.12} & 0.1991 & \best{0.0156} \\
+    \midrule
+    2-Pass Idempotency (PSNR)   & 54.17 & \best{56.07} & ---    & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Negative Result: Why \texttt{Pro-Photo v2} Was Rejected}
+\label{sec:ablation_reject}
+Following our strict zero-regression promotion discipline, we also report an instructive negative result.
+To sharpen extreme low-light out-of-focus DSLR regions on \texttt{Pro-Photo v1}, we trained a $10\text{k}$-step \texttt{Pro-Photo v2} variant initialized from the blended v1 checkpoint using $3\times$ \texttt{camera\_pair} oversampling, $20\%$ dark optical-defocus crops, and $15\%$ double-JPEG $Q15$--$26$ crops, without re-blending against \texttt{RealESRGAN\_x4plus}.
+We audited \texttt{x4plus}, \texttt{Pro-Photo v1}, and \texttt{Pro-Photo v2} across a comprehensive 14-category, 162-image suite (Table~\ref{tab:prophoto_reject}).
+While \texttt{v1} beat \texttt{RealESRGAN\_x4plus} on \textbf{13/14 categories}, \texttt{v2 (10k)} improved only 6/14 categories over \texttt{v1} and regressed on 8/14---most critically dropping real DSLR win rate from $56.2\%$ to $18.8\%$ and worsening extreme ISO $\sigma{=}32$ LPIPS ($0.2508 \to 0.2784$), heavy JPEG $Q18$ ($0.2389 \to 0.2544$), and flat sky ($0.0987 \to 0.1235$).
+We attribute this drift to fine-tuning directly on a blended checkpoint without unsharp-masked GT targets or post-hoc anchor calibration, which shifts weights away from \texttt{x4plus}'s sharp high-frequency prior.
+Consequently, \texttt{Pro-Photo v2} was rejected and \texttt{Pro-Photo v1} retained for release.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{14-category (162-image) audit comparing \texttt{RealESRGAN\_x4plus}, \texttt{Pro-Photo v1}, and rejected \texttt{Pro-Photo v2} (LPIPS$\downarrow$).} \texttt{v1} beats \texttt{x4plus} on 13/14 categories, whereas \texttt{v2} regresses on 8/14 categories vs.\ \texttt{v1} and is rejected.}
+  \label{tab:prophoto_reject}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Evaluation Category (Subset of 14)} & \texttt{x4plus} & \ours{Pro-Photo v1} & \texttt{v2 (10k)} \\
+    \midrule
+    Clean Downscale $4\times$                     & 0.1620 & 0.1271 & \best{0.1182} \\
+    Compression Degradation                       & 0.2102 & \best{0.2003} & 0.2046 \\
+    Sensor Noise Degradation                      & 0.1732 & \best{0.1504} & 0.1534 \\
+    Real Canon/Nikon DSLR Pairs                   & 0.1878 & \best{0.1785} & 0.1864 \\
+    Extreme ISO $\sigma{=}32$                     & 0.3344 & \best{0.2508} & 0.2784 \\
+    Heavy JPEG $Q18$                              & 0.2437 & \best{0.2389} & 0.2544 \\
+    Flat Sky Smoothness                           & 0.1024 & \best{0.0987} & 0.1235 \\
+    Chinese Printed Text                          & 0.1826 & 0.1601 & \best{0.1456} \\
+    \midrule
+    \textbf{Categories Beating \texttt{x4plus}}   & ---    & \best{13 / 14} & 12 / 14 \\
+    \textbf{Categories Beating \texttt{v1}}       & 1 / 14 & ---            & 6 / 14 (Rejected) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% 5. Limitations and Future Work
+% ==============================================================================
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+Although Texelume covers a broad operational envelope, three limitations remain:
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Extreme low-light optical defocus on \texttt{Pro-Photo}.} Under severe out-of-focus blur in very dark scenes, strong LDL regularization ($\lambda_{\text{ldl}}{=}0.65$) prioritizes faithful geometry and $+2.6\,\text{dB}$ higher PSNR over hallucinated brick micro-contrast, yielding slightly softer edges than \texttt{RealESRGAN\_x4plus} on select dark crops.
+  \item \textbf{Ultra-tight byte budgets in \texttt{Mini $1\times$}.} When users enforce aggressive file-size caps (\eg, \texttt{--max-ratio 1.00}) on already-small heavily quantized JPEGs, WebP quantization may fall back below the $41\,\text{dB}$ perceptual lossless target.
+  \item \textbf{Temporal video consistency.} Although \texttt{Texelume-Plus-Anime} runs at $63\,\text{ms}$ per frame for frame-by-frame pipelines, single-image restoration lacks explicit temporal propagation and can exhibit subtle flicker across consecutive video frames.
+\end{enumerate}
+
+Our ongoing v2.0 roadmap targets \textbf{Texelume-Video}, extending our stabilized post-training and band-pass weak-edge recipes to dual-line temporal architectures initialized from \texttt{AnimeSR}~\cite{wu2022animesr} and \texttt{RealBasicVSR}~\cite{chan2022realbasicvsr}.
+
+% ==============================================================================
+% 6. Conclusion
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textbf{Texelume}, a practical multi-tier image restoration and blind $4\times$ super-resolution suite spanning native $1\times$ restoration (\textbf{Mini}), fast on-device $4\times$ upscaling (\textbf{Plus}), and flagship $4\times$ restoration (\textbf{Pro}).
+By combining an anti-leakage 48K multi-domain corpus, five-part GAN stabilization, domain-specific line geometry losses---including a zero-side-effect band-pass weak-edge preservation pipeline for animation---mode-connected linear weight calibration, and a rate-distortion WebP encoder, Texelume advances the speed--quality Pareto frontier against both Real-ESRGAN and Waifu2x across real-world photography, documents, anime, 3D films, and native $1\times$ restoration.
+We hope the open-sourced weights, training pipelines, and transparent ablation analyses (including rejected variants) serve as a reproducible engineering baseline for practical restoration systems.
+
+% ==============================================================================
+% References
+% ==============================================================================
+{\scriptsize\linespread{0.96}\selectfont
+\setlength{\bibsep}{0.6pt}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+}
+
+\end{document}

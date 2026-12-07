@@ -1,0 +1,139 @@
+\begin{thebibliography}{10}
+
+\bibitem{wang2021realesrgan}
+X.~Wang, L.~Xie, C.~Dong, and Y.~Shan, ``{Real-ESRGAN}: Training real-world
+  blind super-resolution with pure synthetic data,'' in {\em Proceedings of the
+  IEEE/CVF International Conference on Computer Vision (ICCV) Workshops},
+  pp.~1905--1914, 2021.
+
+\bibitem{zhang2021bsrgan}
+K.~Zhang, J.~Liang, L.~Van~Gool, and R.~Timofte, ``Designing a practical
+  degradation model for deep blind image super-resolution,'' in {\em
+  Proceedings of the IEEE/CVF International Conference on Computer Vision
+  (ICCV)}, pp.~4791--4800, 2021.
+
+\bibitem{nagadomi2023nunif}
+Nagadomi, ``{Waifu2x / Nunif}: Image super-resolution for anime-style art and
+  photographs.'' \url{https://github.com/nagadomi/nunif}, 2023.
+
+\bibitem{blau2018perception}
+Y.~Blau and T.~Michaeli, ``The perception-distortion tradeoff,'' in {\em
+  Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pp.~6228--6237, 2018.
+
+\bibitem{wang2019dni}
+X.~Wang, K.~Yu, C.~Dong, X.~Tang, and C.~C. Loy, ``Deep network interpolation
+  for continuous imagery effect transition,'' in {\em Proceedings of the
+  IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pp.~1692--1701, 2019.
+
+\bibitem{wan2024span}
+C.~Wan, H.~Yu, Z.~Li, Y.~Chen, Y.~Zou, Y.~Liu, X.~Yin, and K.~Zuo, ``Swift
+  parameter-free attention network for efficient super-resolution,'' in {\em
+  Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR) Workshops}, pp.~6246--6256, 2024.
+
+\bibitem{dong2014srcnn}
+C.~Dong, C.~C. Loy, K.~He, and X.~Tang, ``Learning a deep convolutional network
+  for image super-resolution,'' in {\em Proceedings of the European Conference
+  on Computer Vision (ECCV)}, pp.~184--199, 2014.
+
+\bibitem{wang2018esrgan}
+X.~Wang, K.~Yu, S.~Wu, J.~Gu, Y.~Liu, C.~Dong, Y.~Qiao, and C.~C. Loy,
+  ``{ESRGAN}: Enhanced super-resolution generative adversarial networks,'' in
+  {\em Proceedings of the European Conference on Computer Vision (ECCV)
+  Workshops}, pp.~63--79, 2018.
+
+\bibitem{liang2021swinir}
+J.~Liang, J.~Cao, G.~Sun, K.~Zhang, L.~Van~Gool, and R.~Timofte, ``{SwinIR}:
+  Image restoration using swin transformer,'' in {\em Proceedings of the
+  IEEE/CVF International Conference on Computer Vision (ICCV) Workshops},
+  pp.~1833--1844, 2021.
+
+\bibitem{zamir2022restormer}
+S.~W. Zamir, A.~Arora, S.~Khan, M.~Hayat, F.~S. Khan, and M.-H. Yang,
+  ``{Restormer}: Efficient transformer for high-resolution image restoration,''
+  in {\em Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pp.~5728--5739, 2022.
+
+\bibitem{chen2022nafnet}
+L.~Chen, X.~Chu, X.~Zhang, and J.~Sun, ``Simple baselines for image
+  restoration,'' in {\em Proceedings of the European Conference on Computer
+  Vision (ECCV)}, pp.~17--33, 2022.
+
+\bibitem{abdelhamed2018sidd}
+A.~Abdelhamed, S.~Lin, and M.~S. Brown, ``A high-quality denoising dataset for
+  smartphone cameras,'' in {\em Proceedings of the IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition (CVPR)}, pp.~1692--1700, 2018.
+
+\bibitem{wei2020drealsr}
+P.~Wei, Z.~Xie, H.~Lu, Z.~Zhan, Q.~Ye, W.~Zuo, and L.~Lin, ``Component
+  divide-and-conquer for real-world image super-resolution,'' in {\em
+  Proceedings of the European Conference on Computer Vision (ECCV)},
+  pp.~101--117, 2020.
+
+\bibitem{zhang2018lpips}
+R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, and O.~Wang, ``The unreasonable
+  effectiveness of deep features as a perceptual metric,'' in {\em Proceedings
+  of the IEEE/CVF Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, pp.~586--595, 2018.
+
+\bibitem{johnson2016perceptual}
+J.~Johnson, A.~Alahi, and L.~Fei-Fei, ``Perceptual losses for real-time style
+  transfer and super-resolution,'' in {\em Proceedings of the European
+  Conference on Computer Vision (ECCV)}, pp.~694--711, 2016.
+
+\bibitem{ding2020dists}
+K.~Ding, K.~Ma, S.~Wang, and E.~P. Simoncelli, ``Image quality assessment:
+  Unifying structure and texture similarity,'' {\em IEEE Transactions on
+  Pattern Analysis and Machine Intelligence (TPAMI)}, vol.~44, no.~5,
+  pp.~2567--2581, 2020.
+
+\bibitem{liang2022ldl}
+J.~Liang, H.~Zeng, and L.~Zhang, ``Details or artifacts: A locally
+  discriminative learning approach to realistic image super-resolution,'' in
+  {\em Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pp.~5657--5666, 2022.
+
+\bibitem{li2023lsdir}
+Y.~Li, K.~Zhang, J.~Liang, J.~Cao, C.~Liu, R.~Gong, Y.~Zhang, H.~Tang, Y.~Liu,
+  D.~Demandolx, R.~Ranjan, R.~Timofte, and L.~Van~Gool, ``{LSDIR}: A large
+  scale dataset for image restoration,'' in {\em Proceedings of the IEEE/CVF
+  Conference on Computer Vision and Pattern Recognition (CVPR) Workshops},
+  pp.~1775--1787, 2023.
+
+\bibitem{agustsson2017div2k}
+E.~Agustsson and R.~Timofte, ``{NTIRE} 2017 challenge on single image
+  super-resolution: Dataset and study,'' in {\em Proceedings of the IEEE
+  Conference on Computer Vision and Pattern Recognition (CVPR) Workshops},
+  pp.~126--135, 2017.
+
+\bibitem{karras2019ffhq}
+T.~Karras, S.~Laine, and T.~Aila, ``A style-based generator architecture for
+  generative adversarial networks,'' in {\em Proceedings of the IEEE/CVF
+  Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pp.~4401--4410, 2019.
+
+\bibitem{miyato2018sn}
+T.~Miyato, T.~Kataoka, M.~Koyama, and Y.~Yoshida, ``Spectral normalization for
+  generative adversarial networks,'' in {\em International Conference on
+  Learning Representations (ICLR)}, 2018.
+
+\bibitem{heusel2017ttur}
+M.~Heusel, H.~Ramsauer, T.~Unterthiner, B.~Nessler, and S.~Hochreiter, ``{GANs}
+  trained by a two time-scale update rule converge to a local nash
+  equilibrium,'' in {\em Advances in Neural Information Processing Systems
+  (NeurIPS)}, vol.~30, 2017.
+
+\bibitem{wu2022animesr}
+Y.~Wu, X.~Wang, G.~Li, and Y.~Shan, ``{AnimeSR}: Learning real-world
+  super-resolution models for animation videos,'' in {\em Advances in Neural
+  Information Processing Systems (NeurIPS)}, vol.~35, pp.~11241--11252, 2022.
+
+\bibitem{chan2022realbasicvsr}
+K.~C.~K. Chan, S.~Zhou, X.~Xu, and C.~C. Loy, ``Investigating tradeoffs in
+  real-world video super-resolution,'' in {\em Proceedings of the IEEE/CVF
+  Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pp.~5962--5971, 2022.
+
+\end{thebibliography}

@@ -8,8 +8,9 @@
 
 <div align="center">
 
-👀 [**Showcase**](#-visual-showcase) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Designs**](docs/designs/README.md) **|** 🗺️ [**Roadmap**](docs/roadmap.md)
+👀 [**Showcase**](#-visual-showcase) **|** 📄 [**Technical Report**](paper/Texelume_Technical_Report.pdf) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Designs**](docs/designs/README.md) **|** 🗺️ [**Roadmap**](docs/roadmap.md)
 
+[![Technical Report](https://img.shields.io/badge/Technical%20Report-PDF%20(EN%20%7C%20CN)-b31b1b)](paper/README.md)
 [![GitHub Release](https://img.shields.io/github/v/release/QingJ01/Texelume?label=Release&color=1f6feb)](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-QingJ01%2FTexelume-ffd21e)](https://huggingface.co/QingJ01/Texelume)
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
@@ -102,6 +103,7 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 
 ## 🚩 Updates
 
+- ✅ **Technical Report Released ([English PDF](paper/Texelume_Technical_Report.pdf) · [中文 PDF](paper/Texelume_Technical_Report_CN.pdf) · [LaTeX Source](paper/))**: Full methodology, loss mechanism heatmaps, Pareto benchmarks, and ablation studies.
 - ✅ **Texelume Pro (`4×`, `RRDBNet-23` & `RRDBNet-6B`) Released**: Flagship Photo and Anime models paired with `-S1` anchors for continuous `--dni` control, balancing sharp details, natural shading, and faint line preservation.
 - ✅ **Texelume Plus (`4×`, `SRVGG32` & `SRVGG16`) Released**: Ultra-fast on-device Photo (`4.8 MB`, `114 ms`) and Anime (`2.5 MB`, `63 ms`) models optimized for laptops, Apple Silicon, and video frames.
 - ✅ **Texelume Mini (`1×`, `NAFNetMini`) Released**: From-scratch native-resolution restoration (`15 MB`) with WebP rate-distortion size control (`<= 1.08×` original file size) and `47+ dB` clean-image pass-through.
@@ -200,12 +202,28 @@ See [`training/pipeline/README.md`](training/pipeline/README.md) for the complet
 
 ## 📐 Architecture & Design Docs
 
+- [📄 Technical Report (`EN PDF` · `中文 PDF` · `LaTeX`)](paper/README.md) — Complete two-column technical report with architecture diagrams, $\mathcal{L}_{\text{thin}}$ vs. $\mathcal{L}_{\text{weak}}$ mechanism heatmaps, Pareto frontiers, and ablation analyses.
 - [System Overview & Engineering Decisions](docs/designs/README.md) — Dataset composition, architecture selection, GAN training stabilization, and DNI weight interpolation.
 - [Texelume Mini (`1×`) Design](docs/designs/texelume-mini.md) — `NAFNetMini` architecture, WebP rate-distortion size control, and native-resolution restoration.
 - [Texelume Plus (`4×`) Design](docs/designs/texelume-plus.md) — `SRVGG32/16` lightweight post-training and linear weight interpolation for on-device deployment.
 - [Texelume Pro (`4×`) Design](docs/designs/texelume-pro.md) — `RRDBNet-23/6B` flagship recipes, contour smoothing, and low-contrast weak-edge preservation.
 - [🗺️ Roadmap (`Texelume-Video` & v1.0→v2.0)](docs/roadmap.md) — Upstream `AnimeSR` & `RealBasicVSR` checkpoint diagnosis, dual-line temporal post-training plan, and curated video dataset pipeline.
 - [Model Zoo](docs/model_zoo.md) · [Weights & Licenses](docs/models.md) · [Benchmarks](docs/evaluation.md)
+
+---
+
+## 📖 Citation
+
+If you find Texelume useful in your research or projects, please consider citing our technical report:
+
+```bibtex
+@misc{ma2026texelume,
+  title        = {Texelume: A Multi-Tier Practical Image Restoration and Blind Super-Resolution Suite via Stabilized Post-Training and Weak-Edge Preservation},
+  author       = {Ma, Kai},
+  year         = {2026},
+  howpublished = {\url{https://github.com/QingJ01/Texelume}}
+}
+```
 
 ---
 

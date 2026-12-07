@@ -8,8 +8,9 @@
 
 <div align="center">
 
-👀 [**效果展示**](#-效果展示) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🏰 [**模型库**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**设计文档**](docs/designs/README_CN.md) **|** 🗺️ [**路线图**](docs/roadmap_CN.md)
+👀 [**效果展示**](#-效果展示) **|** 📄 [**技术报告**](paper/Texelume_Technical_Report_CN.pdf) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🏰 [**模型库**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**设计文档**](docs/designs/README_CN.md) **|** 🗺️ [**路线图**](docs/roadmap_CN.md)
 
+[![技术报告](https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A-PDF%20(EN%20%7C%20CN)-b31b1b)](paper/README.md)
 [![GitHub Release](https://img.shields.io/github/v/release/QingJ01/Texelume?label=Release&color=1f6feb)](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-QingJ01%2FTexelume-ffd21e)](https://huggingface.co/QingJ01/Texelume)
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
@@ -102,6 +103,7 @@
 
 ## 🚩 更新动态
 
+- ✅ **发布中英文技术报告（[英文 PDF](paper/Texelume_Technical_Report.pdf) · [中文 PDF](paper/Texelume_Technical_Report_CN.pdf) · [LaTeX 源码](paper/)）**：完整涵盖方法论、$\mathcal{L}_{\text{thin}}$ vs. $\mathcal{L}_{\text{weak}}$ 像素级机理热力图、帕累托基准与消融实验。
 - ✅ **发布 Texelume Pro（`4×`，`RRDBNet-23` / `RRDBNet-6B`）**：旗舰照片与动漫模型，配套 `-S1` 结构锚点支持 `--dni` 连续调节，兼顾锐利细节、自然影调与细线/铅笔稿保留。
 - ✅ **发布 Texelume Plus（`4×`，`SRVGG32` / `SRVGG16`）**：轻量端侧照片（`4.8 MB`，`114 ms`）与动漫（`2.5 MB`，`63 ms`）模型，适合笔记本、Apple Silicon 与视频帧批量处理。
 - ✅ **发布 Texelume Mini（`1×`，`NAFNetMini`）**：从零独立训练的原尺寸修复模型（`15 MB`），配合 WebP-RD 体积控制（输出不大于原图 `1.08×`），清晰原图 `47+ dB` 无损直通。
@@ -200,12 +202,28 @@ python code/enhance.py input.jpg --mode pro-anime --out-dir enhanced
 
 ## 📐 模型设计文档
 
+- [📄 技术报告 Technical Report（英文 PDF · 中文 PDF · LaTeX 源码）](paper/README.md) — 完整双栏论文报告，包含系统框架、$\mathcal{L}_{\text{thin}}$ vs. $\mathcal{L}_{\text{weak}}$ 像素级机理热力图、帕累托前沿与消融分析。
 - [三线总架构与工程决策总览](docs/designs/README_CN.md) — 48,384 张数据构成、架构选型、GAN 稳定训练策略与 DNI 权重插值。
 - [Texelume Mini（`1×`）设计文档](docs/designs/texelume-mini_CN.md) — `NAFNetMini` 轻量结构、WebP-RD 体积控制与原尺寸无损修复设计。
 - [Texelume Plus（`4×`）设计文档](docs/designs/texelume-plus_CN.md) — `SRVGG32/16` 端侧后训练与线性权重融合设计。
 - [Texelume Pro（`4×`）设计文档](docs/designs/texelume-pro_CN.md) — `RRDBNet-23/6B` 旗舰配方、轮廓平滑与低对比度弱边缘保护设计。
 - [🗺️ 路线图 Roadmap（`Texelume-Video` 与 v1.0→v2.0）](docs/roadmap_CN.md) — `AnimeSR` / `RealBasicVSR` 原权重痛点诊断、双线时序后训练方案与视频数据集构建管线。
 - [模型库 Model Zoo](docs/model_zoo_CN.md) · [权重来源与许可](docs/models_CN.md) · [分场景评测记录](docs/evaluation_CN.md)
+
+---
+
+## 📖 引用（Citation）
+
+如果 Texelume 对你的研究或工程项目有帮助，欢迎引用我们的技术报告：
+
+```bibtex
+@misc{ma2026texelume,
+  title        = {Texelume: A Multi-Tier Practical Image Restoration and Blind Super-Resolution Suite via Stabilized Post-Training and Weak-Edge Preservation},
+  author       = {Ma, Kai},
+  year         = {2026},
+  howpublished = {\url{https://github.com/QingJ01/Texelume}}
+}
+```
 
 ---
 
