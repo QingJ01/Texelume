@@ -635,18 +635,20 @@ Consequently, \texttt{Pro-Photo v2} was rejected and \texttt{Pro-Photo v1} retai
     \textbf{Categories Beating \texttt{v1}}       & 1 / 14 & ---            & 6 / 14 (Rejected) \\
     \bottomrule
   \end{tabular}}
+  \vspace{-6pt}
 \end{table}
 
 % ==============================================================================
 % 5. Limitations and Future Work
 % ==============================================================================
+\vspace{-4pt}
 \section{Limitations and Future Work}
 \label{sec:limitations}
 
 Although Texelume covers a broad operational envelope, three limitations remain:
-\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=1pt]
   \item \textbf{Extreme low-light optical defocus on \texttt{Pro-Photo}.} Under severe out-of-focus blur in very dark scenes, strong LDL regularization ($\lambda_{\text{ldl}}{=}0.65$) prioritizes faithful geometry and $+2.6\,\text{dB}$ higher PSNR over hallucinated brick micro-contrast, yielding slightly softer edges than \texttt{RealESRGAN\_x4plus} on select dark crops.
-  \item \textbf{Ultra-tight byte budgets in \texttt{Mini $1\times$}.} When users enforce aggressive file-size caps (\eg, \texttt{--max-ratio 1.00}) on already-small heavily quantized JPEGs, WebP quantization may fall back below the $41\,\text{dB}$ perceptual lossless target.
+  \item \textbf{Ultra-tight byte budgets in \texttt{Mini $1\times$}.} When users enforce aggressive file-size caps (\eg, \texttt{-{}-max-ratio 1.00}) on already-small heavily quantized JPEGs, WebP quantization may fall back below the $41\,\text{dB}$ perceptual lossless target.
   \item \textbf{Temporal video consistency.} Although \texttt{Texelume-Plus-Anime} runs at $63\,\text{ms}$ per frame for frame-by-frame pipelines, single-image restoration lacks explicit temporal propagation and can exhibit subtle flicker across consecutive video frames.
 \end{enumerate}
 
@@ -655,6 +657,7 @@ Our ongoing v2.0 roadmap targets \textbf{Texelume-Video}, extending our stabiliz
 % ==============================================================================
 % 6. Conclusion
 % ==============================================================================
+\vspace{-4pt}
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -665,8 +668,11 @@ We hope the open-sourced weights, training pipelines, and transparent ablation a
 % ==============================================================================
 % References
 % ==============================================================================
-{\scriptsize\linespread{0.88}\selectfont
+\vspace{-4pt}
+{\scriptsize\linespread{0.86}\selectfont
 \setlength{\bibsep}{0pt}
+\let\oldthebibliography\thebibliography
+\renewcommand\thebibliography[1]{\oldthebibliography{#1}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \bibliographystyle{ieeetr}
 \bibliography{references}
 }
