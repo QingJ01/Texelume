@@ -550,6 +550,7 @@ Similarly, calibrating \textbf{Plus-Photo} at $\alpha{=}0.55$ eliminates hollow 
   \caption{\textbf{Linear calibration sweep on \texttt{Pro-Anime}} across 96 held-out anime images (4 degradation buckets). Bold marks numerical optima; \textbf{B35} is promoted as \texttt{Texelume-Pro-Anime.pth} for optimal contour sharpness ($\mathrm{Lap}/\mathrm{GT}{=}0.651$).}
   \label{tab:blend}
   \footnotesize
+  \renewcommand{\arraystretch}{0.86}
   \setlength{\tabcolsep}{4.8pt}
   \begin{tabular}{@{}lccccc@{}}
     \toprule
@@ -597,6 +598,7 @@ Blending $0.85\,\text{v2}_{15\text{k}} + 0.15\,\text{v1}$ further restores full 
     2-Pass Idempotency (PSNR)   & 54.17 & \best{56.07} & ---    & --- \\
     \bottomrule
   \end{tabular}
+  \vspace{-6pt}
 \end{table}
 
 \subsubsection{Negative Result: Why \texttt{Pro-Photo v2} Was Rejected}
@@ -663,8 +665,8 @@ We hope the open-sourced weights, training pipelines, and transparent ablation a
 % ==============================================================================
 % References
 % ==============================================================================
-{\scriptsize\linespread{0.93}\selectfont
-\setlength{\bibsep}{0.2pt}
+{\scriptsize\linespread{0.88}\selectfont
+\setlength{\bibsep}{0pt}
 \bibliographystyle{ieeetr}
 \bibliography{references}
 }
