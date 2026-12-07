@@ -25,7 +25,7 @@
 It provides three decoupled model families tailored to distinct compute and quality budgets:
 
 - 🔥 **Texelume Mini (`1×`, trained from scratch)** — Compact `NAFNetMini` (3.9M, 15 MB) + rate-distortion WebP encoder for native-resolution denoising, deblocking, and deblurring with **zero file-size bloat** and **47+ dB clean-image fidelity**.
-- 🔥 **Texelume Plus (`4×`, lightweight on-device)** — Ultra-fast `SRVGG32` Photo (4.8 MB, `144 ms` on Apple M1 MPS) and `SRVGG16` Anime (2.5 MB, `83 ms` on Apple M1 MPS), post-trained on our 48,384-image anti-leakage corpus with linear weight interpolation for ringing-free, contour-smooth output.
+- 🔥 **Texelume Plus (`4×`, lightweight on-device)** — Ultra-fast `SRVGG32` Photo (4.8 MB, `114 ms` on Apple M1 MPS) and `SRVGG16` Anime (2.5 MB, `63 ms` on Apple M1 MPS), post-trained on our 48,384-image multi-domain corpus with linear weight interpolation for ringing-free, contour-smooth output.
 - 🔥 **Texelume Pro (`4×`, flagship quality)** — High-capacity `RRDBNet-23` Photo (64 MB) and `RRDBNet-6B` Anime (18 MB) post-trained for low-light micro-textures, fine twigs, crisp documents, vintage anime contours, and **faint low-contrast pencil/UI line preservation**.
 
 ## 👀 Visual Showcase
@@ -37,22 +37,22 @@ Half-and-half before/after comparison across wildlife photography (`4×`), 2D an
   <img src="assets/showcase_split_hero.jpg" alt="Texelume Split-View Before and After Showcase" width="100%">
 </p>
 
-### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `327 ms`) vs Legacy `v0.0.1`
-Native-resolution high-ISO sensor denoising, heavy JPEG deblocking on wildlife fur & bark, and bilingual document halo removal without file-size bloat:
+### 1. Texelume Mini (`1×`, From-Scratch `NAFNetMini` · 15 MB · `329 ms`) vs Legacy `v0.0.1`
+Native-resolution high-ISO sensor denoising, heavy JPEG deblocking on wildlife fur & bark, smooth gradient sky debanding, and bilingual document halo removal without file-size bloat:
 
 <p align="center">
   <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x Comparison Showcase" width="100%">
 </p>
 
-### 2. Texelume Plus-Photo (`4×`, `SRVGG32` · 4.8 MB · `144 ms`) vs Upstream `realesr-general-x4v3`
+### 2. Texelume Plus-Photo (`4×`, `SRVGG32` · 4.8 MB · `114 ms`) vs Upstream `realesr-general-x4v3`
 Preserves fine winter twigs, natural clouded-leopard fur, historic stone masonry, and action sports turf without oil-paint smearing:
 
 <p align="center">
   <img src="assets/showcase_plus_photo_4x.jpg" alt="Texelume Plus-Photo 4x vs realesr-general-x4v3" width="100%">
 </p>
 
-### 3. Texelume Plus-Anime (`4×`, `SRVGG16` · 2.5 MB · `83 ms`) vs Upstream `realesr-animevideov3`
-Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise removal on character feathers at the same `83 ms` on-device budget:
+### 3. Texelume Plus-Anime (`4×`, `SRVGG16` · 2.5 MB · `63 ms`) vs Upstream `realesr-animevideov3`
+Cleaner 2D anime lineart, crisper 3D animated film frames, and stronger noise removal on character feathers at the same `63 ms` on-device budget:
 
 <p align="center">
   <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x vs realesr-animevideov3" width="100%">
@@ -113,9 +113,9 @@ See the full [**Model Zoo**](docs/model_zoo.md) for complete benchmarks, SHA-256
 
 | Model | Scale | Architecture / Size | Training Origin | Apple M1 MPS | Best For | Design Doc |
 | :--- | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`Texelume-Mini-1x`** | `1×` | `NAFNetMini` (3.9M · 15 MB) | **Trained from scratch** (48K multi-domain dataset) | `327 ms` (512²) | Native denoising, deblocking, deblurring, zero size bloat | [Mini](docs/designs/texelume-mini.md) |
-| **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | Post-trained from `realesr-general-x4v3` + DNI | `144 ms` (256→1024) | Fast real-world photos, portraits, DSLR, wildlife | [Plus](docs/designs/texelume-plus.md) |
-| **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | Post-trained from `realesr-animevideov3` + DNI | `83 ms` (256→1024) | Fast anime, comics, 3D animation, video frames | [Plus](docs/designs/texelume-plus.md) |
+| **`Texelume-Mini-1x`** | `1×` | `NAFNetMini` (3.9M · 15 MB) | **Trained from scratch** (48K multi-domain dataset) | `329 ms` (512²) | Native denoising, deblocking, deblurring, zero size bloat | [Mini](docs/designs/texelume-mini.md) |
+| **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | Post-trained from `realesr-general-x4v3` + DNI | `114 ms` (256→1024) | Fast real-world photos, portraits, DSLR, wildlife | [Plus](docs/designs/texelume-plus.md) |
+| **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | Post-trained from `realesr-animevideov3` + DNI | `63 ms` (256→1024) | Fast anime, comics, 3D animation, video frames | [Plus](docs/designs/texelume-plus.md) |
 | **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | Post-trained from `RealESRGAN_x4plus` + DNI | `1.61 s` (256→1024) | Flagship photos, low-light bricks, twigs, fur, text | [Pro](docs/designs/texelume-pro.md) |
 | **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | Post-trained from `RealESRGAN_x4plus_anime_6B` + DNI | `562 ms` (256→1024) | Flagship anime, vintage cartoons, 3D films, lineart & UI | [Pro](docs/designs/texelume-pro.md) |
 

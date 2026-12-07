@@ -25,7 +25,7 @@
 仓库按「算力预算 × 画质目标」清晰拆分为三条解耦的模型产品线：
 
 - 🔥 **Texelume Mini（`1×`，从零独立训练）**：精简 `NAFNetMini`（3.9M, 15 MB）配合 WebP 码率-失真最小体积编码，专攻原尺寸去噪、去块、去模糊与文字清晰化，**清晰原图 47+ dB 无损且输出体积不膨胀**。
-- 🔥 **Texelume Plus（`4×`，端侧极速轻量）**：`SRVGG32` 通用照片版（4.8 MB，Apple M1 MPS 仅 **`144 ms`**）与 `SRVGG16` 动漫版（2.5 MB，M1 仅 **`83 ms`**），在自建 48,384 张防泄露多域高清数据集上开展直接后训练与线性权重融合，抑制边缘振铃与轮廓重影。
+- 🔥 **Texelume Plus（`4×`，端侧极速轻量）**：`SRVGG32` 通用照片版（4.8 MB，Apple M1 MPS 仅 **`114 ms`**）与 `SRVGG16` 动漫版（2.5 MB，M1 仅 **`63 ms`**），在自建 48,384 张多域高清数据集上开展后训练与线性权重融合，抑制边缘振铃与轮廓重影。
 - 🔥 **Texelume Pro（`4×`，旗舰画质）**：`RRDBNet-23` 照片旗舰（64 MB）与 `RRDBNet-6B` 动漫旗舰（18 MB），针对暗光微纹理（砖墙/金属/毛发）、细树枝、重压老动画线条及**低对比度浅铅笔/暗灰细线防丢失**开展专项后训练。
 
 ## 👀 效果展示
@@ -37,22 +37,22 @@
   <img src="assets/showcase_split_hero.jpg" alt="Texelume 对半直出前后对比总览" width="100%">
 </p>
 
-### 1. Texelume Mini（`1×`，从零训练 `NAFNetMini` · 15 MB · `327 ms`）对比早期 `v0.0.1`
-原尺寸高 ISO 传感器去噪、野生动物毛发/树皮重度 JPEG 去块与中英文文档去振铃，同时通过 WebP-RD 控制输出体积不膨胀：
+### 1. Texelume Mini（`1×`，从零训练 `NAFNetMini` · 15 MB · `329 ms`）对比早期 `v0.0.1`
+原尺寸高 ISO 传感器去噪、野生动物毛发/树皮重度 JPEG 去块、平滑渐变天空去色带断层与中英文文档去振铃，同时通过 WebP-RD 控制输出体积不膨胀：
 
 <p align="center">
   <img src="assets/showcase_mini_1x.jpg" alt="Texelume Mini 1x 对比展示" width="100%">
 </p>
 
-### 2. Texelume Plus-Photo（`4×`，`SRVGG32` · 4.8 MB · `144 ms`）对比上游 `realesr-general-x4v3`
+### 2. Texelume Plus-Photo（`4×`，`SRVGG32` · 4.8 MB · `114 ms`）对比上游 `realesr-general-x4v3`
 在同等轻量耗时下完整保留高反差细树枝、自然云豹毛发、古建筑石砌细节与运动草坪质感，避免油画涂抹与塑料平滑：
 
 <p align="center">
   <img src="assets/showcase_plus_photo_4x.jpg" alt="Texelume Plus-Photo 4x 对比 realesr-general-x4v3" width="100%">
 </p>
 
-### 3. Texelume Plus-Anime（`4×`，`SRVGG16` · 2.5 MB · `83 ms`）对比上游 `realesr-animevideov3`
-同等 `83 ms` 端侧轻量预算下，二次元人像发丝轮廓、3D 动画电影帧与角色柔羽去噪清理能力全面领先：
+### 3. Texelume Plus-Anime（`4×`，`SRVGG16` · 2.5 MB · `63 ms`）对比上游 `realesr-animevideov3`
+同等 `63 ms` 端侧轻量预算下，二次元人像发丝轮廓、3D 动画电影帧与角色柔羽去噪清理能力全面领先：
 
 <p align="center">
   <img src="assets/showcase_plus_anime_4x.jpg" alt="Texelume Plus-Anime 4x 对比 realesr-animevideov3" width="100%">
@@ -113,9 +113,9 @@
 
 | 模型 | 倍率 | 架构 / 体积 | 训练方式与上游底座 | M1 MPS 耗时 | 适用场景 | 设计文档 |
 | :--- | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`Texelume-Mini-1x`** | `1×` | `NAFNetMini` (3.9M · 15 MB) | **从零独立训练**（无上游权重，48K 多域数据集） | `327 ms` (512²) | 原尺寸去噪/去块/去模糊/保文字，体积零膨胀 | [Mini](docs/designs/texelume-mini_CN.md) |
-| **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | 基于 `realesr-general-x4v3` 后训练 + DNI 融合 | `144 ms` (256→1024) | 照片、人像、实拍单反、毛发与自然风光极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
-| **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | 基于 `realesr-animevideov3` 后训练 + DNI 融合 | `83 ms` (256→1024) | 二次元、漫画、3D 动画与视频帧极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
+| **`Texelume-Mini-1x`** | `1×` | `NAFNetMini` (3.9M · 15 MB) | **从零独立训练**（无上游权重，48K 多域数据集） | `329 ms` (512²) | 原尺寸去噪/去块/去模糊/保文字，体积零膨胀 | [Mini](docs/designs/texelume-mini_CN.md) |
+| **`Texelume-Plus-Photo`** | `4×` | `SRVGG32` (1.21M · 4.8 MB) | 基于 `realesr-general-x4v3` 后训练 + DNI 融合 | `114 ms` (256→1024) | 照片、人像、实拍单反、毛发与自然风光极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
+| **`Texelume-Plus-Anime`** | `4×` | `SRVGG16` (0.62M · 2.5 MB) | 基于 `realesr-animevideov3` 后训练 + DNI 融合 | `63 ms` (256→1024) | 二次元、漫画、3D 动画与视频帧极速超分 | [Plus](docs/designs/texelume-plus_CN.md) |
 | **`Texelume-Pro-Photo`** | `4×` | `RRDBNet-23` (16.7M · 64 MB) | 基于 `RealESRGAN_x4plus` 后训练 + DNI 融合 | `1.61 s` (256→1024) | 暗光砖墙/毛发/细树枝/文档 4× 旗舰超分 | [Pro](docs/designs/texelume-pro_CN.md) |
 | **`Texelume-Pro-Anime`** | `4×` | `RRDBNet-6B` (4.5M · 17.1 MB) | 基于 `RealESRGAN_x4plus_anime_6B` 后训练 + DNI 融合 | `562 ms` (256→1024) | 动漫、老番、3D 动画、漫画线稿与 UI 旗舰超分 | [Pro](docs/designs/texelume-pro_CN.md) |
 
