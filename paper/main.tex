@@ -206,6 +206,7 @@ Before ingestion, every candidate passes resolution, JPEG blockiness, and sharpn
   \caption{\textbf{Composition of the 48,384-image Texelume HQ corpus.} All candidates pass a 959-fingerprint SHA-256 + 64-bit dHash holdout firewall.}
   \label{tab:dataset}
   \footnotesize
+  \renewcommand{\arraystretch}{0.88}
   \resizebox{\columnwidth}{!}{%
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}llrr@{}}
@@ -473,6 +474,7 @@ Figure~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{-{}-dni} $\gamma \in
   \caption{\textbf{$1\times$ Native Restoration benchmark} on Apple M1 MPS ($512{\times}512$). Mean degraded scores average JPEG $Q28$ and Sensor Noise ($\sigma{=}22$ + blur + $Q72$).}
   \label{tab:mini1x}
   \footnotesize
+  \renewcommand{\arraystretch}{0.88}
   \resizebox{\columnwidth}{!}{%
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lcccc@{}}
@@ -538,7 +540,7 @@ Similarly, calibrating \textbf{Plus-Photo} at $\alpha{=}0.55$ eliminates hollow 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig_blend_sweep.pdf}
+  \includegraphics[width=0.90\columnwidth]{figures/fig_blend_sweep.pdf}
   \caption{\textbf{Mode-connected linear calibration on \texttt{Pro-Anime} (96 images).} Sweeping $\alpha$ reveals a clean tradeoff between perceptual error (LPIPS$\downarrow$) and contour sharpness ($\mathrm{Lap}/\mathrm{GT}$); \textbf{B35} ($\alpha{=}0.35$) balances $-16.7\%$ LPIPS with crisp vintage ink contours.}
   \label{fig:blend}
 \end{figure}
@@ -574,7 +576,7 @@ Blending $0.85\,\text{v2}_{15\text{k}} + 0.15\,\text{v1}$ further restores full 
   \caption{\textbf{Selected 16-scenario ablation: \texttt{Mini v1} vs.\ \texttt{Mini v2} (15k steps).} The 70/30 mixture + $\mathcal{L}_{\text{flat}}$ cures all 5 targeted stress cases while preserving core restoration and improving 2-pass idempotency.}
   \label{tab:miniv2}
   \footnotesize
-  \renewcommand{\arraystretch}{0.92}
+  \renewcommand{\arraystretch}{0.88}
   \setlength{\tabcolsep}{3.6pt}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
@@ -611,6 +613,7 @@ Consequently, \texttt{Pro-Photo v2} was rejected and \texttt{Pro-Photo v1} retai
   \caption{\textbf{14-category (162-image) audit comparing \texttt{RealESRGAN\_x4plus}, \texttt{Pro-Photo v1}, and rejected \texttt{Pro-Photo v2} (LPIPS$\downarrow$).} \texttt{v1} beats \texttt{x4plus} on 13/14 categories, whereas \texttt{v2} regresses on 8/14 categories vs.\ \texttt{v1} and is rejected.}
   \label{tab:prophoto_reject}
   \footnotesize
+  \renewcommand{\arraystretch}{0.88}
   \resizebox{\columnwidth}{!}{%
   \setlength{\tabcolsep}{3.6pt}
   \begin{tabular}{@{}lccc@{}}
