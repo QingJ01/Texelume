@@ -1,8 +1,8 @@
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
 \documentclass[10pt,twocolumn,letterpaper]{article}
 
 % ==============================================================================
-% CVPR / ICCV / arXiv Technical Report Styling (aligned with arXiv:2107.10833)
-% Compatible with pdfLaTeX (arXiv / Overleaf), XeLaTeX, and Tectonic.
+% Two-Column Technical Report Styling (pdfLaTeX / XeLaTeX / Tectonic compatible)
 % ==============================================================================
 \ifdefined\XeTeXversion\else
   \usepackage[utf8]{inputenc}
@@ -59,7 +59,7 @@
 \begin{document}
 
 % ==============================================================================
-% Title, Author & Full-Width Page-1 Teaser (Signature arXiv:2107.10833 Layout)
+% Title, Author & Full-Width Page-1 Teaser
 % ==============================================================================
 \twocolumn[{%
 \renewcommand\twocolumn[1][]{#1}%
@@ -406,7 +406,7 @@ At the on-device tier, \textbf{Texelume Plus-Photo} ($113.6\,\text{ms}$, $4.65\,
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{$4\times$ Real-World Photography benchmark} across 5 balanced degradation buckets (including real Canon/Nikon DSLR pairs) on Apple M1 MPS ($256{\to}1024$).}
+  \caption{\textbf{$4\times$ Real-World Photography benchmark} across 5 balanced degradation buckets (including real Canon/Nikon DSLR pairs) on Apple M1 MPS ($256{\to}1024$). Best LPIPS in each compute tier (flagship vs.\ fast on-device) is bolded.}
   \label{tab:photo4x}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
@@ -417,6 +417,7 @@ At the on-device tier, \textbf{Texelume Plus-Photo} ($113.6\,\text{ms}$, $4.65\,
     \ours{Texelume Pro-Photo}       & 63.9 MB & 1614.9 & 22.13 & 0.6622 & \best{0.1926} \\
     \texttt{RealESRGAN\_x4plus}     & 63.9 MB & 1631.7 & 21.33 & 0.6445 & 0.2087 \\
     \texttt{Waifu2x Swin-UNet}      & 16.4 MB & 1772.2 & 22.71 & \best{0.6812} & 0.2258 \\
+    \midrule
     \ours{Texelume Plus-Photo}      &  4.7 MB &  113.6 & 22.01 & 0.6683 & \best{0.2323} \\
     \texttt{realesr-general-wdn}    &  4.7 MB &  112.1 & 21.73 & 0.6418 & 0.2508 \\
     \texttt{realesr-general-x4v3}   &  4.7 MB &  110.4 & 21.27 & 0.6670 & 0.2707 \\
@@ -434,7 +435,7 @@ Meanwhile, our $2.4\,\text{MB}$ \textbf{Texelume Plus-Anime} ($63.0\,\text{ms}$)
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{$4\times$ Anime \& 3D Animation benchmark} across 4 balanced degradation buckets on Apple M1 MPS ($256{\to}1024$).}
+  \caption{\textbf{$4\times$ Anime \& 3D Animation benchmark} across 4 balanced degradation buckets on Apple M1 MPS ($256{\to}1024$). Best LPIPS in each compute tier (flagship vs.\ fast on-device) is bolded.}
   \label{tab:anime4x}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
@@ -444,6 +445,7 @@ Meanwhile, our $2.4\,\text{MB}$ \textbf{Texelume Plus-Anime} ($63.0\,\text{ms}$)
     \midrule
     \ours{Texelume Pro-Anime}        & 17.1 MB &  561.8 & 23.93 & 0.7815 & \best{0.1520} \\
     \texttt{RealESRGAN\_anime\_6B}   & 17.1 MB &  535.9 & 22.58 & 0.7598 & 0.1693 \\
+    \midrule
     \ours{Texelume Plus-Anime}       &  2.4 MB &   63.0 & 25.09 & 0.7913 & \best{0.1950} \\
     \texttt{Waifu2x Swin-UNet-Art}   & 16.4 MB & 1760.2 & \best{26.15} & \best{0.7978} & 0.2421 \\
     \texttt{realesr-animevideov3}    &  2.4 MB &   63.8 & 24.94 & 0.7812 & 0.2465 \\
@@ -457,7 +459,7 @@ Meanwhile, our $2.4\,\text{MB}$ \textbf{Texelume Plus-Anime} ($63.0\,\text{ms}$)
 \paragraph{$1\times$ Native Restoration and Continuous \texttt{--dni} Curves.}
 Table~\ref{tab:mini1x} and Fig.~\ref{fig:mini_dni} report native $1\times$ restoration performance alongside continuous distortion--perception sweeps.
 Trained completely from scratch, \textbf{Texelume Mini $1\times$} ($328.6\,\text{ms}$ at $512^2$) achieves \textbf{0.1008} degraded mean LPIPS and \textbf{53.93\,dB} clean pass-through PSNR---surpassing \texttt{Waifu2x Swin-UNet-Photo $1\times$} ($0.1328$ LPIPS, $42.37\,\text{dB}$ clean) by \textbf{24.1\%} lower LPIPS and $+11.56\,\text{dB}$ clean fidelity while running \textbf{17.9$\times$ faster}.
-Fig.~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{--dni} $\gamma \in [0, 1]$ smoothly trades PSNR for LPIPS across all model tiers with zero artifacts.
+Figure~\ref{fig:mini_dni}(b) confirms that sweeping \texttt{--dni} $\gamma \in [0, 1]$ smoothly trades PSNR for LPIPS across all model tiers with zero artifacts.
 
 \begin{figure*}[t]
   \centering
@@ -543,7 +545,7 @@ Similarly, calibrating \textbf{Plus-Photo} at $\alpha{=}0.55$ eliminates hollow 
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Linear calibration sweep on \texttt{Pro-Anime}} across 96 held-out anime images (4 degradation buckets). \textbf{B35} is promoted as \texttt{Texelume-Pro-Anime.pth}.}
+  \caption{\textbf{Linear calibration sweep on \texttt{Pro-Anime}} across 96 held-out anime images (4 degradation buckets). Bold marks numerical optima; \textbf{B35} is promoted as \texttt{Texelume-Pro-Anime.pth} for optimal contour sharpness ($\mathrm{Lap}/\mathrm{GT}{=}0.651$).}
   \label{tab:blend}
   \footnotesize
   \setlength{\tabcolsep}{4.8pt}
@@ -554,9 +556,9 @@ Similarly, calibrating \textbf{Plus-Photo} at $\alpha{=}0.55$ eliminates hollow 
     \texttt{anime\_6B} ($\alpha{=}0.00$) & 24.67 & 0.7766 & 0.1791 & 0.952 & 2.53 \\
     \texttt{B25} ($\alpha{=}0.25$)       & 25.60 & 0.7925 & 0.1575 & 0.730 & 2.00 \\
     \texttt{B30} ($\alpha{=}0.30$)       & 25.77 & 0.7953 & 0.1526 & 0.690 & 1.92 \\
-    \ours{B35 ($\alpha{=}0.35$, Final)}  & 25.94 & 0.7980 & \best{0.1492} & 0.651 & 1.83 \\
+    \ours{B35 ($\alpha{=}0.35$, Final)}  & 25.94 & 0.7980 & \underline{0.1492} & 0.651 & 1.83 \\
     \texttt{B40} ($\alpha{=}0.40$)       & 26.10 & 0.8005 & 0.1461 & 0.614 & 1.76 \\
-    \texttt{B50} ($\alpha{=}0.50$)       & \best{26.41} & \best{0.8052} & 0.1427 & 0.545 & \best{1.62} \\
+    \texttt{B50} ($\alpha{=}0.50$)       & \best{26.41} & \best{0.8052} & \best{0.1427} & 0.545 & \best{1.62} \\
     \bottomrule
   \end{tabular}
 \end{table}
