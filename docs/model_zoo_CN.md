@@ -4,6 +4,8 @@
 
 本页汇总 Texelume 三条产品线（**Mini `1×`**、**Plus `4×`**、**Pro `4×`**）的全部模型规格，包括训练方式（**从零独立训练** vs **基于上游底座后训练**）、推理耗时与 CLI 入口。
 
+- **权重下载**：[**GitHub Releases (`v1.0.0`)**](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0) · [**🤗 Hugging Face (`QingJ01/Texelume`)**](https://huggingface.co/QingJ01/Texelume)
+
 ---
 
 ## 1. 全线模型总表

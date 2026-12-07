@@ -4,6 +4,8 @@
 
 This page lists all Texelume models across the three product lines (**Mini `1×`**, **Plus `4×`**, and **Pro `4×`**), including their training origin (**from-scratch** vs **post-trained from upstream checkpoints**), latency, and CLI usage.
 
+- **Download Weights**: [**GitHub Releases (`v1.0.0`)**](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0) · [**🤗 Hugging Face (`QingJ01/Texelume`)**](https://huggingface.co/QingJ01/Texelume)
+
 ---
 
 ## 1. Model Summary

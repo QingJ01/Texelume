@@ -10,6 +10,8 @@
 
 👀 [**效果展示**](#-效果展示) **|** 📈 [**性能曲线**](#-性能曲线对比waifu2x--real-esrgan) **|** 🏰 [**模型库**](docs/model_zoo_CN.md) **|** ⚡ [**快速推理**](#-快速推理) **|** 💻 [**训练复现**](#-训练与复现) **|** 📐 [**设计文档**](docs/designs/README_CN.md) **|** 🗺️ [**路线图**](docs/roadmap_CN.md)
 
+[![GitHub Release](https://img.shields.io/github/v/release/QingJ01/Texelume?label=Release&color=1f6feb)](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-QingJ01%2FTexelume-ffd21e)](https://huggingface.co/QingJ01/Texelume)
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
 [![License](https://img.shields.io/github/license/QingJ01/Texelume.svg)](https://github.com/QingJ01/Texelume/blob/main/LICENSE)
@@ -109,7 +111,7 @@
 
 ## 🏰 模型库（Model Zoo）
 
-完整参数表、训练来源与评测详情见 [**docs/model_zoo_CN.md**](docs/model_zoo_CN.md)。
+完整参数表、训练来源与评测详情见 [**docs/model_zoo_CN.md**](docs/model_zoo_CN.md)。全部预训练权重已发布于 [**GitHub Releases (`v1.0.0`)**](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0) 与 [**🤗 Hugging Face (`QingJ01/Texelume`)**](https://huggingface.co/QingJ01/Texelume)。
 
 | 模型 | 倍率 | 架构 / 体积 | 训练方式与上游底座 | M1 MPS 耗时 | 适用场景 | 设计文档 |
 | :--- | :---: | :--- | :--- | :---: | :--- | :---: |

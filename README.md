@@ -10,6 +10,8 @@
 
 👀 [**Showcase**](#-visual-showcase) **|** 📈 [**Benchmarks**](#-performance-curves-vs-waifu2x--real-esrgan) **|** 🏰 [**Model Zoo**](docs/model_zoo.md) **|** ⚡ [**Inference**](#-quick-inference) **|** 💻 [**Training**](#-training) **|** 📐 [**Designs**](docs/designs/README.md) **|** 🗺️ [**Roadmap**](docs/roadmap.md)
 
+[![GitHub Release](https://img.shields.io/github/v/release/QingJ01/Texelume?label=Release&color=1f6feb)](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-QingJ01%2FTexelume-ffd21e)](https://huggingface.co/QingJ01/Texelume)
 [![GitHub stars](https://img.shields.io/github/stars/QingJ01/Texelume?style=flat)](https://github.com/QingJ01/Texelume/stargazers)
 [![Open Issues](https://img.shields.io/github/issues/QingJ01/Texelume)](https://github.com/QingJ01/Texelume/issues)
 [![License](https://img.shields.io/github/license/QingJ01/Texelume.svg)](https://github.com/QingJ01/Texelume/blob/main/LICENSE)
@@ -109,7 +111,7 @@ All models are measured under identical hardware (**Apple M1 MPS**) and identica
 
 ## 🏰 Model Zoo
 
-See the full [**Model Zoo**](docs/model_zoo.md) for complete benchmarks, SHA-256 verification, and architecture trade-offs.
+See the full [**Model Zoo**](docs/model_zoo.md) for complete benchmarks, SHA-256 verification, and architecture trade-offs. Pretrained weights are hosted on [**GitHub Releases (`v1.0.0`)**](https://github.com/QingJ01/Texelume/releases/tag/v1.0.0) and [**🤗 Hugging Face (`QingJ01/Texelume`)**](https://huggingface.co/QingJ01/Texelume).
 
 | Model | Scale | Architecture / Size | Training Origin | Apple M1 MPS | Best For | Design Doc |
 | :--- | :---: | :--- | :--- | :---: | :--- | :---: |
